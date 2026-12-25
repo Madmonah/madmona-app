@@ -29,7 +29,7 @@ try {
 
   // the bundled Chromium on this machine does not start, so the installed Chrome is used
   browser = await chromium.launch({ channel: 'chrome' })
-  const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ar-EG', geolocation: { latitude: 27.92, longitude: 34.34 }, permissions: ['geolocation'] }
+  const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ar-EG', geolocation: { latitude: 27.92, longitude: 34.34 }, permissions: ['geolocation', 'notifications'] } // a headless browser refuses notifications unless they are granted here
 
   // ── signed-in driver ──
   const ctx = await browser.newContext(phone)
