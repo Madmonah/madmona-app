@@ -119,6 +119,45 @@ try {
   ok('rates card credits the Central Bank', await v.getByText('السعر الرسمي للبنك المركزي المصري').count() > 0)
   await v.getByText('أسعار العملات النهارده').scrollIntoViewIfNeeded().catch(() => {})
   await v.screenshot({ path: SHOTS + '5-home-rates.png' })
+  // home after the design pass
+  const tabs = await v.locator('nav a').count()
+  ok('home has five working bottom tabs and no dead "soon" button', tabs === 5 && await v.locator('nav button').count() === 0, tabs + ' tabs')
+  const cards = await v.locator('a[href^="/map?p="]').count(), withPhoto = await v.locator('a[href^="/map?p="] img').count()
+  ok('every "most visited" card has a photo', cards >= 6 && cards === withPhoto, withPhoto + ' photos on ' + cards + ' cards')
+  ok('home links to share-and-earn', await v.locator('a[href="/share"]').count() >= 2)
+  const man = await (await fetch(BASE + '/manifest.webmanifest')).json().catch(() => ({}))
+  ok('the app manifest is the Sharm one', man.theme_color === '#2B4521' && man.display === 'standalone' && (man.icons || []).length === 4, man.name)
+  ok('layout links the manifest', await v.locator('link[rel="manifest"]').count() === 1)
+  ok('old-site pages are gone', (await fetch(BASE + '/cosmos.html')).status === 404 && (await fetch(BASE + '/manifest.json')).status === 404)
+
+  // share and earn
+  await v.goto(BASE + '/share', { waitUntil: 'networkidle' })
+  await v.locator('input').nth(0).fill('E2E Sharer')
+  await v.locator('input').nth(1).fill('+79005550199')
+  await v.locator('section button').first().click()
+  const gotQr = await v.locator('img[alt="QR"]').waitFor({ timeout: 20000 }).then(() => true).catch(() => false)
+  ok('share page gives a QR code after name and phone', gotQr)
+  const linkText = (await v.getByText('/?r=').first().textContent().catch(() => '')) || ''
+  const rcode = (linkText.match(/\?r=([A-Z0-9]{6})/) || [])[1] || ''
+  ok('share link carries a six-character code', !!rcode, linkText)
+  ok('QR can be saved as a picture', await v.locator('a[download^="madmona-"]').count() === 1)
+  await v.waitForTimeout(1500)
+  await v.screenshot({ path: SHOTS + '6-share.png', fullPage: true })
+  // a second person opens the shared link
+  const fctx = await browser.newContext(phone)
+  const f = await fctx.newPage()
+  await f.goto(BASE + '/?r=' + rcode, { waitUntil: 'networkidle' })
+  ok('opening the shared link remembers the code on that phone', (await f.evaluate(() => localStorage.getItem('sharm_ref'))) === rcode)
+  await f.goto(BASE + '/share', { waitUntil: 'networkidle' })
+  ok('the second person gets his own empty form, not the first one\'s code', await f.locator('img[alt="QR"]').count() === 0 && await f.locator('input').count() === 2)
+  await fctx.close()
+
+  // install tab
+  await v.goto(BASE + '/install', { waitUntil: 'networkidle' })
+  await v.waitForTimeout(1200)
+  ok('install page opens with its five tabs', await v.locator('nav a').count() === 5 && await v.locator('h1').count() >= 1)
+  await v.screenshot({ path: SHOTS + '7-install.png', fullPage: true })
+
   await v.goto(BASE + '/join', { waitUntil: 'networkidle' })
   const kinds = await v.locator('main button').count()
   ok('join page lists the six kinds of provider', kinds === 6, kinds + ' kinds')

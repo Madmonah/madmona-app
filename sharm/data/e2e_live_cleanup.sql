@@ -12,4 +12,8 @@ delete from sharm.orders where id in (select id from _o);
 delete from sharm.translation_queue where table_name = 'providers' and row_key in (select id::text from _p);
 delete from sharm.providers where id in (select id from _p);
 delete from sharm.users where id in (select id from _u);
+update sharm.providers set referred_by = null, referred_at = null where referred_by in (select id from sharm.referrers where phone like '+7900555%');
+update sharm.users set referred_by = null, referred_at = null where referred_by in (select id from sharm.referrers where phone like '+7900555%');
+delete from sharm.referral_earnings where referrer_id in (select id from sharm.referrers where phone like '+7900555%');
+delete from sharm.referrers where phone like '+7900555%';
 commit;

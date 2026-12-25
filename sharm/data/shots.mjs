@@ -10,7 +10,7 @@ for (const lang of (process.argv[3] || 'ar').split(',')) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
   await ctx.addInitScript((l) => { try { localStorage.setItem('sharm_lang', l) } catch {} }, lang)
   const page = await ctx.newPage()
-  for (const [name, path, full] of [['home', '/', true], ['mart', '/mart', false], ['map', '/map', false], ['join', '/join', true]]) {
+  for (const [name, path, full] of [['home', '/', true], ['mart', '/mart', false], ['map', '/map', false], ['join', '/join', true], ['share', '/share', true], ['install', '/install', true]]) {
     await page.goto(BASE + path, { waitUntil: 'networkidle' }).catch(() => {})
     await page.waitForTimeout(1500)
     await page.screenshot({ path: `${SHOTS}look-${lang}-${name}.png`, fullPage: full })
