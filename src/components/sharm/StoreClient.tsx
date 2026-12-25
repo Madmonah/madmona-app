@@ -1,0 +1,210 @@
+'use client'
+
+// واجهة صاحب المحل (سوبرماركت / صيدلية): يستقبل الطلبات، ويختار أصنافه من الكتالوج الجاهز ويكتب السعر بس.
+// الدخول بحساب جوجل المسجل على المحل من لوحة الأدمن.
+import Link from 'next/link'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { pick } from '@/lib/sharm'
+import { sharmAuth as db } from '@/lib/sharmAuth'
+
+const ST: Record<string, string> = { new: 'جديد', accepted: 'بيتجهّز', on_the_way: 'في الطريق', delivered: 'اتسلّم', rejected: 'مرفوض', cancelled: 'ملغي' }
+const CARD = 'rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]'
+const YES = 'h-12 flex-[2] rounded-xl bg-[#2B4521] text-[15px] font-bold text-white'
+const NO = 'h-12 flex-1 rounded-xl border border-[#C9CFC6] bg-white text-[15px] font-semibold'
+const money = (n: any) => `${Number(n || 0).toFixed(2).replace(/\.00$/, '')} ج`
+
+export default function StoreClient() {
+  const [email, setEmail] = useState<string | null | undefined>(undefined)
+  const [stores, setStores] = useState<any[] | null>(null)
+  const [sid, setSid] = useState('')
+  const [tab, setTab] = useState<'orders' | 'catalog'>('orders')
+  const [orders, setOrders] = useState<any[]>([])
+  const [catalog, setCatalog] = useState<any[] | null>(null)
+  const [prices, setPrices] = useState<Record<string, string>>({})
+  const [q, setQ] = useState('')
+  const [err, setErr] = useState('')
+
+  useEffect(() => {
+    db.auth.getSession().then(({ data }) => setEmail(data.session?.user?.email ?? null))
+    const { data: sub } = db.auth.onAuthStateChange((_e, s) => setEmail(s?.user?.email ?? null))
+    return () => sub.subscription.unsubscribe()
+  }, [])
+
+  const loadMe = useCallback(async () => {
+    const { data, error } = await db.rpc('sharm_store_me')
+    if (error) { setErr(error.message); setStores([]); return }
+    const list = ((data as any)?.stores as any[]) || []
+    setStores(list)
+    setSid((cur) => cur || list[0]?.id || '')
+  }, [])
+  useEffect(() => { if (email) loadMe() }, [email, loadMe])
+
+  const loadOrders = useCallback(async () => {
+    if (!sid) return
+    const { data } = await db.rpc('sharm_store_orders', { p_provider: sid })
+    setOrders((data as any[]) || [])
+  }, [sid])
+  useEffect(() => {
+    if (!sid) return
+    loadOrders()
+    const id = setInterval(loadOrders, 20000)
+    return () => clearInterval(id)
+  }, [sid, loadOrders])
+
+  const loadCatalog = useCallback(async () => {
+    if (!sid) return
+    setCatalog(null)
+    const { data, error } = await db.rpc('sharm_store_catalog', { p_provider: sid })
+    if (error) { setErr(error.message); setCatalog([]); return }
+    const cats = (data as any[]) || []
+    setCatalog(cats)
+    const p: Record<string, string> = {}
+    cats.forEach((c) => c.products.forEach((x: any) => { if (x.price != null) p[x.id] = String(x.price) }))
+    setPrices(p)
+  }, [sid])
+  useEffect(() => { if (sid && tab === 'catalog') loadCatalog() }, [sid, tab, loadCatalog])
+
+  const store = stores?.find((s) => s.id === sid)
+  const login = () => db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/store` } })
+  const logout = async () => { await db.auth.signOut(); setStores(null); setSid('') }
+
+  const toggleOpen = async () => {
+    if (!store) return
+    const { error } = await db.rpc('sharm_store_set_available', { p_provider: sid, p_on: !store.is_available })
+    if (error) setErr(error.message); else loadMe()
+  }
+  const setStatus = async (id: string, status: string) => {
+    const { error } = await db.rpc('sharm_store_set_order_status', { p_order: id, p_status: status })
+    if (error) setErr(error.message); else loadOrders()
+  }
+  const saveProduct = async (p: any, raw: string, available: boolean) => {
+    const price = raw.trim() === '' ? null : Number(raw.replace(',', '.'))
+    if (price !== null && (!isFinite(price) || price <= 0)) { setErr('اكتب السعر رقم صحيح.'); return }
+    setErr('')
+    const { error } = await db.rpc('sharm_store_set_product', { p_provider: sid, p_product: p.id, p_price: price, p_available: available })
+    if (error) { setErr(error.message); return }
+    setCatalog((cats) => (cats || []).map((c) => ({ ...c, products: c.products.map((x: any) => (x.id === p.id ? { ...x, price, available: price !== null && available } : x)) })))
+  }
+
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    if (!needle) return catalog || []
+    return (catalog || []).map((c) => ({ ...c, products: c.products.filter((p: any) => `${pick(p.brand, 'ar')} ${pick(p.brand, 'en')} ${pick(p.name, 'ar')} ${pick(p.name, 'en')}`.toLowerCase().includes(needle)) })).filter((c) => c.products.length)
+  }, [catalog, q])
+  const picked = (catalog || []).reduce((a, c) => a + c.products.filter((p: any) => p.price != null && p.available).length, 0)
+  const newCount = orders.filter((o) => o.status === 'new').length
+
+  const shell = (children: React.ReactNode) => (
+    <div dir="rtl" lang="ar" className="min-h-dvh bg-[#F6F5F0] text-[#16201A]">
+      <header className="flex items-center gap-3 bg-[#2B4521] px-4 py-3 text-white">
+        <Link href="/"><img src="/madmona-logo.png" alt="" width={40} height={40} className="rounded-xl" /></Link>
+        <div className="min-w-0 flex-1"><div className="truncate text-base font-bold">{store ? pick(store.name, 'ar') : 'واجهة المحل'}</div><div className="text-xs text-[#DCE6D6]">مضمونة · شرم الشيخ</div></div>
+        {email && <button onClick={logout} className="h-10 rounded-xl bg-white/15 px-3 text-sm font-semibold">خروج</button>}
+      </header>
+      <main className="mx-auto flex max-w-2xl flex-col gap-3 p-4">{children}</main>
+    </div>
+  )
+
+  if (email === undefined) return shell(<p className="text-sm text-[#55605A]">بنحمّل...</p>)
+  if (!email) return shell(
+    <div className={`${CARD} mx-auto mt-10 flex w-full max-w-sm flex-col gap-3 text-center`}>
+      <h1 className="text-xl font-bold">دخول صاحب المحل</h1>
+      <p className="text-sm leading-6 text-[#55605A]">ادخل بحساب جوجل اللي مضمونة سجّلته على محلك.</p>
+      <button onClick={login} className="h-12 rounded-xl bg-[#2B4521] text-base font-bold text-white">ادخل بحساب جوجل</button>
+    </div>,
+  )
+  if (stores === null) return shell(<p className="text-sm text-[#55605A]">بنحمّل محلاتك...</p>)
+  if (!stores.length) return shell(
+    <div className={`${CARD} mx-auto mt-10 flex w-full max-w-sm flex-col gap-3 text-center`}>
+      <h1 className="text-xl font-bold">الإيميل ده مش مسجل على أي محل</h1>
+      <p className="break-all text-sm text-[#55605A]" dir="ltr">{email}</p>
+      <p className="text-sm leading-6 text-[#55605A]">كلّم مضمونة عشان تسجّل إيميلك على محلك.</p>
+      <button onClick={logout} className="h-11 rounded-xl border border-[#2B4521] font-bold text-[#2B4521]">جرّب إيميل تاني</button>
+    </div>,
+  )
+
+  return shell(
+    <>
+      {stores.length > 1 && (
+        <select value={sid} onChange={(e) => { setSid(e.target.value); setCatalog(null); setOrders([]) }} aria-label="المحل" className="h-12 rounded-xl border border-[#C9CFC6] bg-white px-3 text-[15px] font-semibold">
+          {stores.map((s) => <option key={s.id} value={s.id}>{pick(s.name, 'ar')}</option>)}
+        </select>
+      )}
+
+      <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من العميل.<br />مضمونة بتاخد نسبتها بس.</div>
+
+      {store?.status !== 'active' ? (
+        <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">المحل منتظر تفعيل مضمونة. تقدر تجهّز أصنافك وأسعارك دلوقتي.</p>
+      ) : (
+        <button onClick={toggleOpen} className={`flex h-14 items-center justify-between rounded-2xl px-4 text-base font-bold ${store.is_available ? 'bg-[#E7EEE2] text-[#2B4521]' : 'bg-[#FDE7D3] text-[#7A3A05]'}`}>
+          <span>{store.is_available ? 'المحل مفتوح وبيستقبل طلبات' : 'المحل مقفول دلوقتي'}</span>
+          <span className="rounded-xl bg-white px-3 py-1.5 text-sm">{store.is_available ? 'اقفل' : 'افتح'}</span>
+        </button>
+      )}
+
+      <div className="flex gap-1 rounded-2xl bg-[#E9E9E2] p-1">
+        <button onClick={() => setTab('orders')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'orders' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>الطلبات{newCount ? ` (${newCount} جديد)` : ''}</button>
+        <button onClick={() => setTab('catalog')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'catalog' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>أصنافي وأسعاري</button>
+      </div>
+
+      {err && <p role="alert" className="rounded-xl bg-[#FBE3E3] px-4 py-2 text-sm font-semibold text-[#8A1C1C]">{err}</p>}
+
+      {tab === 'orders' && (
+        <>
+          {orders.length === 0 && <p className={`${CARD} text-center text-sm text-[#55605A]`}>لسه مفيش طلبات. أول ما طلب يوصل هيظهر هنا.</p>}
+          {orders.map((o) => (
+            <div key={o.id} className={`${CARD} flex flex-col gap-2`}>
+              <div className="flex items-center justify-between">
+                <span className={`rounded-full px-3 text-xs font-bold leading-6 ${o.status === 'new' ? 'bg-[#FDE7D3] text-[#7A3A05]' : 'bg-[#E7EEE2] text-[#2B4521]'}`}>{ST[o.status] || o.status}</span>
+                <span className="text-xs text-[#55605A]" dir="ltr">#{o.code} · {new Date(o.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+              <div className="text-sm font-bold">{o.customer_name} · <a href={`tel:${o.customer_phone}`} dir="ltr" className="text-[#2B4521] underline">{o.customer_phone}</a></div>
+              {(o.delivery?.hotel || o.delivery?.room) && <div className="text-sm">التوصيل إلى: {o.delivery?.hotel}{o.delivery?.room ? ` · أوضة ${o.delivery.room}` : ''}</div>}
+              {o.notes && <div className="text-sm text-[#55605A]">ملاحظة: {o.notes}</div>}
+              <ul className="rounded-xl bg-[#F6F5F0] p-3 text-sm leading-7">
+                {o.items.map((i: any, k: number) => <li key={k} className="flex justify-between gap-3"><span>{`${pick(i.title?.brand, 'ar')} ${pick(i.title?.name, 'ar')}`.trim()} {i.title?.size} × {i.qty}</span><span className="whitespace-nowrap">{money(i.qty * i.unit_price)}</span></li>)}
+              </ul>
+              <div className="flex items-center justify-between"><span className="text-sm">هتحصّل كاش</span><span className="text-xl font-bold">{money(o.items_total)}</span></div>
+              <div className="flex items-center justify-between text-sm"><span>نسبة مضمونة</span><span className="font-bold text-[#3F4A43]">{money(o.commission)}</span></div>
+              {o.status === 'new' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'accepted')} className={YES}>اقبل</button><button onClick={() => setStatus(o.id, 'rejected')} className={NO}>ارفض</button></div>}
+              {o.status === 'accepted' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'on_the_way')} className={YES}>خرج للتوصيل</button><button onClick={() => setStatus(o.id, 'cancelled')} className={NO}>الغِ</button></div>}
+              {o.status === 'on_the_way' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'delivered')} className={YES}>اتسلّم وحصّلت الكاش</button></div>}
+            </div>
+          ))}
+        </>
+      )}
+
+      {tab === 'catalog' && (
+        <>
+          <div className="rounded-2xl bg-white px-4 py-3 text-sm leading-6">الأصناف جاهزة. اكتب سعر الصنف اللي عندك بس، وهو يظهر للزبون. امسح السعر عشان تشيله. <b>اخترت {picked} صنف.</b></div>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر على صنف أو ماركة" aria-label="بحث" className="h-12 rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none" />
+          {catalog === null && <div className="h-40 animate-pulse rounded-2xl bg-white" />}
+          {shown.map((c: any) => (
+            <section key={c.id}>
+              <h2 className="mb-1.5 text-sm font-bold text-[#3F4A43]">{pick(c.name, 'ar')} · {c.products.length}</h2>
+              <div className="divide-y divide-[#E4E7E2] rounded-2xl bg-white">
+                {c.products.map((p: any) => {
+                  const has = p.price != null
+                  return (
+                    <div key={p.id} className="flex items-center gap-3 px-3 py-2.5">
+                      <input type="checkbox" checked={has && p.available} disabled={!has} onChange={(e) => saveProduct(p, prices[p.id] || '', e.target.checked)} aria-label="متاح" className="h-6 w-6 shrink-0 accent-[#2B4521]" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-semibold leading-5">{`${pick(p.brand, 'ar')} ${pick(p.name, 'ar')}`.trim()}</div>
+                        <div className="text-xs text-[#55605A]">{p.size}{p.rx ? ' · يراجعه الصيدلي' : ''}</div>
+                      </div>
+                      <input value={prices[p.id] ?? ''} onChange={(e) => setPrices({ ...prices, [p.id]: e.target.value })}
+                        onBlur={(e) => { if ((e.target.value.trim() || null) !== (p.price != null ? String(p.price) : null)) saveProduct(p, e.target.value, true) }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
+                        placeholder="السعر" inputMode="decimal" dir="ltr" aria-label={`سعر ${pick(p.name, 'ar')} ${p.size || ''}`}
+                        className={`h-11 w-24 rounded-xl border px-2 text-center text-[15px] font-bold outline-none ${has ? 'border-[#2B4521] bg-[#F1F5EE]' : 'border-[#C9CFC6] bg-white'}`} />
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          ))}
+        </>
+      )}
+    </>,
+  )
+}

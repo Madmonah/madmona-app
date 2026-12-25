@@ -16,7 +16,7 @@ export type I18n = Record<string, string>
 
 export interface Boot {
   languages: { code: string; name: string; dir: 'ltr' | 'rtl' }[]
-  services: { code: string; name: I18n; icon: string | null; payment: string }[]
+  services: { code: string; name: I18n; icon: string | null; payment: string; config?: { href?: string } | null }[]
   categories: { code: string; name: I18n }[]
   city: { slug: string; name: I18n; lat: number; lng: number } | null
   soft_opening: boolean

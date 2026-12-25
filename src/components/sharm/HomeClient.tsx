@@ -104,6 +104,13 @@ export default function HomeClient({ boot, weather, trending }: { boot: Boot; we
         <div className="grid grid-cols-3 gap-2.5">
           {boot.services.map((s) => {
             const Icon = ICONS[s.icon || ''] || ShoppingBag
+            // الخدمة اللي ليها لينك في القاعدة بتتفتح، والباقي «قريبًا»
+            if (s.config?.href) return (
+              <Link key={s.code} href={s.config.href} className={TILE}>
+                <Icon size={26} className="text-[#2B4521]" aria-hidden />
+                <span>{pick(s.name, lang)}</span>
+              </Link>
+            )
             return (
               <button key={s.code} onClick={soon} className={TILE}>
                 <Icon size={26} className="text-[#2B4521]" aria-hidden />

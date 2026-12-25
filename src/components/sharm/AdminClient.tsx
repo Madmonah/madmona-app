@@ -4,12 +4,8 @@
 // كل قراءة وكتابة بتعدّي على دوال sharm_admin_* اللي بتتأكد من الإيميل في القاعدة نفسها.
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
 import { pick, type I18n } from '@/lib/sharm'
-
-const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'sharm-admin-auth' },
-})
+import { sharmAuth as db } from '@/lib/sharmAuth'
 
 const KINDS: Record<string, string> = { supermarket: 'سوبرماركت', pharmacy: 'صيدلية', restaurant: 'مطعم', cafe: 'كافيه', driver: 'سواق', trip_operator: 'منظم رحلات' }
 const STATUSES: Record<string, string> = { pending: 'منتظر التفعيل', active: 'شغال', paused: 'موقوف مؤقتاً', blocked: 'محظور' }
@@ -60,6 +56,11 @@ export default function AdminClient() {
   }
   const setStatus = async (id: string, status: string) => {
     const r = await db.rpc('sharm_admin_set_provider_status', { p_id: id, p_status: status })
+    if (r.error) setErr(r.error.message); else load()
+  }
+
+  const setOwner = async (id: string, em: string) => {
+    const r = await db.rpc('sharm_admin_set_owner', { p_id: id, p_email: em })
     if (r.error) setErr(r.error.message); else load()
   }
 
@@ -155,6 +156,7 @@ export default function AdminClient() {
 
       <section className={CARD}>
         <h2 className="text-base font-bold">مقدمو الخدمة ({providers.length})</h2>
+        <p className="mt-1 text-xs leading-5 text-[#55605A]">صاحب المحل بيدخل من <span dir="ltr">madmonacairo.com/store</span> بإيميل جوجل المسجل هنا. وإنت كأدمن تقدر تفتح نفس الصفحة وتدير أي محل.</p>
         {providers.length === 0 && <p className="mt-2 text-sm text-[#55605A]">لسه مفيش ولا محل. ضيف أول سوبرماركت من فوق.</p>}
         <div className="mt-2 divide-y divide-[#E4E7E2]">
           {providers.map((p) => (
@@ -166,6 +168,10 @@ export default function AdminClient() {
               <select value={p.status} onChange={(e) => setStatus(p.id, e.target.value)} aria-label="الحالة" className="h-11 rounded-xl border border-[#C9CFC6] bg-white px-2 text-sm font-semibold">
                 {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
+              <form onSubmit={(e) => { e.preventDefault(); setOwner(p.id, (e.currentTarget.elements.namedItem('em') as HTMLInputElement).value) }} className="flex w-full gap-2">
+                <input name="em" defaultValue={p.owner_email || ''} placeholder="إيميل جوجل لصاحب المحل (بيه يدخل واجهة المحل)" dir="ltr" inputMode="email" className={INPUT} />
+                <button className="h-11 shrink-0 rounded-xl bg-[#2B4521] px-4 text-sm font-bold text-white">احفظ</button>
+              </form>
             </div>
           ))}
         </div>
