@@ -76,6 +76,18 @@ async function hasAdminApiCredential(req: NextRequest): Promise<boolean> {
 }
 
 export async function middleware(req: NextRequest) {
+  // 🚧 (٢٥ ديسمبر ٢٠٢٦) افتتاح تجريبي — المشروع بيتحول لشرم الشيخ والداتا القديمة اتمسحت.
+  // كل الصفحات تعرض الصفحة المؤقتة، وكل الـAPI القديمة ترد 503، لحد ما الكود الجديد ينزل.
+  // الرجوع: NEXT_PUBLIC_SOFT_OPENING=off
+  if (process.env.NEXT_PUBLIC_SOFT_OPENING !== 'off') {
+    if (req.nextUrl.pathname.startsWith('/api/')) {
+      return NextResponse.json({ ok: false, error: 'soft_opening' }, { status: 503 })
+    }
+    const holdUrl = req.nextUrl.clone()
+    holdUrl.pathname = '/soft-opening.html'
+    holdUrl.search = ''
+    return NextResponse.rewrite(holdUrl)
+  }
   const host = (req.headers.get('host') || '').toLowerCase()
   const sub = host.split('.')[0]
   const path = req.nextUrl.pathname
@@ -180,5 +192,5 @@ export async function middleware(req: NextRequest) {
 
 // يشتغل على الجذر (لكشف الـ subdomain) وعلى /admin (للحارس) وعلى /api/admin (حارس الـAPI)
 export const config = {
-  matcher: ['/', '/admin/:path*', '/api/admin/:path*'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|soft-opening.html|.*\\.(?:png|jpg|jpeg|gif|svg|ico|webp|woff2?)$).*)'],
 }
