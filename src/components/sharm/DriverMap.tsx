@@ -102,7 +102,7 @@ export default function DriverMap({ me, name, avatar, open, mine }: { me: LatLng
       {job && (
         <div className="absolute inset-x-3 top-3 z-[1000] rounded-2xl bg-white/95 px-3 py-2 text-sm shadow-[0_2px_10px_rgba(0,0,0,.2)]">
           <div className="truncate font-bold">{targetText}</div>
-          <div className="text-xs text-[#55605A]">{!hasPoint(target) ? 'المكان من غير إحداثيات. كلّم الزبون وحدد معاه.' : !me ? 'بنحدد مكانك...' : route ? <span>على الطريق: <b dir="ltr">{route.km.toFixed(1)} كم</b> · <b dir="ltr">{Math.max(1, Math.round(route.min))} د</b></span> : 'خط مستقيم تقريبي. خط السير مش متاح دلوقتي.'}</div>
+          <div className="text-xs text-[#55605A]">{!hasPoint(target) ? 'المكان من غير إحداثيات. كلّم الزبون وحدد معاه.' : !me ? 'بنحدد مكانك...' : route ? <span>على الطريق: <b>{route.km.toFixed(1)} كم</b> · <b>{Math.max(1, Math.round(route.min))} دقيقة</b></span> : 'خط مستقيم تقريبي. خط السير مش متاح دلوقتي.'}</div>
         </div>
       )}
       <button onClick={recentre} aria-label="مكاني" className="absolute bottom-3 end-3 z-[1000] flex h-11 w-11 items-center justify-center rounded-full bg-[#2B4521] text-white shadow-[0_2px_10px_rgba(0,0,0,.3)]"><LocateFixed size={20} aria-hidden /></button>

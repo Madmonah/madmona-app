@@ -108,10 +108,10 @@ export default function DriverClient() {
         </select>
       )}
       {me?.docs_due && <Link href={'/join?kind=driver'} className="rounded-xl bg-[#FBE3E3] px-4 py-3 text-sm font-bold leading-6 text-[#8A1C1C] underline">ناقصك صور العربية أو مستندات مطلوبة. ارفعها من هنا عشان تستقبل طلبات.</Link>}
+      <DriverMap me={pos} name={pick(me?.name, 'ar')} avatar={me?.avatar_path} open={board.open} mine={board.mine} />
       <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من الزبون.<br />مضمونة بتاخد نسبتها بس.</div>
       <CommissionDue id={did} />
       <Alerts id={did} count={board.open.length} />
-      <DriverMap me={pos} name={pick(me?.name, 'ar')} avatar={me?.avatar_path} open={board.open} mine={board.mine} />
       <DriverLocation id={did} on={!!me?.is_available} onPos={setPos} />
       <AvatarPicker id={did} name={pick(me?.name, 'ar')} path={me?.avatar_path} onChange={loadMe} />
 

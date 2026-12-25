@@ -13,6 +13,7 @@ function keyBytes(b64: string) {
   return Uint8Array.from(s, (c) => c.charCodeAt(0))
 }
 function beep() {
+  if (!(navigator as any).userActivation?.hasBeenActive) return
   try {
     const AC = (window as any).AudioContext || (window as any).webkitAudioContext
     const ctx = new AC()
