@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Car, ShoppingCart, UtensilsCrossed, ShoppingBag, Pill, Ship, MapPin, BookOpen,
-  Sun, Globe, Search, Flame, Maximize2, QrCode, Camera, ChevronLeft,
+  Sun, Globe, Search, Flame, Maximize2, QrCode, Camera, ChevronLeft, BedDouble, KeyRound,
 } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Weather, type Place, type Trending } from '@/lib/sharm'
 import { useLang } from './useLang'
@@ -15,11 +15,11 @@ import SharmLogo from './SharmLogo'
 import RatesCard from './RatesCard'
 import BottomNav from './BottomNav'
 
-const ICONS: Record<string, any> = { car: Car, cart: ShoppingCart, food: UtensilsCrossed, bag: ShoppingBag, pill: Pill, ship: Ship }
+const ICONS: Record<string, any> = { car: Car, cart: ShoppingCart, food: UtensilsCrossed, bag: ShoppingBag, pill: Pill, ship: Ship, bed: BedDouble, key: KeyRound }
 // لون لكل خدمة عشان العين تميّزها بسرعة
 const TINT: Record<string, [string, string]> = {
   car: ['#FFE6CF', '#A84B06'], cart: ['#E2EEDB', '#2B4521'], bag: ['#DDF0EE', '#1B5E66'], pill: ['#FDE1E4', '#A61E2B'],
-  food: ['#FFF0C7', '#7D5800'], ship: ['#DCEAF9', '#1B4A86'], pin: ['#E2EEDB', '#2B4521'], book: ['#ECE4F7', '#523783'],
+  food: ['#FFF0C7', '#7D5800'], ship: ['#DCEAF9', '#1B4A86'], pin: ['#E2EEDB', '#2B4521'], book: ['#ECE4F7', '#523783'], bed: ['#E4E6FA', '#3A3F9E'], key: ['#FBE4D8', '#9A3D0B'],
 }
 const TILE = 'flex flex-col items-center gap-1.5 rounded-2xl px-0.5 py-1 text-center transition-transform active:scale-[.95]'
 const nameOf = (p: Trending) => String((p.n as any)?.en || (p.n as any)?.ar || '').toLowerCase()

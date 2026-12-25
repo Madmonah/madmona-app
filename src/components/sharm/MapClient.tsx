@@ -46,6 +46,12 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
   const meRef = useRef<any>(null)
   const carsRef = useRef<any>(null)
   const first = useRef(true)
+  const [more, setMore] = useState<{ offers: any[]; stays: number } | null>(null)
+  // الفندق المفتوح: عروض شركات السياحة عليه + الوحدات المعروضة للإيجار جواه
+  useEffect(() => {
+    setMore(null)
+    if (sel?.c === 'hotel') sharmDb.rpc('sharm_place_offers', { p_place: sel.id }).then(({ data }) => setMore((data as any) || null))
+  }, [sel?.id])
 
   useEffect(() => {
     const qp = new URLSearchParams(window.location.search).get('q')
@@ -265,6 +271,24 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
                       <div className="mt-1 flex flex-wrap gap-1.5">{sel.am.filter((a) => a.f !== true).map((a) => <span key={a.c} className="rounded-full bg-[#EEEDE6] px-3 text-xs font-semibold leading-6 text-[#3F4A43]">{pick(amen[a.c], lang) || a.c}</span>)}</div>
                     </>
                   )}
+                </div>
+              )}
+              {more && (more.offers.length > 0 || more.stays > 0) && (
+                <div className="mt-3 flex flex-col gap-2">
+                  {more.offers.length > 0 && <div className="text-xs font-bold text-[#2B4521]">{t('agency_offers')}</div>}
+                  {more.offers.map((o) => (
+                    <Link key={o.id} href={`/stays?offer=${o.id}`} data-offer={o.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#DDE3D8] px-3.5 py-2.5">
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-bold">{pick(o.by?.name, lang)}</span>
+                        <span className="block truncate text-xs text-[#55605A]" dir="ltr">{o.board}{o.room ? ` · ${o.room}` : ''}</span>
+                      </span>
+                      <span className="shrink-0 text-end">
+                        <span className="block text-base font-bold text-[#2B4521]" dir="ltr">{o.final} {o.currency === 'USD' ? '$' : o.currency === 'EUR' ? '€' : t('egp')}</span>
+                        <span className="block text-[11px] text-[#55605A]">{t('per_night')}{o.per === 'person' ? ` · ${t('per_person')}` : ''}{Number(o.discount) > 0 ? ` · ${Number(o.discount)}% ${t('discount')}` : ''}</span>
+                      </span>
+                    </Link>
+                  ))}
+                  {more.stays > 0 && <Link href={`/stays?place=${sel.id}`} className="flex h-12 items-center justify-center rounded-2xl bg-[#EEF3EA] text-sm font-bold text-[#2B4521]">{t('stays_here')} · {more.stays}</Link>}
                 </div>
               )}
               {sel.h && <div className="mt-2.5 break-words text-[13px] leading-6 text-[#3F4A43]">{sel.h}</div>}

@@ -27,8 +27,8 @@ export async function GET() {
 export async function POST(req: Request) {
   if (!(SB && KEY && PUB && PRIV)) return NextResponse.json({ sent: 0, configured: false })
   const b = await req.json().catch(() => null)
-  if (!b || !['order', 'delivery', 'ride'].includes(b.kind) || !UUID.test(String(b.id))) return NextResponse.json({ sent: 0 }, { status: 400 })
-  const claim = await rpc('sharm_push_claim', { p_kind: b.kind, p_id: b.id })
+  if (!b || !['order', 'delivery', 'ride', 'rental'].includes(b.kind) || !UUID.test(String(b.id))) return NextResponse.json({ sent: 0 }, { status: 400 })
+  const claim = b.kind === 'rental' ? await rpc('sharm_push_claim_rental', { p_id: b.id }) : await rpc('sharm_push_claim', { p_kind: b.kind, p_id: b.id })
   if (!claim?.subs?.length) return NextResponse.json({ sent: 0 })
 
   // eslint-disable-next-line @typescript-eslint/no-var-requires
