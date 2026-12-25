@@ -9,6 +9,7 @@ import { sharmDb, pick, haversine, type Boot, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
 import { useMoney } from './useMoney'
 import TrackMap from './TrackMap'
+import { Avatar } from './Avatar'
 
 type Product = { id: string; brand?: I18n; name: I18n; size?: string; rx?: boolean; price: number }
 type Category = { id: string; name: I18n; products: Product[] }
@@ -250,6 +251,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
                   </div>
                 )}
                 <TrackMap driver={order.ride.driver} from={order.ride.pickup} to={order.ride.dropoff} />
+                {order.ride.driver && <div className="mt-2"><Avatar name={pick(order.ride.driver.name, lang)} path={order.ride.driver.avatar} size={40} /></div>}
                 {order.ride.driver && <div className="mt-1 text-sm">{t('driver')}: {pick(order.ride.driver.name, lang)} · <a href={`tel:${order.ride.driver.phone}`} dir="ltr" className="font-bold text-[#2B4521] underline">{order.ride.driver.phone}</a></div>}
                 {order.ride.status === 'searching' && order.ride.offers?.length > 0 && (
                   <div className="mt-2 flex flex-col gap-2">

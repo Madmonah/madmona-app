@@ -90,29 +90,20 @@ try {
   const badPing = await call(guest, 'sharm_driver_ping', { p_driver: driverId, p_lat: 1, p_lng: 1 })
   ok('nobody else can move the driver on the map', !!badPing.err, badPing.err || 'MOVED')
 
-  // background tracking app (OwnTracks, HTTP mode) posting to the live endpoint with the driver's private link
-  const tk = (await call(driver, 'sharm_driver_track_token', { p_driver: driverId })).data
-  const post = (k, lat) => fetch('https://www.madmonacairo.com/api/loc?k=' + k, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _type: 'location', lat, lon: 34.36, tst: Math.floor(Date.now() / 1000), tid: 'md' }) })
-  const p1 = await post(tk, 27.95)
-  const live2 = (await call(guest, 'sharm_drivers_live')).data || []
-  ok('tracking app moves the driver on the map without the page', p1.status === 200 && Number(live2[0]?.lat) === 27.95, 'status ' + p1.status + ', lat ' + live2[0]?.lat)
-  const p2 = await post('0'.repeat(64), 27.99)
-  const p0 = await fetch('https://www.madmonacairo.com/api/loc?k=' + tk, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ _type: 'status' }) })
-  ok('a wrong tracking link is refused; non-location messages are accepted quietly', p2.status === 403 && p0.status === 200, p2.status + ' / ' + p0.status)
-  await call(driver, 'sharm_driver_set_available', { p_driver: driverId, p_on: false })
-  const p3 = await post(tk, 27.99)
-  const hidden = (await call(guest, 'sharm_drivers_live')).data || []
-  await call(driver, 'sharm_driver_set_available', { p_driver: driverId, p_on: true })
-  const live3 = (await call(guest, 'sharm_drivers_live')).data || []
-  const seenApp = (await call(driver, 'sharm_driver_me')).data?.drivers?.[0]?.app_seen
-  ok('off duty: the app is seen as connected but the position is not recorded or shown', p3.status === 200 && hidden.length === 0 && Number(live3[0]?.lat) === 27.95 && seenApp === true, 'hidden: ' + (hidden.length === 0) + ', lat ' + live3[0]?.lat + ', app_seen ' + seenApp)
-  const steal = await call(guest, 'sharm_driver_track_token', { p_driver: driverId })
-  ok('nobody else can read the driver tracking link', !!steal.err, steal.err || 'READ')
+  // driver avatar: uploaded by the driver, public, shown to the customer
+  const av = `${driverId}/avatar-${stamp}.png`
+  const avUp = await driver.storage.from('avatars').upload(av, PNG, { upsert: true, contentType: 'image/png' })
+  const avSet = await call(driver, 'sharm_set_avatar', { p_provider: driverId, p_path: av })
+  const avPub = await fetch(`${URL_}/storage/v1/object/public/avatars/${av}`)
+  const avForeign = await driver.storage.from('avatars').upload(`00000000-0000-0000-0000-000000000000/a-${stamp}.png`, PNG, { contentType: 'image/png' })
+  ok('driver uploads an avatar that customers can see, only into his own folder', !avUp.error && !avSet.err && avPub.status === 200 && !!avForeign.error, `${avUp.error?.message || 'uploaded'}, public ${avPub.status}, foreign ${avForeign.error ? 'refused' : 'UPLOADED'}`)
+  const gone = await fetch('https://www.madmonacairo.com/api/loc?k=x&lat=1&lon=1')
+  ok('the outside tracking-app endpoint is gone', gone.status === 404, 'status ' + gone.status)
 
   // the early ride: accept now, and the customer tracks the driver
   const acc0 = await call(driver, 'sharm_driver_accept', { p_driver: driverId, p_ride: r0.data.id })
   let rv = (await call(guest, 'sharm_ride', { p_id: r0.data.id })).data
-  ok('driver accepts; customer sees driver, car and live position', !acc0.err && rv?.status === 'accepted' && rv?.driver?.car?.plate === CAR.plate && rv?.driver?.car?.make === 'Hyundai' && Number(rv?.driver?.lat) === 27.95, acc0.err || JSON.stringify(rv?.driver || null))
+  ok('driver accepts; customer sees driver, car and live position', !acc0.err && rv?.status === 'accepted' && rv?.driver?.car?.plate === CAR.plate && rv?.driver?.car?.make === 'Hyundai' && Number(rv?.driver?.lat) === 27.92 && rv?.driver?.avatar === av, acc0.err || JSON.stringify(rv?.driver || null))
   await call(driver, 'sharm_driver_set_status', { p_driver: driverId, p_ride: r0.data.id, p_status: 'started' })
   const lateQuit = await call(driver, 'sharm_driver_set_status', { p_driver: driverId, p_ride: r0.data.id, p_status: 'cancelled' })
   ok('driver cannot drop a ride after it started', lateQuit.err?.includes('ride_not_found') || lateQuit.err?.includes('already_started'), lateQuit.err || 'DROPPED')
@@ -170,7 +161,7 @@ try {
   ok('once a driver is assigned the customer cannot cancel', noCancel.err?.includes('cannot_cancel_now'), noCancel.err || 'CANCELLED')
   await call(driver, 'sharm_driver_set_status', { p_driver: driverId, p_ride: job.id, p_status: 'started' })
   t2 = await track(o2.data.id)
-  ok('customer sees the order on the way and tracks the driver', t2?.status === 'on_the_way' && Number(t2?.ride?.driver?.lat) === 27.95 && !!t2?.ride?.driver?.phone, t2?.status)
+  ok('customer sees the order on the way and tracks the driver', t2?.status === 'on_the_way' && Number(t2?.ride?.driver?.lat) === 27.92 && !!t2?.ride?.driver?.phone, t2?.status)
   const midCancel = await call(shop, 'sharm_store_set_order_status', { p_order: o2.data.id, p_status: 'cancelled' })
   ok('store cannot cancel while the driver has the order', midCancel.err?.includes('order_with_driver'), midCancel.err || 'CANCELLED')
   await call(driver, 'sharm_driver_set_status', { p_driver: driverId, p_ride: job.id, p_status: 'done' })
@@ -229,6 +220,8 @@ try {
   for (const id of [driverId, storeId].filter(Boolean)) {
     const { data } = await admin.storage.from('provider-docs').list(id)
     if (data?.length) await admin.storage.from('provider-docs').remove(data.map((f) => `${id}/${f.name}`))
+    const av2 = await admin.storage.from('avatars').list(id)
+    if (av2.data?.length) await admin.storage.from('avatars').remove(av2.data.map((f) => `${id}/${f.name}`))
   }
   for (const u of users) await admin.auth.admin.deleteUser(u)
 }

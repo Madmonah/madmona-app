@@ -9,6 +9,8 @@ import { sharmAuth as db } from '@/lib/sharmAuth'
 import CommissionDue from './CommissionDue'
 import Alerts from './Alerts'
 import DriverLocation from './DriverLocation'
+import DriverMap from './DriverMap'
+import { AvatarPicker } from './Avatar'
 
 const KIND: Record<string, string> = { delivery: 'توصيل أوردر', shop_trip: 'توصيلة لمكان', ride: 'مشوار' }
 const CARD = 'rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]'
@@ -16,7 +18,6 @@ const YES = 'h-12 flex-[2] rounded-xl bg-[#2B4521] text-[15px] font-bold text-wh
 const NO = 'h-12 flex-1 rounded-xl border border-[#C9CFC6] bg-white text-[15px] font-semibold'
 const cur = (c: string) => (c === 'USD' ? '$' : 'ج')
 const spot = (x: any) => [pick(typeof x?.name === 'string' ? { default: x.name } : x?.name, 'ar'), x?.hotel, x?.room ? `أوضة ${x.room}` : ''].filter(Boolean).join(' · ') || 'موقع على الخريطة'
-const mapLink = (x: any) => (x?.lat != null && x?.lng != null ? `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}` : null)
 
 export default function DriverClient() {
   const [email, setEmail] = useState<string | null | undefined>(undefined)
@@ -25,6 +26,7 @@ export default function DriverClient() {
   const [board, setBoard] = useState<{ open: any[]; mine: any[] }>({ open: [], mine: [] })
   const [offers, setOffers] = useState<Record<string, string>>({})
   const [err, setErr] = useState('')
+  const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null)
 
   useEffect(() => {
     db.auth.getSession().then(({ data }) => setEmail(data.session?.user?.email ?? null))
@@ -109,7 +111,9 @@ export default function DriverClient() {
       <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من الزبون.<br />مضمونة بتاخد نسبتها بس.</div>
       <CommissionDue id={did} />
       <Alerts id={did} count={board.open.length} />
-      <DriverLocation id={did} on={!!me?.is_available} />
+      <DriverMap me={pos} name={pick(me?.name, 'ar')} avatar={me?.avatar_path} open={board.open} mine={board.mine} />
+      <DriverLocation id={did} on={!!me?.is_available} onPos={setPos} />
+      <AvatarPicker id={did} name={pick(me?.name, 'ar')} path={me?.avatar_path} onChange={loadMe} />
 
       {me?.status !== 'active' ? (
         <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">حسابك موقوف من مضمونة. كلّمنا عشان نراجع الحساب.</p>
@@ -126,8 +130,8 @@ export default function DriverClient() {
       {board.mine.map((r) => (
         <div key={r.id} className={`${CARD} flex flex-col gap-2 border-2 border-[#2B4521]`}>
           <div className="flex items-center justify-between"><span className="rounded-full bg-[#E7EEE2] px-3 text-xs font-bold leading-6 text-[#2B4521]">{KIND[r.service] || r.service}</span><span className="text-xs text-[#55605A]" dir="ltr">#{r.code}</span></div>
-          <div className="text-sm"><b>من:</b> {spot(r.pickup)}{mapLink(r.pickup) && <> · <a href={mapLink(r.pickup)!} target="_blank" rel="noopener" className="font-bold text-[#2B4521] underline">الخريطة</a></>}</div>
-          <div className="text-sm"><b>إلى:</b> {spot(r.dropoff)}{mapLink(r.dropoff) && <> · <a href={mapLink(r.dropoff)!} target="_blank" rel="noopener" className="font-bold text-[#2B4521] underline">الخريطة</a></>}</div>
+          <div className="text-sm"><b>من:</b> {spot(r.pickup)}</div>
+          <div className="text-sm"><b>إلى:</b> {spot(r.dropoff)}</div>
           <div className="text-sm font-bold">{r.customer_name} · <a href={`tel:${r.customer_phone}`} dir="ltr" className="text-[#2B4521] underline">{r.customer_phone}</a></div>
           {r.order_amount != null && <div className="flex items-center justify-between rounded-xl bg-[#FDE7D3] px-3 py-2"><span className="text-sm font-bold">هتدفع للمحل قيمة الأوردر</span><span className="text-lg font-bold">{Number(r.order_amount)} ج</span></div>}
           <div className="flex items-center justify-between"><span className="text-sm">{r.order_amount != null ? 'هتحصّل من الزبون (الأوردر + التوصيل)' : 'هتحصّل كاش من الزبون'}</span><span className="text-xl font-bold" dir="ltr">{r.order_amount != null ? Number(r.order_amount) + Number(r.final_fare) : Number(r.final_fare)} {cur(r.currency)}</span></div>
@@ -145,7 +149,7 @@ export default function DriverClient() {
       <h2 className="text-sm font-bold text-[#3F4A43]">طلبات مفتوحة ({board.open.length})</h2>
       {board.open.length === 0 && <p className={`${CARD} text-center text-sm text-[#55605A]`}>مفيش طلبات دلوقتي. الصفحة بتتحدّث لوحدها.</p>}
       {board.open.map((r) => (
-        <div key={r.id} className={`${CARD} flex flex-col gap-2`}>
+        <div key={r.id} id={`job-${r.id}`} className={`${CARD} flex flex-col gap-2`}>
           <div className="flex items-center justify-between"><span className="rounded-full bg-[#FDE7D3] px-3 text-xs font-bold leading-6 text-[#7A3A05]">{KIND[r.service] || r.service}</span><span className="text-xs text-[#55605A]" dir="ltr">#{r.code} · {new Date(r.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}</span></div>
           <div className="text-sm"><b>من:</b> {spot(r.pickup)}</div>
           <div className="text-sm"><b>إلى:</b> {spot(r.dropoff)}</div>

@@ -9,6 +9,7 @@ import { useLang } from './useLang'
 import RideSheet from './RideSheet'
 import { useMoney } from './useMoney'
 import { loadLeaflet } from './leaflet'
+import { avatarPin } from './Avatar'
 
 export const COLORS: Record<string, string> = {
   sight: '#7A4E12', hotel: '#3D5A80', restaurant: '#9A3D0B', cafe: '#5B3F8C', supermarket: '#2B4521', shop: '#6B705C',
@@ -90,7 +91,7 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
       if (!mapRef.current) return
       if (!carsRef.current) carsRef.current = L.layerGroup().addTo(mapRef.current)
       carsRef.current.clearLayers()
-      ;((data as any[]) || []).forEach((d) => L.marker([d.lat, d.lng], { interactive: false, icon: L.divIcon({ className: '', html: '<div style="font-size:22px;line-height:22px">🚕</div>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(carsRef.current))
+      ;((data as any[]) || []).forEach((d) => L.marker([d.lat, d.lng], { interactive: false, icon: L.divIcon({ className: '', html: avatarPin(null, null, '#FA8125', 30, '🚕'), iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(carsRef.current))
     })
     draw()
     const id = setInterval(draw, 20000)
@@ -109,7 +110,9 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
     navigator.geolocation.getCurrentPosition((pos) => {
       const ll = [pos.coords.latitude, pos.coords.longitude]
       if (meRef.current) mapRef.current.removeLayer(meRef.current)
-      meRef.current = L.circleMarker(ll, { radius: 10, color: '#fff', weight: 3, fillColor: '#2B4521', fillOpacity: 1 }).addTo(mapRef.current)
+      let myName = ''
+      try { myName = JSON.parse(localStorage.getItem('sharm_customer') || 'null')?.name || '' } catch {}
+      meRef.current = L.marker(ll, { interactive: false, zIndexOffset: 1000, icon: L.divIcon({ className: '', html: avatarPin(myName, null, '#2B4521', 38, '🙂'), iconSize: [38, 38], iconAnchor: [19, 19] }) }).addTo(mapRef.current)
       mapRef.current.setView(ll, 15)
     }, () => {}, { enableHighAccuracy: true, timeout: 15000 })
   }

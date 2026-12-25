@@ -1,10 +1,11 @@
 'use client'
 
-// خريطة صغيرة لتتبّع السواق أثناء المشوار أو التوصيل: السواق (برتقالي)، نقطة البداية والوصول (أخضر).
+// خريطة صغيرة لتتبّع السواق أثناء المشوار أو التوصيل: السواق (بأفاتاره)، نقطة البداية والوصول (أخضر).
 import { useEffect, useRef } from 'react'
 import { loadLeaflet } from './leaflet'
+import { avatarPin } from './Avatar'
 
-type Pt = { lat?: number; lng?: number } | null | undefined
+type Pt = { lat?: number; lng?: number; avatar?: string } | null | undefined
 const has = (p: Pt): p is { lat: number; lng: number } => !!p && typeof p.lat === 'number' && typeof p.lng === 'number'
 
 export default function TrackMap({ driver, from, to }: { driver: Pt; from?: Pt; to?: Pt }) {
@@ -24,7 +25,7 @@ export default function TrackMap({ driver, from, to }: { driver: Pt; from?: Pt; 
         if (pts.length > 1) map.current.fitBounds(pts, { padding: [28, 28], maxZoom: 16 })
       }
       if (car.current) car.current.setLatLng([driver.lat, driver.lng])
-      else car.current = L.marker([driver.lat, driver.lng], { interactive: false, icon: L.divIcon({ className: '', html: '<div style="font-size:26px;line-height:26px">🚕</div>', iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(map.current)
+      else car.current = L.marker([driver.lat, driver.lng], { interactive: false, icon: L.divIcon({ className: '', html: avatarPin(null, (driver as any).avatar, '#FA8125', 38, '🚕'), iconSize: [38, 38], iconAnchor: [19, 19] }) }).addTo(map.current)
     }).catch(() => {})
     return () => { dead = true }
   }, [driver?.lat, driver?.lng])

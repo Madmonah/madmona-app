@@ -7,6 +7,7 @@ import { Minus, Plus, X, LocateFixed } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Place } from '@/lib/sharm'
 import { useMoney } from './useMoney'
 import TrackMap from './TrackMap'
+import { Avatar } from './Avatar'
 
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
 const SAVED = 'sharm_customer'
@@ -109,7 +110,7 @@ export default function RideSheet({ boot, lang, t, place, usdRate, minUsd, onClo
             </div>
             {ride.driver && (
               <div className="rounded-2xl bg-[#F6F5F0] p-3.5 text-sm">
-                <div className="font-bold">{t('driver')}: {pick(ride.driver.name, lang)}</div>
+                <div className="flex items-center gap-2 font-bold"><Avatar name={pick(ride.driver.name, lang)} path={ride.driver.avatar} size={40} />{t('driver')}: {pick(ride.driver.name, lang)}</div>
                 {ride.driver.car && <div className="text-xs text-[#55605A]">{[ride.driver.car.make, ride.driver.car.model, ride.driver.car.color, ride.driver.car.plate].filter(Boolean).join(' · ')}</div>}
                 {ride.driver.phone && <a href={`tel:${ride.driver.phone}`} dir="ltr" className="mt-2 flex h-11 items-center justify-center rounded-xl bg-[#2B4521] font-bold text-white">{ride.driver.phone}</a>}
               </div>

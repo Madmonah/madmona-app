@@ -24,7 +24,8 @@ try {
   const created = await admin.auth.admin.createUser({ email, password: pass, email_confirm: true })
   if (created.error) throw new Error(created.error.message)
   userId = created.data.user.id
-  const signed = await mk(env.NEXT_PUBLIC_SUPABASE_ANON_KEY).auth.signInWithPassword({ email, password: pass })
+  const api = mk(env.NEXT_PUBLIC_SUPABASE_ANON_KEY), guest = mk(env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+  const signed = await api.auth.signInWithPassword({ email, password: pass })
   if (signed.error) throw new Error(signed.error.message)
 
   // the bundled Chromium on this machine does not start, so the installed Chrome is used
@@ -82,6 +83,28 @@ try {
   ok('dashboard offers to turn on phone notifications', await page.getByRole('button', { name: 'فعّل إشعارات الطلبات على الموبايل' }).count() > 0)
   const located = await page.getByText('موقعك ظاهر على الخريطة').waitFor({ timeout: 20000 }).then(() => true).catch(() => false)
   ok('dashboard starts sharing the driver location', located)
+  ok('driver sees our own map in his dashboard, with no link out to another maps app', await page.locator('.leaflet-container').count() === 1 && await page.locator('a[href*="google.com/maps"]').count() === 0)
+  ok('driver can set a profile picture', await page.getByText('صورتك').count() > 0)
+
+  // give the driver a real job so the route shows: finish the car photos, then a customer asks for a ride nearby
+  const appId = ((await api.rpc('sharm_my_applications')).data || [])[0]?.id
+  for (const code of ['vehicle_photo_back', 'vehicle_photo_inside']) {
+    const p = appId + '/' + code + '-' + stamp + '.png'
+    await api.storage.from('provider-docs').upload(p, PNG, { upsert: true, contentType: 'image/png' })
+    await api.rpc('sharm_signup_doc', { p_provider: appId, p_code: code, p_path: p })
+  }
+  const place = ((await guest.rpc('sharm_places')).data || []).find((x) => x.c === 'supermarket')
+  const asked = await guest.rpc('sharm_request_ride', { p_service: 'shop_trip', p_name: 'Иван Тест', p_phone: '+79005550002', p_pickup: { name: 'Test Hotel', lat: 27.93, lng: 34.35 }, p_dropoff: null, p_offer: 5, p_currency: 'USD', p_place: place.id, p_lang: 'ru' })
+  await page.reload({ waitUntil: 'networkidle' })
+  const pin = await page.getByText('5 $', { exact: true }).first().waitFor({ timeout: 20000 }).then(() => true).catch(() => false)
+  ok('the open request shows on the driver map with its price', pin && await page.getByText('1 طلب مفتوح على الخريطة').count() > 0)
+  await page.screenshot({ path: SHOTS + '4a-driver-map-open-request.png' })
+  await api.rpc('sharm_driver_accept', { p_driver: appId, p_ride: asked.data.id })
+  await page.reload({ waitUntil: 'networkidle' })
+  const routed = await page.getByText('على الطريق:').waitFor({ timeout: 30000 }).then(() => true).catch(() => false)
+  ok('after accepting, the map draws the road route to the pickup with distance and time', routed && await page.locator('.leaflet-overlay-pane path').count() > 0, (await page.locator('text=على الطريق:').first().textContent().catch(() => '')) || '')
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: SHOTS + '4b-driver-map-route.png' })
   await page.screenshot({ path: SHOTS + '4-driver-dashboard.png', fullPage: true })
   await ctx.close()
 
