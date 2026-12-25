@@ -1,0 +1,120 @@
+// Click-through of the live pages in a real browser at phone size: a temporary driver account fills the sign-up
+// form on /join, uploads a document photo and opens the driver dashboard; then the home, mart and map pages are
+// opened as a visitor. Screenshots go to sharm/data/_shots. Storage files and the account are removed at the end;
+// database rows are removed by e2e_live_cleanup.sql.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
+const require = createRequire('E:/madmona-app/')
+const { createClient } = require('@supabase/supabase-js')
+const { chromium } = require('playwright')
+const env = Object.fromEntries(readFileSync('E:/madmona-app/.env.local', 'utf8').split(/\r?\n/).filter((l) => /^[A-Z0-9_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim().replace(/^["']|["']$/g, '')]))
+const mk = (key) => createClient(env.NEXT_PUBLIC_SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } })
+const admin = mk(env.SUPABASE_SERVICE_ROLE_KEY)
+const BASE = 'https://www.madmonacairo.com', SHOTS = 'E:/madmona-app/sharm/data/_shots/'
+mkdirSync(SHOTS, { recursive: true })
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+writeFileSync(SHOTS + 'doc.png', PNG)
+
+const results = []
+const ok = (name, cond, detail = '') => { results.push([cond ? 'PASS' : 'FAIL', name, detail]); return cond }
+const stamp = Date.now(), email = `e2e-ui-${stamp}@madmona-test.invalid`, pass = 'E2e!' + stamp + 'x'
+let userId = null, browser = null
+const errors = []
+try {
+  const created = await admin.auth.admin.createUser({ email, password: pass, email_confirm: true })
+  if (created.error) throw new Error(created.error.message)
+  userId = created.data.user.id
+  const signed = await mk(env.NEXT_PUBLIC_SUPABASE_ANON_KEY).auth.signInWithPassword({ email, password: pass })
+  if (signed.error) throw new Error(signed.error.message)
+
+  // the bundled Chromium on this machine does not start, so the installed Chrome is used
+  browser = await chromium.launch({ channel: 'chrome' })
+  const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ar-EG' }
+
+  // ── signed-in driver ──
+  const ctx = await browser.newContext(phone)
+  await ctx.addInitScript(([session]) => { try { localStorage.setItem('sharm-admin-auth', session); localStorage.setItem('sharm_lang', 'ar') } catch {} }, [JSON.stringify(signed.data.session)])
+  const page = await ctx.newPage()
+  page.on('pageerror', (e) => errors.push('join/driver: ' + e.message))
+  // the empty-form step below is refused by the server on purpose (400 from sharm_signup); anything else is an error
+  page.on('response', (r) => { if (r.status() >= 400 && !/\/rpc\/sharm_signup$/.test(new URL(r.url()).pathname)) errors.push(`http ${r.status()}: ${new URL(r.url()).pathname}`) })
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text().slice(0, 160)) })
+
+  await page.goto(BASE + '/join?kind=driver', { waitUntil: 'networkidle' })
+  await page.getByText('بياناتك').waitFor({ timeout: 20000 })
+  const fields = await page.locator('main label').count()
+  ok('driver form opens with the short list of fields', fields === 4, fields + ' fields')
+  await page.screenshot({ path: SHOTS + '1-join-driver-form.png' })
+
+  await page.getByRole('button', { name: 'ابعت الطلب' }).click()
+  const warned = await page.getByText('كمّل الخانات المطلوبة').waitFor({ timeout: 10000 }).then(() => true).catch(() => false)
+  ok('empty form shows a clear message', warned)
+
+  await page.locator('label', { hasText: 'الاسم بالكامل بالعربي' }).locator('input').fill('سواق تجربة الشاشة')
+  await page.locator('label', { hasText: 'رقم الموبايل' }).locator('input').fill('01000055503')
+  await page.locator('label', { hasText: 'نوع العربية' }).locator('select').selectOption('car')
+  await page.locator('label', { hasText: 'رقم اللوحة' }).locator('input').fill('ط ر ب 5678')
+  await page.getByRole('button', { name: 'ابعت الطلب' }).click()
+  const ready = await page.getByText('حسابك شغال').waitFor({ timeout: 20000 }).then(() => true).catch(() => false)
+  ok('after sending, the account shows as active', ready)
+  ok('documents note says they are needed after 10 orders', await page.getByText('المستندات مطلوبة بعد 10 طلبات').count() > 0)
+  const docRows = await page.locator('input[type=file]').count()
+  ok('nine document rows with an upload button each', docRows === 9, docRows + ' rows')
+  await page.screenshot({ path: SHOTS + '2-join-driver-active.png', fullPage: true })
+
+  await page.locator('input[type=file]').first().setInputFiles(SHOTS + 'doc.png')
+  const uploaded = await page.getByText('اترفعت').first().waitFor({ timeout: 25000 }).then(() => true).catch(() => false)
+  ok('choosing a photo uploads it and marks the document received', uploaded)
+  await page.screenshot({ path: SHOTS + '3-join-driver-uploaded.png' })
+
+  await page.getByRole('link', { name: 'افتح لوحة شغلك' }).click()
+  await page.waitForURL('**/driver', { timeout: 20000 })
+  const dash = await page.getByText('طلبات مفتوحة').waitFor({ timeout: 20000 }).then(() => true).catch(() => false)
+  ok('driver dashboard opens with the open-requests list', dash)
+  const toggle = page.getByRole('button', { name: /مش متاح/ })
+  if (await toggle.count()) { await toggle.click(); await page.getByText('متاح دلوقتي').waitFor({ timeout: 15000 }).catch(() => {}) }
+  ok('driver can switch himself to available', await page.getByText('متاح دلوقتي').count() > 0)
+  await page.screenshot({ path: SHOTS + '4-driver-dashboard.png', fullPage: true })
+  await ctx.close()
+
+  // ── visitor pages ──
+  const vctx = await browser.newContext(phone)
+  await vctx.addInitScript(() => { try { localStorage.setItem('sharm_lang', 'ar') } catch {} })
+  const v = await vctx.newPage()
+  v.on('pageerror', (e) => errors.push('visitor: ' + e.message))
+  await v.goto(BASE + '/', { waitUntil: 'networkidle' })
+  const rates = await v.getByText('أسعار العملات النهارده').waitFor({ timeout: 20000 }).then(() => true).catch(() => false)
+  ok('home page shows the exchange-rates card', rates)
+  ok('rates card credits the Central Bank', await v.getByText('السعر الرسمي للبنك المركزي المصري').count() > 0)
+  await v.getByText('أسعار العملات النهارده').scrollIntoViewIfNeeded().catch(() => {})
+  await v.screenshot({ path: SHOTS + '5-home-rates.png' })
+  await v.goto(BASE + '/join', { waitUntil: 'networkidle' })
+  const kinds = await v.locator('main button').count()
+  ok('join page lists the six kinds of provider', kinds === 6, kinds + ' kinds')
+  await v.screenshot({ path: SHOTS + '6-join-kinds.png', fullPage: true })
+  await v.goto(BASE + '/mart', { waitUntil: 'networkidle' })
+  ok('mart page opens and says there are no stores yet', await v.getByText('لسه مفيش محلات شغالة هنا').count() > 0)
+  await v.goto(BASE + '/map', { waitUntil: 'networkidle' })
+  ok('map page opens with the free filter', await v.getByRole('button', { name: /مجاني/ }).count() > 0)
+  await vctx.close()
+  ok('no script errors on any page', errors.length === 0, errors.slice(0, 4).join(' | '))
+} catch (e) {
+  ok('script ran to the end', false, e.message.slice(0, 300))
+} finally {
+  if (browser) await browser.close()
+  if (userId) {
+    // remove only this test account's own document folder (its folder name is its provider id)
+    try {
+      const me = mk(env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+      await me.auth.signInWithPassword({ email, password: pass })
+      const { data: apps } = await me.rpc('sharm_my_applications')
+      for (const a of apps || []) {
+        const { data: files } = await admin.storage.from('provider-docs').list(a.id)
+        if (files?.length) await admin.storage.from('provider-docs').remove(files.map((x) => `${a.id}/${x.name}`))
+      }
+    } catch {}
+    await admin.auth.admin.deleteUser(userId)
+  }
+}
+for (const [s, n, d] of results) console.log(`${s}  ${n}${d ? '  [' + d + ']' : ''}`)
+console.log(`\n${results.filter((r) => r[0] === 'PASS').length} passed, ${results.filter((r) => r[0] === 'FAIL').length} failed`)
