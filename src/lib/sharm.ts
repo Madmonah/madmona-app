@@ -4,7 +4,12 @@ import { createClient } from '@supabase/supabase-js'
 export const sharmDb = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  { auth: { persistSession: false, autoRefreshToken: false } },
+  {
+    auth: { persistSession: false, autoRefreshToken: false },
+    // Next.js caches server-side fetches (POST included) across deployments.
+    // Every database read must be fresh, so caching is switched off here.
+    global: { fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, cache: 'no-store' }) },
+  },
 )
 
 export type I18n = Record<string, string>
