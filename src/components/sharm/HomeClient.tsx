@@ -16,11 +16,13 @@ import RatesCard from './RatesCard'
 import BottomNav from './BottomNav'
 
 const ICONS: Record<string, any> = { car: Car, cart: ShoppingCart, food: UtensilsCrossed, bag: ShoppingBag, pill: Pill, ship: Ship }
-const TILE = 'flex h-[96px] flex-col items-center justify-center gap-1 rounded-2xl bg-white px-1 text-center text-[13px] font-semibold leading-5 text-[#16201A] shadow-[0_1px_6px_rgba(22,32,26,.08)] active:scale-[.98]'
+const TILE = 'relative flex h-[112px] flex-col items-center justify-center gap-1.5 rounded-3xl bg-white px-1 text-center text-[13px] font-bold leading-5 shadow-[0_2px_10px_rgba(22,32,26,.07)] transition-transform active:scale-[.97]'
+const BUBBLE = 'flex h-12 w-12 items-center justify-center rounded-2xl'
 
 export default function HomeClient({ boot, weather, trending }: { boot: Boot; weather: Weather; trending: Trending[] }) {
   const { lang, setLang, t } = useLang(boot)
   const [toast, setToast] = useState(false)
+  const [find, setFind] = useState('')
   const soon = () => { setToast(true); setTimeout(() => setToast(false), 1600) }
   const mapEl = useRef<HTMLDivElement>(null)
   const mapRef = useRef<any>(null)
@@ -99,37 +101,40 @@ export default function HomeClient({ boot, weather, trending }: { boot: Boot; we
       <main className="flex flex-1 flex-col gap-4 px-4 pb-6 pt-5">
         <h1 className="text-[24px] font-bold">{t('h1')}</h1>
 
-        <Link href="/map" className="flex h-12 items-center gap-2 rounded-2xl bg-white px-4 text-sm text-[#55605A] shadow-[0_1px_6px_rgba(22,32,26,.08)]">
-          <Search size={18} aria-hidden />{t('search')}
-        </Link>
+        <form role="search" action="/map" onSubmit={(e) => { e.preventDefault(); window.location.href = find.trim() ? `/map?q=${encodeURIComponent(find.trim())}` : '/map' }}
+          className="flex h-14 items-center gap-2 rounded-2xl bg-white pe-1.5 ps-4 shadow-[0_2px_10px_rgba(22,32,26,.10)]">
+          <Search size={20} className="shrink-0 text-[#55605A]" aria-hidden />
+          <input name="q" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('search')} aria-label={t('search')} enterKeyHint="search" autoComplete="off" className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+          <button type="submit" aria-label={t('search')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FA8125] text-[#16201A]"><Search size={20} aria-hidden /></button>
+        </form>
 
         <div className="grid grid-cols-3 gap-2.5">
-          {boot.services.map((s) => {
+          {[...boot.services].sort((a, b) => Number(!!b.config?.href) - Number(!!a.config?.href)).map((s) => {
             const Icon = ICONS[s.icon || ''] || ShoppingBag
             // الخدمة اللي ليها لينك في القاعدة بتتفتح، والباقي «قريبًا»
             if (s.config?.href) return (
               <Link key={s.code} href={s.config.href} className={TILE}>
-                <Icon size={26} className="text-[#2B4521]" aria-hidden />
+                <span className={BUBBLE + ' bg-[#E7EEE2]'}><Icon size={24} className="text-[#2B4521]" aria-hidden /></span>
                 <span>{pick(s.name, lang)}</span>
               </Link>
             )
             return (
-              <button key={s.code} onClick={soon} className={TILE}>
-                <Icon size={26} className="text-[#2B4521]" aria-hidden />
+              <button key={s.code} onClick={soon} className={TILE + ' text-[#6B746E]'}>
+                <span className={BUBBLE + ' bg-[#F1F2EE]'}><Icon size={24} className="text-[#6B746E]" aria-hidden /></span>
                 <span>{pick(s.name, lang)}</span>
-                <span className="text-[10px] font-bold text-[#7A3A05]">{t('soon')}</span>
+                <span className="absolute end-2 top-2 rounded-full bg-[#FDE7D3] px-2 text-[10px] font-bold leading-5 text-[#7A3A05]">{t('soon')}</span>
               </button>
             )
           })}
           <Link href="/map" className={TILE}>
-            <MapPin size={26} className="text-[#2B4521]" aria-hidden />
+            <span className={BUBBLE + ' bg-[#E7EEE2]'}><MapPin size={24} className="text-[#2B4521]" aria-hidden /></span>
             <span>{t('tile_places')}</span>
-            <span className="text-[10px] font-bold text-[#2B4521]">{boot.place_count} {t('places')}</span>
+            <span className="absolute end-2 top-2 rounded-full bg-[#E7EEE2] px-2 text-[10px] font-bold leading-5 text-[#2B4521]">{boot.place_count}</span>
           </Link>
-          <button onClick={soon} className={TILE}>
-            <BookOpen size={26} className="text-[#2B4521]" aria-hidden />
+          <button onClick={soon} className={TILE + ' text-[#6B746E]'}>
+            <span className={BUBBLE + ' bg-[#F1F2EE]'}><BookOpen size={24} className="text-[#6B746E]" aria-hidden /></span>
             <span>{t('tile_guide')}</span>
-            <span className="text-[10px] font-bold text-[#7A3A05]">{t('soon')}</span>
+            <span className="absolute end-2 top-2 rounded-full bg-[#FDE7D3] px-2 text-[10px] font-bold leading-5 text-[#7A3A05]">{t('soon')}</span>
           </button>
         </div>
 

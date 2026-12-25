@@ -1,16 +1,17 @@
 'use client'
 
-// خريطة المدينة — الأماكن بتتقري لايف من القاعدة (sharm_places)، والخريطة من OpenStreetMap.
+// خريطة المدينة — الخريطة مالية الشاشة، فوقها شريط بحث عايم وتصنيفات، وتحتها شريط التنقل.
+// الأماكن بتتقري لايف من القاعدة (sharm_places)، والخريطة من OpenStreetMap.
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Globe, LocateFixed, X } from 'lucide-react'
+import { Globe, LocateFixed, X, Search, Phone, ExternalLink, Car } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Place, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
 import RideSheet from './RideSheet'
 import { useMoney } from './useMoney'
 import { loadLeaflet } from './leaflet'
 import { avatarPin } from './Avatar'
-import { captureRef } from './ref'
+import BottomNav from './BottomNav'
 
 export const COLORS: Record<string, string> = {
   sight: '#7A4E12', hotel: '#3D5A80', restaurant: '#9A3D0B', cafe: '#5B3F8C', supermarket: '#2B4521', shop: '#6B705C',
@@ -21,16 +22,22 @@ const SOCIAL = ['facebook', 'instagram', 'tripadvisor', 'youtube', 'tiktok', 'wh
 
 export { loadLeaflet }
 
+// توحيد الكتابة للبحث: من غير تشكيل، والألف والهاء/التاء المربوطة والياء بأشكالهم يتعاملوا كحرف واحد
+export const norm = (s: string) => String(s || '').toLowerCase().normalize('NFKD')
+  .replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
 export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRate: number | null; minUsd: number }) {
   const { lang, setLang, t } = useLang(boot)
   const [places, setPlaces] = useState<Place[]>([])
-  const [cat, setCat] = useState('all')
+  const [cat, setCat] = useState('all')   // all | free | كود تصنيف — اختيار واحد بس في المرة
   const [q, setQ] = useState('')
+  const [list, setList] = useState(false)
   const [sel, setSel] = useState<Place | null>(null)
   const [rideFor, setRideFor] = useState<Place | null>(null)
   const [ready, setReady] = useState(false)
   const fx = useMoney(lang)
-  const [onlyFree, setOnlyFree] = useState(false)
   const [amen, setAmen] = useState<Record<string, I18n>>({})
   useEffect(() => { sharmDb.rpc('sharm_amenities').then(({ data }) => setAmen((data as any) || {})) }, [])
   const mapEl = useRef<HTMLDivElement>(null)
@@ -38,9 +45,11 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
   const layerRef = useRef<any>(null)
   const meRef = useRef<any>(null)
   const carsRef = useRef<any>(null)
+  const first = useRef(true)
 
   useEffect(() => {
-    captureRef()
+    const qp = new URLSearchParams(window.location.search).get('q')
+    if (qp) { setQ(qp); setList(true) }
     sharmDb.rpc('sharm_places').then(({ data }) => setPlaces((data as Place[]) || []))
   }, [])
 
@@ -48,7 +57,8 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
     let dead = false
     loadLeaflet().then((L) => {
       if (dead || !mapEl.current || mapRef.current) return
-      const m = L.map(mapEl.current, { preferCanvas: true }).setView([boot.city?.lat ?? 27.915, boot.city?.lng ?? 34.33], 12)
+      const m = L.map(mapEl.current, { preferCanvas: true, zoomControl: false }).setView([boot.city?.lat ?? 27.915, boot.city?.lng ?? 34.33], 12)
+      L.control.zoom({ position: 'bottomleft' }).addTo(m)
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(m)
       layerRef.current = L.layerGroup().addTo(m)
       mapRef.current = m
@@ -58,7 +68,8 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
   }, [boot])
 
   const open = (p: Place) => {
-    setSel(p)
+    setSel(p); setList(false)
+    mapRef.current?.setView([p.lat, p.lng], Math.max(mapRef.current.getZoom(), 16))
     sharmDb.rpc('sharm_track_view', { p_place: p.id }).then(() => {})
   }
 
@@ -67,22 +78,39 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
     if (!ready || !places.length) return
     const id = new URLSearchParams(window.location.search).get('p')
     const p = id ? places.find((x) => x.id === id) : null
-    if (p) { open(p); mapRef.current?.setView([p.lat, p.lng], 16) }
+    if (p) open(p)
   }, [ready, places])
 
+  // فهرس البحث: اسم المكان بكل اللغات + اسم تصنيفه بكل اللغات
+  const index = useMemo(() => {
+    const catText: Record<string, string> = {}
+    boot.categories.forEach((c) => { catText[c.code] = norm(Object.values(c.name || {}).join(' ')) })
+    return places.map((p) => ({ p, name: norm(Object.values(p.n || {}).join(' ')), cat: catText[p.c] || '' }))
+  }, [places, boot])
+
   const shown = useMemo(() => {
-    const needle = q.trim().toLowerCase()
-    return places.filter((p) => (cat === 'all' || p.c === cat) && (!onlyFree || p.free === true) && (!needle || Object.values(p.n || {}).join(' ').toLowerCase().includes(needle)))
-  }, [places, cat, q, onlyFree])
+    const words = norm(q).split(' ').filter(Boolean)
+    if (words.length) {
+      const hit = index.filter((x) => words.every((w) => x.name.includes(w) || x.cat.includes(w)))
+      // اللي الكلمة في اسمه يطلع قبل اللي الكلمة في تصنيفه بس
+      return hit.sort((a, b) => Number(words.every((w) => b.name.includes(w))) - Number(words.every((w) => a.name.includes(w)))).map((x) => x.p)
+    }
+    return places.filter((p) => cat === 'all' || (cat === 'free' ? p.free === true : p.c === cat))
+  }, [places, index, cat, q])
 
   useEffect(() => {
     const L = (window as any).L
     if (!ready || !L || !layerRef.current) return
     layerRef.current.clearLayers()
     shown.forEach((p) => {
-      L.circleMarker([p.lat, p.lng], { radius: p.d || p.m ? 8 : 6, color: '#fff', weight: 1.5, fillColor: COLORS[p.c] || '#868E96', fillOpacity: 0.95 })
+      L.circleMarker([p.lat, p.lng], { radius: p.d || p.m ? 8 : 6.5, color: '#fff', weight: 2, fillColor: COLORS[p.c] || '#868E96', fillOpacity: 1 })
         .addTo(layerRef.current).on('click', () => open(p))
     })
+    // لما التصنيف أو البحث يتغير، الخريطة تروح للأماكن اللي ظهرت عشان مايبقاش فيه تاب «فاضي»
+    if (first.current) { if (places.length) first.current = false; if (!q.trim()) return }
+    if (!shown.length || !mapRef.current) return
+    if (cat === 'all' && !q.trim()) { mapRef.current.setView([boot.city?.lat ?? 27.915, boot.city?.lng ?? 34.33], 12); return }
+    mapRef.current.fitBounds(L.latLngBounds(shown.map((p) => [p.lat, p.lng])), { paddingTopLeft: [36, 150], paddingBottomRight: [36, 60], maxZoom: 16 })
   }, [shown, ready])
 
   // السواقين المتاحين دلوقتي على الخريطة (من غير أسامي)، بيتحدّثوا كل 20 ثانية
@@ -105,6 +133,7 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
     places.forEach((p) => { c[p.c] = (c[p.c] || 0) + 1 })
     return c
   }, [places])
+  const freeCount = useMemo(() => places.filter((p) => p.free === true).length, [places])
 
   const locate = () => {
     const L = (window as any).L
@@ -119,110 +148,141 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
     }, () => {}, { enableHighAccuracy: true, timeout: 15000 })
   }
 
+  const pickCat = (c: string) => { setCat(c); setQ(''); setList(false); setSel(null) }
   const catName = (code: string) => pick(boot.categories.find((c) => c.code === code)?.name, lang) || code
   const m = sel?.m || {}
   let photos: any[] = (m.photos || []).slice(0, 4)
   if (!photos.length && m.website_preview?.image) photos = [{ url: m.website_preview.image, page: m.website_preview.url, source: 'website' }]
   const credits = photos.filter((x) => x.source === 'wikimedia_commons').map((x) => (x.author || 'Wikimedia Commons') + (x.license ? ` · ${x.license}` : ''))
-  const chip = (on: boolean) => `flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold ${on ? 'border-[#2B4521] bg-[#2B4521] text-white' : 'border-[#C9CFC6] bg-white text-[#16201A]'}`
+  const chip = (on: boolean) => `flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold shadow-[0_1px_5px_rgba(22,32,26,.22)] ${on ? 'bg-[#2B4521] text-white' : 'bg-white text-[#16201A]'}`
+  const searching = q.trim().length > 0
+  const ACT = 'flex h-11 items-center gap-1.5 rounded-xl bg-[#EEF3EA] px-3.5 text-[13px] font-bold text-[#2B4521]'
 
   return (
-    <div className="relative mx-auto flex h-[100dvh] max-w-3xl flex-col bg-white text-[#16201A]">
-      <header className="flex items-center gap-3 bg-[#2B4521] px-3 py-2.5 text-white">
-        <Link href="/" aria-label={t('nav_home')}><img src="/madmona-logo.png" alt="" width={40} height={40} className="rounded-xl" /></Link>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-base font-bold">{t('brand')} · {pick(boot.city?.name, lang)}</div>
-          {boot.soft_opening && <span className="inline-block rounded-full bg-[#FA8125] px-2.5 text-[11px] font-bold leading-5 text-[#16201A]">{t('soft')}</span>}
-        </div>
-        <label className="flex h-10 items-center gap-1 rounded-xl bg-white px-2 text-[#16201A]">
-          <Globe size={16} aria-hidden />
-          <select aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)} className="bg-transparent text-sm font-semibold outline-none">
-            {boot.languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
-          </select>
-        </label>
-      </header>
+    <div className="mx-auto flex h-[100dvh] max-w-3xl flex-col bg-white text-[#16201A]">
+      <div className="relative min-h-0 flex-1">
+        <div ref={mapEl} className="absolute inset-0" />
 
-      <div className="flex flex-col gap-2 border-b border-[#E4E7E2] bg-white px-3 py-2">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('map_search')} aria-label={t('map_search')}
-          className="h-11 w-full rounded-xl border border-[#C9CFC6] px-3.5 text-[15px] outline-none" />
-        <div className="flex gap-2 overflow-x-auto pb-0.5">
-          <button onClick={() => setCat('all')} className={chip(cat === 'all')}>{t('all')} · {places.length}</button>
-          <button onClick={() => setOnlyFree((v) => !v)} aria-pressed={onlyFree} className={chip(onlyFree)}>{t('free')} · {places.filter((p) => p.free === true).length}</button>
-          {boot.categories.filter((c) => counts[c.code]).map((c) => (
-            <button key={c.code} onClick={() => setCat(c.code)} className={chip(cat === c.code)}>
-              <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLORS[c.code] || '#868E96' }} />
-              {pick(c.name, lang)} · {counts[c.code]}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-[#55605A]">{shown.length} {t('places')}</span>
-          <button onClick={locate} className="flex h-10 items-center gap-1.5 rounded-full bg-[#2B4521] px-4 text-[13px] font-bold text-white">
-            <LocateFixed size={16} aria-hidden />{t('me')}
-          </button>
-        </div>
-      </div>
+        {/* شريط البحث والتصنيفات العايم */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex flex-col gap-2 pt-3">
+          <div className="pointer-events-auto mx-3 flex items-center gap-2">
+            <Link href="/" aria-label={t('nav_home')} className="shrink-0 overflow-hidden rounded-2xl shadow-[0_2px_8px_rgba(22,32,26,.25)]"><img src="/madmona-logo.png" alt="" width={48} height={48} className="h-12 w-12" /></Link>
+            <form role="search" onSubmit={(e) => { e.preventDefault(); if (shown.length === 1) open(shown[0]); (document.activeElement as HTMLElement | null)?.blur() }}
+              className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-2xl bg-white px-3.5 shadow-[0_2px_8px_rgba(22,32,26,.25)]">
+              <Search size={18} className="shrink-0 text-[#55605A]" aria-hidden />
+              <input value={q} onChange={(e) => { setQ(e.target.value); setCat('all'); setList(true); setSel(null) }} onFocus={() => setList(true)}
+                placeholder={t('map_search')} aria-label={t('map_search')} enterKeyHint="search" autoComplete="off"
+                className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+              {searching && <button type="button" onClick={() => { setQ(''); setList(false) }} aria-label="Clear" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F1F2EE]"><X size={16} aria-hidden /></button>}
+            </form>
+            <label className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_2px_8px_rgba(22,32,26,.25)]">
+              <Globe size={20} aria-hidden />
+              <select aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)} className="absolute inset-0 opacity-0">
+                {boot.languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+              </select>
+            </label>
+          </div>
 
-      <div ref={mapEl} className="min-h-0 flex-1" />
-
-      {sel && (
-        <div className="absolute inset-x-3 bottom-3 z-[1000] mx-auto max-h-[62dvh] max-w-md overflow-y-auto rounded-2xl bg-white p-3.5 shadow-[0_6px_24px_rgba(0,0,0,.25)]">
-          <button onClick={() => setSel(null)} aria-label="Close" className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F2EE]"><X size={18} aria-hidden /></button>
-          <h2 className="pe-11 text-lg font-bold">{pick(sel.n, lang)}</h2>
-          <div className="text-xs text-[#55605A]">{catName(sel.c)}{sel.rc ? ` · ★ ${sel.r} (${sel.rc})` : ''}</div>
-          {(sel.free === true || sel.pf != null) && (
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {sel.free === true && <span className="rounded-full bg-[#E7EEE2] px-3 text-xs font-bold leading-6 text-[#2B4521]">{t('free_entry')}</span>}
-              {sel.pf != null && <span className="rounded-full bg-[#FDE7D3] px-3 text-xs font-bold leading-6 text-[#7A3A05]">{t('price_from').replace('{n}', `${sel.pf} ${sel.pc === 'USD' ? '$' : sel.pc === 'EUR' ? '€' : t('egp')}`)}{fx.eq(sel.pf, sel.pc || 'EGP') ? ` · ${fx.eq(sel.pf, sel.pc || 'EGP')}` : ''}{sel.pn ? ` · ${pick(sel.pn, lang)}` : ''}</span>}
+          {searching && list ? (
+            <div className="pointer-events-auto mx-3 max-h-[48dvh] overflow-y-auto rounded-2xl bg-white shadow-[0_6px_24px_rgba(0,0,0,.25)]">
+              <div className="px-4 pt-2.5 text-xs font-semibold text-[#55605A]">{shown.length} {t('places')}</div>
+              {shown.length === 0 && <p className="px-4 py-4 text-sm font-semibold">{t('no_results')}</p>}
+              <ul className="divide-y divide-[#EEF0EC]">
+                {shown.slice(0, 40).map((p) => (
+                  <li key={p.id}>
+                    <button onClick={() => open(p)} className="flex min-h-[56px] w-full items-center gap-3 px-4 py-2 text-start">
+                      <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: COLORS[p.c] || '#868E96' }} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-semibold">{pick(p.n, lang)}</span>
+                        <span className="block truncate text-xs text-[#55605A]">{catName(p.c)}</span>
+                      </span>
+                      {p.free === true && <span className="shrink-0 rounded-full bg-[#E7EEE2] px-2.5 text-[11px] font-bold leading-6 text-[#2B4521]">{t('free')}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
-          )}
-          {photos.length > 0 && (
-            <div className="mt-2.5 flex gap-2 overflow-x-auto">
-              {photos.map((x, i) => (
-                <a key={i} href={x.page || x.url} target="_blank" rel="noopener" className="shrink-0">
-                  <img src={x.url} alt="" loading="lazy" className="h-[120px] rounded-xl" />
-                </a>
+          ) : (
+            <div className="pointer-events-auto flex gap-2 overflow-x-auto px-3 pb-1.5 [scrollbar-width:none]">
+              <button onClick={() => pickCat('all')} aria-pressed={cat === 'all' && !searching} className={chip(cat === 'all' && !searching)}>{t('all')} · {places.length}</button>
+              <button onClick={() => pickCat('free')} aria-pressed={cat === 'free'} className={chip(cat === 'free')}>{t('free')} · {freeCount}</button>
+              {boot.categories.filter((c) => counts[c.code]).map((c) => (
+                <button key={c.code} onClick={() => pickCat(c.code)} aria-pressed={cat === c.code} data-cat={c.code} className={chip(cat === c.code)}>
+                  <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: cat === c.code ? '#fff' : COLORS[c.code] || '#868E96' }} />
+                  {pick(c.name, lang)} · {counts[c.code]}
+                </button>
               ))}
             </div>
           )}
-          {credits.length > 0 && <div className="mt-1 text-[11px] text-[#55605A]">{credits.join(' | ')}</div>}
-          {sel.d && <p className="mt-2.5 text-sm leading-7">{pick(sel.d, lang)}</p>}
-          {sel.am && sel.am.length > 0 && (
-            <div className="mt-2.5">
-              {sel.am.some((a) => a.f === true) && (
-                <>
-                  <div className="text-xs font-bold text-[#2B4521]">{t('free_for_guests')}</div>
-                  <div className="mt-1 flex flex-wrap gap-1.5">{sel.am.filter((a) => a.f === true).map((a) => <span key={a.c} className="rounded-full bg-[#E7EEE2] px-3 text-xs font-semibold leading-6 text-[#2B4521]">{pick(amen[a.c], lang) || a.c}</span>)}</div>
-                </>
-              )}
-              {sel.am.some((a) => a.f !== true) && (
-                <>
-                  <div className="mt-2 text-xs font-bold text-[#3F4A43]">{t('hotel_services')}</div>
-                  <div className="mt-1 flex flex-wrap gap-1.5">{sel.am.filter((a) => a.f !== true).map((a) => <span key={a.c} className="rounded-full bg-[#EEEDE6] px-3 text-xs font-semibold leading-6 text-[#3F4A43]">{pick(amen[a.c], lang) || a.c}</span>)}</div>
-                </>
-              )}
-            </div>
-          )}
-          {(sel.h || sel.ph) && <div className="mt-2.5 break-words text-[13px] leading-6 text-[#3F4A43]">{sel.h && <div>{sel.h}</div>}{sel.ph && <div dir="ltr" className="text-start">{sel.ph}</div>}</div>}
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            {sel.ph && <a href={`tel:${sel.ph.replace(/[^+0-9]/g, '')}`} className="flex h-10 items-center rounded-xl bg-[#F1F5EE] px-3.5 text-[13px] font-bold text-[#2B4521]">{t('call')}</a>}
-            {sel.w && <a href={/^https?:/.test(sel.w) ? sel.w : `https://${sel.w}`} target="_blank" rel="noopener" className="flex h-10 items-center rounded-xl bg-[#F1F5EE] px-3.5 text-[13px] font-bold text-[#2B4521]">{t('website')}</a>}
-            {SOCIAL.filter((k) => /^https?:/.test(m.social?.[k] || '')).map((k) => (
-              <a key={k} href={m.social[k]} target="_blank" rel="noopener" className="flex h-10 items-center rounded-xl bg-[#F1F5EE] px-3.5 text-[13px] font-bold capitalize text-[#2B4521]">{k}</a>
-            ))}
-          </div>
-          <div className="mt-3 grid gap-2">
-            <button onClick={() => { setRideFor(sel); setSel(null) }} className="flex h-[50px] items-center justify-center gap-2 rounded-xl bg-[#FA8125] px-2 text-center text-sm font-bold text-[#16201A]">
-              {t('ride')} · {t('from_fee').replace('{n}', String(minUsd))}{fx.eq(minUsd, 'USD') ? ` (${fx.eq(minUsd, 'USD')})` : ''}
-            </button>
-            {['review', 'upload'].map((k) => (
-              <button key={k} disabled className="flex h-[46px] items-center justify-center gap-2 rounded-xl bg-[#EEEDE6] text-sm font-bold text-[#3F4A43]">
-                {t(k)} <span className="rounded-full bg-[#FA8125] px-2 text-[11px] text-[#16201A]">{t('soon')}</span>
-              </button>
-            ))}
-          </div>
         </div>
-      )}
+
+        {!sel && (
+          <>
+            <span data-shown={shown.length} className="pointer-events-none absolute bottom-3 left-1/2 z-[900] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-3.5 text-xs font-bold leading-8 text-[#2B4521] shadow-[0_1px_5px_rgba(22,32,26,.22)]">{shown.length} {t('places')}</span>
+            <button onClick={locate} aria-label={t('me')} className="absolute bottom-3 right-3 z-[900] flex h-12 items-center gap-1.5 rounded-full bg-[#2B4521] px-4 text-[13px] font-bold text-white shadow-[0_2px_10px_rgba(0,0,0,.3)]">
+              <LocateFixed size={18} aria-hidden />{t('me')}
+            </button>
+          </>
+        )}
+
+        {sel && (
+          <div className="absolute inset-x-0 bottom-0 z-[1000] mx-auto max-h-[64dvh] max-w-md overflow-y-auto rounded-t-3xl bg-white shadow-[0_-6px_24px_rgba(0,0,0,.22)]">
+            {photos.length > 0 ? (
+              <div className="flex snap-x gap-1 overflow-x-auto">
+                {photos.map((x, i) => (
+                  <a key={i} href={x.page || x.url} target="_blank" rel="noopener" className={`shrink-0 snap-start ${photos.length === 1 ? 'w-full' : 'w-[78%]'}`}>
+                    <img src={x.url} alt="" loading="lazy" className="h-44 w-full object-cover" />
+                  </a>
+                ))}
+              </div>
+            ) : <div className="mx-auto mt-2.5 h-1.5 w-11 rounded-full bg-[#D8D9D2]" />}
+            <button onClick={() => setSel(null)} aria-label="Close" className="absolute end-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_1px_6px_rgba(0,0,0,.3)]"><X size={18} aria-hidden /></button>
+            <div className="p-4">
+              <h2 className="pe-11 text-xl font-bold leading-7">{pick(sel.n, lang)}</h2>
+              <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-[#55605A]">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: COLORS[sel.c] || '#868E96' }} />
+                {catName(sel.c)}{sel.rc ? ` · ★ ${sel.r} (${sel.rc})` : ''}
+              </div>
+              {credits.length > 0 && <div className="mt-1 text-[11px] text-[#55605A]" dir="ltr">{credits.join(' | ')}</div>}
+              {(sel.free === true || sel.pf != null) && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {sel.free === true && <span className="rounded-full bg-[#E7EEE2] px-3 text-xs font-bold leading-7 text-[#2B4521]">{t('free_entry')}</span>}
+                  {sel.pf != null && <span className="rounded-full bg-[#FDE7D3] px-3 text-xs font-bold leading-7 text-[#7A3A05]">{t('price_from').replace('{n}', `${sel.pf} ${sel.pc === 'USD' ? '$' : sel.pc === 'EUR' ? '€' : t('egp')}`)}{fx.eq(sel.pf, sel.pc || 'EGP') ? ` · ${fx.eq(sel.pf, sel.pc || 'EGP')}` : ''}{sel.pn ? ` · ${pick(sel.pn, lang)}` : ''}</span>}
+                </div>
+              )}
+              {sel.d && <p className="mt-2.5 text-sm leading-7">{pick(sel.d, lang)}</p>}
+              {sel.am && sel.am.length > 0 && (
+                <div className="mt-2.5">
+                  {sel.am.some((a) => a.f === true) && (
+                    <>
+                      <div className="text-xs font-bold text-[#2B4521]">{t('free_for_guests')}</div>
+                      <div className="mt-1 flex flex-wrap gap-1.5">{sel.am.filter((a) => a.f === true).map((a) => <span key={a.c} className="rounded-full bg-[#E7EEE2] px-3 text-xs font-semibold leading-6 text-[#2B4521]">{pick(amen[a.c], lang) || a.c}</span>)}</div>
+                    </>
+                  )}
+                  {sel.am.some((a) => a.f !== true) && (
+                    <>
+                      <div className="mt-2 text-xs font-bold text-[#3F4A43]">{t('hotel_services')}</div>
+                      <div className="mt-1 flex flex-wrap gap-1.5">{sel.am.filter((a) => a.f !== true).map((a) => <span key={a.c} className="rounded-full bg-[#EEEDE6] px-3 text-xs font-semibold leading-6 text-[#3F4A43]">{pick(amen[a.c], lang) || a.c}</span>)}</div>
+                    </>
+                  )}
+                </div>
+              )}
+              {sel.h && <div className="mt-2.5 break-words text-[13px] leading-6 text-[#3F4A43]">{sel.h}</div>}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {sel.ph && <a href={`tel:${sel.ph.replace(/[^+0-9]/g, '')}`} className={ACT}><Phone size={16} aria-hidden /><span dir="ltr">{sel.ph}</span></a>}
+                {sel.w && <a href={/^https?:/.test(sel.w) ? sel.w : `https://${sel.w}`} target="_blank" rel="noopener" className={ACT}><ExternalLink size={16} aria-hidden />{t('website')}</a>}
+                {SOCIAL.filter((k) => /^https?:/.test(m.social?.[k] || '')).map((k) => (
+                  <a key={k} href={m.social[k]} target="_blank" rel="noopener" className={`${ACT} capitalize`}>{k}</a>
+                ))}
+              </div>
+              <button onClick={() => { setRideFor(sel); setSel(null) }} className="mt-3 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#FA8125] px-3 text-center text-[15px] font-bold text-[#16201A]">
+                <Car size={20} aria-hidden />{t('ride')} · {t('from_fee').replace('{n}', String(minUsd))}{fx.eq(minUsd, 'USD') ? ` (${fx.eq(minUsd, 'USD')})` : ''}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      <BottomNav t={t} active="/map" />
       {rideFor && <RideSheet boot={boot} lang={lang} t={t} place={rideFor} usdRate={usdRate} minUsd={minUsd} onClose={() => setRideFor(null)} />}
     </div>
   )
