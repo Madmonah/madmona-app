@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react'
 import { Minus, Plus, X, LocateFixed } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Place } from '@/lib/sharm'
+import { useMoney } from './useMoney'
 
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
 const SAVED = 'sharm_customer'
@@ -31,7 +32,9 @@ export default function RideSheet({ boot, lang, t, place, usdRate, minUsd, onClo
   }, [ride?.id])
 
   const locate = () => navigator.geolocation?.getCurrentPosition((p) => setLoc({ lat: p.coords.latitude, lng: p.coords.longitude }), () => {}, { enableHighAccuracy: true, timeout: 15000 })
-  const egp = (usd: number) => (usdRate ? ` · ${t('approx_egp').replace('{n}', String(Math.round(usd * usdRate)))}` : '')
+  const fx = useMoney(lang)
+  // المعادل بعملة صاحب الحساب بالسعر الرسمي
+  const egp = (usd: number) => (fx.eq(usd, 'USD') ? ` · ${fx.eq(usd, 'USD')}` : '')
 
   const send = async () => {
     setBusy(true); setErr('')

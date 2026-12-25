@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Globe, Minus, Plus, ShoppingBag, Store, Banknote } from 'lucide-react'
 import { sharmDb, pick, haversine, type Boot, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
+import { useMoney } from './useMoney'
 
 type Product = { id: string; brand?: I18n; name: I18n; size?: string; rx?: boolean; price: number }
 type Category = { id: string; name: I18n; products: Product[] }
@@ -27,6 +28,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [order, setOrder] = useState<any>(null)
+  const fx = useMoney(lang)
   const [info, setInfo] = useState<any>(null) // بيانات المحل ومنها طريقة التوصيل
   const [offer, setOffer] = useState('')
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null)
@@ -141,7 +143,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
                       <div className="text-sm font-semibold leading-5">{label(p)}</div>
                       <div className="text-xs text-[#55605A]">{p.size}</div>
                       {p.rx && <div className="text-[11px] leading-4 text-[#7A3A05]">{t('rx_note')}</div>}
-                      <div className="mt-0.5 text-sm font-bold text-[#2B4521]">{money(p.price)}</div>
+                      <div className="mt-0.5 text-sm font-bold text-[#2B4521]">{money(p.price)}{fx.eq(p.price) && <span className="font-normal text-[#55605A]"> · {fx.eq(p.price)}</span>}</div>
                     </div>
                     {cart[p.id] ? (
                       <div className="flex items-center gap-2">
@@ -179,6 +181,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
             ))}
             <div className="mt-2 flex items-center justify-between border-t border-[#E4E7E2] pt-2 text-sm"><span>{madmona ? t('delivery') : t('delivery_store')}</span><span className="font-semibold">{fee > 0 ? money(fee) : '—'}</span></div>
             <div className="mt-1 flex items-center justify-between text-base font-bold"><span>{t('total')}</span><span>{money(grand)}</span></div>
+            {fx.eq(grand) && <div className="text-end text-xs text-[#55605A]">{fx.eq(grand)}</div>}
           </section>
           {madmona && (
             <section className="flex flex-col gap-2.5 rounded-2xl bg-white p-4">
@@ -222,6 +225,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
             <div className="text-xs text-[#55605A]">{t('order_status')}</div>
             <div className="mt-1 text-base font-bold">{t(`st_${order.status}`)}</div>
             <div className="mt-3 flex items-center justify-between border-t border-[#E4E7E2] pt-3 text-base font-bold"><span>{t('total')}</span><span>{money(order.total)}</span></div>
+            {fx.eq(order.total) && <div className="text-end text-xs text-[#55605A]">{fx.eq(order.total)}</div>}
             <div className="mt-1 text-xs text-[#55605A]">{t('cod')}</div>
             {order.ride && (
               <div className="mt-3 border-t border-[#E4E7E2] pt-3">

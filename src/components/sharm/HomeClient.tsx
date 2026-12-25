@@ -12,6 +12,7 @@ import { sharmDb, pick, type Boot, type Weather, type Place, type Trending } fro
 import { useLang } from './useLang'
 import { COLORS, loadLeaflet } from './MapClient'
 import SharmLogo from './SharmLogo'
+import RatesCard from './RatesCard'
 
 const ICONS: Record<string, any> = { car: Car, cart: ShoppingCart, food: UtensilsCrossed, bag: ShoppingBag, pill: Pill, ship: Ship }
 const TILE = 'flex h-[96px] flex-col items-center justify-center gap-1 rounded-2xl bg-white px-1 text-center text-[13px] font-semibold leading-5 text-[#16201A] shadow-[0_1px_6px_rgba(22,32,26,.08)] active:scale-[.98]'
@@ -130,6 +131,8 @@ export default function HomeClient({ boot, weather, trending }: { boot: Boot; we
             <span className="text-[10px] font-bold text-[#7A3A05]">{t('soon')}</span>
           </button>
         </div>
+
+        <RatesCard lang={lang} t={t} />
 
         <button onClick={soon} className="flex items-center gap-3 rounded-2xl bg-[#2B4521] p-4 text-start text-white">
           <span className="flex-1">

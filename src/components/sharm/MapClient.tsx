@@ -7,6 +7,7 @@ import { Globe, LocateFixed, X } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Place, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
 import RideSheet from './RideSheet'
+import { useMoney } from './useMoney'
 
 export const COLORS: Record<string, string> = {
   sight: '#7A4E12', hotel: '#3D5A80', restaurant: '#9A3D0B', cafe: '#5B3F8C', supermarket: '#2B4521', shop: '#6B705C',
@@ -40,6 +41,7 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
   const [sel, setSel] = useState<Place | null>(null)
   const [rideFor, setRideFor] = useState<Place | null>(null)
   const [ready, setReady] = useState(false)
+  const fx = useMoney(lang)
   const [onlyFree, setOnlyFree] = useState(false)
   const [amen, setAmen] = useState<Record<string, I18n>>({})
   useEffect(() => { sharmDb.rpc('sharm_amenities').then(({ data }) => setAmen((data as any) || {})) }, [])
@@ -164,7 +166,7 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
           {(sel.free === true || sel.pf != null) && (
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {sel.free === true && <span className="rounded-full bg-[#E7EEE2] px-3 text-xs font-bold leading-6 text-[#2B4521]">{t('free_entry')}</span>}
-              {sel.pf != null && <span className="rounded-full bg-[#FDE7D3] px-3 text-xs font-bold leading-6 text-[#7A3A05]">{t('price_from').replace('{n}', `${sel.pf} ${sel.pc === 'USD' ? '$' : sel.pc === 'EUR' ? '€' : t('egp')}`)}{sel.pn ? ` · ${pick(sel.pn, lang)}` : ''}</span>}
+              {sel.pf != null && <span className="rounded-full bg-[#FDE7D3] px-3 text-xs font-bold leading-6 text-[#7A3A05]">{t('price_from').replace('{n}', `${sel.pf} ${sel.pc === 'USD' ? '$' : sel.pc === 'EUR' ? '€' : t('egp')}`)}{fx.eq(sel.pf, sel.pc || 'EGP') ? ` · ${fx.eq(sel.pf, sel.pc || 'EGP')}` : ''}{sel.pn ? ` · ${pick(sel.pn, lang)}` : ''}</span>}
             </div>
           )}
           {photos.length > 0 && (
@@ -204,7 +206,7 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
           </div>
           <div className="mt-3 grid gap-2">
             <button onClick={() => { setRideFor(sel); setSel(null) }} className="flex h-[50px] items-center justify-center gap-2 rounded-xl bg-[#FA8125] px-2 text-center text-sm font-bold text-[#16201A]">
-              {t('ride')} · {t('from_fee').replace('{n}', String(minUsd))}
+              {t('ride')} · {t('from_fee').replace('{n}', String(minUsd))}{fx.eq(minUsd, 'USD') ? ` (${fx.eq(minUsd, 'USD')})` : ''}
             </button>
             {['review', 'upload'].map((k) => (
               <button key={k} disabled className="flex h-[46px] items-center justify-center gap-2 rounded-xl bg-[#EEEDE6] text-sm font-bold text-[#3F4A43]">
