@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import MapClient from '@/components/sharm/MapClient'
-import { getBoot } from '@/lib/sharm'
+import { getBoot, getFares, getUsdRate } from '@/lib/sharm'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'خريطة شرم الشيخ — مضمونة' }
 
 export default async function MapPage() {
-  const boot = await getBoot()
+  const [boot, fares, usdRate] = await Promise.all([getBoot(), getFares(), getUsdRate()])
   if (!boot) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-3 p-8 text-center">
@@ -15,5 +15,5 @@ export default async function MapPage() {
       </main>
     )
   }
-  return <MapClient boot={boot} />
+  return <MapClient boot={boot} usdRate={usdRate} minUsd={fares.shop_trip_fee_usd || 5} />
 }

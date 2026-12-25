@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Globe, LocateFixed, X } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Place } from '@/lib/sharm'
 import { useLang } from './useLang'
+import RideSheet from './RideSheet'
 
 export const COLORS: Record<string, string> = {
   sight: '#7A4E12', hotel: '#3D5A80', restaurant: '#9A3D0B', cafe: '#5B3F8C', supermarket: '#2B4521', shop: '#6B705C',
@@ -31,12 +32,13 @@ export function loadLeaflet(): Promise<any> {
   })
 }
 
-export default function MapClient({ boot }: { boot: Boot }) {
+export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRate: number | null; minUsd: number }) {
   const { lang, setLang, t } = useLang(boot)
   const [places, setPlaces] = useState<Place[]>([])
   const [cat, setCat] = useState('all')
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<Place | null>(null)
+  const [rideFor, setRideFor] = useState<Place | null>(null)
   const [ready, setReady] = useState(false)
   const mapEl = useRef<HTMLDivElement>(null)
   const mapRef = useRef<any>(null)
@@ -175,7 +177,10 @@ export default function MapClient({ boot }: { boot: Boot }) {
             ))}
           </div>
           <div className="mt-3 grid gap-2">
-            {['ride', 'review', 'upload'].map((k) => (
+            <button onClick={() => { setRideFor(sel); setSel(null) }} className="flex h-[50px] items-center justify-center gap-2 rounded-xl bg-[#FA8125] px-2 text-center text-sm font-bold text-[#16201A]">
+              {t('ride')} · {t('from_fee').replace('{n}', String(minUsd))}
+            </button>
+            {['review', 'upload'].map((k) => (
               <button key={k} disabled className="flex h-[46px] items-center justify-center gap-2 rounded-xl bg-[#EEEDE6] text-sm font-bold text-[#3F4A43]">
                 {t(k)} <span className="rounded-full bg-[#FA8125] px-2 text-[11px] text-[#16201A]">{t('soon')}</span>
               </button>
@@ -183,6 +188,7 @@ export default function MapClient({ boot }: { boot: Boot }) {
           </div>
         </div>
       )}
+      {rideFor && <RideSheet boot={boot} lang={lang} t={t} place={rideFor} usdRate={usdRate} minUsd={minUsd} onClose={() => setRideFor(null)} />}
     </div>
   )
 }

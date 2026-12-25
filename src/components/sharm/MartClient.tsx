@@ -5,7 +5,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Globe, Minus, Plus, ShoppingBag, Store, Banknote } from 'lucide-react'
-import { sharmDb, pick, type Boot, type I18n } from '@/lib/sharm'
+import { sharmDb, pick, haversine, type Boot, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
 
 type Product = { id: string; brand?: I18n; name: I18n; size?: string; rx?: boolean; price: number }
@@ -15,7 +15,7 @@ type StoreRow = { id: string; name: I18n; is_available: boolean; products: numbe
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
 const SAVED = 'sharm_customer'
 
-export default function MartClient({ boot, kind, service }: { boot: Boot; kind: 'supermarket' | 'pharmacy'; service: string }) {
+export default function MartClient({ boot, kind, service, fares }: { boot: Boot; kind: 'supermarket' | 'pharmacy'; service: string; fares: Record<string, number> }) {
   const { lang, setLang, t } = useLang(boot)
   const title = pick(boot.services.find((s) => s.code === service)?.name, lang)
   const [stores, setStores] = useState<StoreRow[] | null>(null)
@@ -27,6 +27,9 @@ export default function MartClient({ boot, kind, service }: { boot: Boot; kind: 
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [order, setOrder] = useState<any>(null)
+  const [info, setInfo] = useState<any>(null) // بيانات المحل ومنها طريقة التوصيل
+  const [offer, setOffer] = useState('')
+  const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null)
 
   useEffect(() => {
     sharmDb.rpc('sharm_stores', { p_kind: kind }).then(({ data }) => setStores((data as StoreRow[]) || []))
@@ -37,12 +40,19 @@ export default function MartClient({ boot, kind, service }: { boot: Boot; kind: 
     setStore(s); setMenu(null); setCart({}); setStep('menu')
     const { data } = await sharmDb.rpc('sharm_store_menu', { p_provider: s.id })
     setMenu(((data as any)?.categories as Category[]) || [])
+    setInfo((data as any)?.store || null)
   }
 
   const all = useMemo(() => (menu || []).flatMap((c) => c.products), [menu])
   const lines = useMemo(() => all.filter((p) => cart[p.id]).map((p) => ({ p, qty: cart[p.id] })), [all, cart])
   const count = lines.reduce((a, l) => a + l.qty, 0)
   const total = lines.reduce((a, l) => a + l.qty * Number(l.p.price), 0)
+  const madmona = info?.delivery_mode === 'madmona'
+  const fee = madmona ? Number(offer) || 0 : Number(info?.delivery_fee || 0)
+  const grand = total + fee
+  const km = loc && info?.lat != null && info?.lng != null ? haversine(loc.lat, loc.lng, info.lat, info.lng) : null
+  const ref = km != null && fares.taxi_flag_egp ? Math.round(fares.taxi_flag_egp + (fares.taxi_per_km_egp || 0) * km) : null
+  const locate = () => navigator.geolocation?.getCurrentPosition((p) => setLoc({ lat: p.coords.latitude, lng: p.coords.longitude }), () => {}, { enableHighAccuracy: true, timeout: 15000 })
   const setQty = (id: string, q: number) => setCart((c) => { const n = { ...c }; if (q <= 0) delete n[id]; else n[id] = Math.min(q, 50); return n })
   const label = (p: { brand?: I18n; name: I18n }) => `${pick(p.brand, lang)} ${pick(p.name, lang)}`.trim()
   const money = (n: number) => `${Number(n).toFixed(2).replace(/\.00$/, '')} ${t('egp')}`
@@ -53,11 +63,12 @@ export default function MartClient({ boot, kind, service }: { boot: Boot; kind: 
     const { data, error } = await sharmDb.rpc('sharm_place_order', {
       p_provider: store.id, p_items: lines.map((l) => ({ id: l.p.id, qty: l.qty })),
       p_name: form.name, p_phone: form.phone, p_hotel: form.hotel, p_room: form.room, p_notes: form.notes, p_lang: lang,
+      p_delivery_offer: madmona ? fee : null, p_lat: loc?.lat ?? null, p_lng: loc?.lng ?? null,
     })
     setBusy(false)
     if (error) {
       const m = error.message || ''
-      setErr(m.includes('too_many_orders') ? t('err_too_many') : m.includes('phone_invalid') ? t('err_phone') : m.includes('store_closed') ? t('closed_now') : t('err_generic'))
+      setErr(m.includes('too_many_orders') ? t('err_too_many') : m.includes('phone_invalid') ? t('err_phone') : m.includes('delivery_offer_required') ? t('err_offer_low') : m.includes('store_closed') ? t('closed_now') : t('err_generic'))
       return
     }
     try { localStorage.setItem(SAVED, JSON.stringify({ name: form.name, phone: form.phone, hotel: form.hotel, room: form.room })) } catch {}
@@ -69,12 +80,17 @@ export default function MartClient({ boot, kind, service }: { boot: Boot; kind: 
     if (step !== 'done' || !order?.id) return
     const tick = () => sharmDb.rpc('sharm_order', { p_id: order.id }).then(({ data }) => { if (data) setOrder((o: any) => ({ ...o, ...(data as any) })) })
     tick()
-    const id = setInterval(tick, 15000)
+    const id = setInterval(tick, 8000)
     return () => clearInterval(id)
   }, [step, order?.id])
 
+  const acceptOffer = async (offerId: string) => {
+    await sharmDb.rpc('sharm_ride_accept_offer', { p_ride: order.ride.id, p_offer: offerId })
+    const { data } = await sharmDb.rpc('sharm_order', { p_id: order.id })
+    if (data) setOrder((o: any) => ({ ...o, ...(data as any) }))
+  }
   const back = () => { setErr(''); if (step === 'checkout') setStep('menu'); else if (step === 'menu') { setStep('stores'); setStore(null) } }
-  const canOrder = lines.length > 0 && form.name.trim() && form.phone.trim() && !busy
+  const canOrder = lines.length > 0 && form.name.trim() && form.phone.trim() && !busy && (!madmona || fee > 0)
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col bg-[#F6F5F0] text-[#16201A]">
@@ -161,9 +177,20 @@ export default function MartClient({ boot, kind, service }: { boot: Boot; kind: 
                 <span className="whitespace-nowrap font-semibold">{money(qty * Number(p.price))}</span>
               </div>
             ))}
-            <div className="mt-2 flex items-center justify-between border-t border-[#E4E7E2] pt-2 text-base font-bold"><span>{t('total')}</span><span>{money(total)}</span></div>
-            <p className="mt-1 text-xs text-[#55605A]">{t('fee_note')}</p>
+            <div className="mt-2 flex items-center justify-between border-t border-[#E4E7E2] pt-2 text-sm"><span>{madmona ? t('delivery') : t('delivery_store')}</span><span className="font-semibold">{fee > 0 ? money(fee) : '—'}</span></div>
+            <div className="mt-1 flex items-center justify-between text-base font-bold"><span>{t('total')}</span><span>{money(grand)}</span></div>
           </section>
+          {madmona && (
+            <section className="flex flex-col gap-2.5 rounded-2xl bg-white p-4">
+              <p className="text-sm font-semibold leading-6">{t('delivery_madmona')}</p>
+              <input value={offer} onChange={(e) => setOffer(e.target.value.replace(/[^0-9.]/g, ''))} placeholder={`${t('offer_delivery')} (${t('egp')})`} aria-label={t('offer_delivery')} inputMode="decimal" dir="ltr" className={INPUT} />
+              <div className="flex items-center justify-between gap-2 text-xs text-[#55605A]">
+                <span>{ref != null ? `${t('ref_fare')}: ${money(ref)}` : ''}</span>
+                <button type="button" onClick={locate} className="h-10 shrink-0 rounded-full bg-[#F1F5EE] px-4 text-[13px] font-bold text-[#2B4521]">{loc ? t('location_set') : t('use_location')}</button>
+              </div>
+              <p className="text-xs leading-5 text-[#55605A]">{t('driver_pays_note')}</p>
+            </section>
+          )}
           <section className="flex flex-col gap-2.5 rounded-2xl bg-white p-4">
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t('your_name')} aria-label={t('your_name')} autoComplete="name" className={INPUT} />
             <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={t('your_phone')} aria-label={t('your_phone')} inputMode="tel" autoComplete="tel" dir="ltr" className={INPUT} />
@@ -179,7 +206,7 @@ export default function MartClient({ boot, kind, service }: { boot: Boot; kind: 
           </section>
           {err && <p role="alert" className="rounded-xl bg-[#FBE3E3] px-4 py-2 text-sm font-semibold text-[#8A1C1C]">{err}</p>}
           <button onClick={place} disabled={!canOrder} className="mt-auto h-14 rounded-2xl bg-[#FA8125] text-base font-bold text-[#16201A] disabled:bg-[#D8D9D2] disabled:text-[#3F4A43]">
-            {busy ? t('sending') : `${t('place_order')} · ${money(total)}`}
+            {busy ? t('sending') : `${t('place_order')} · ${money(grand)}`}
           </button>
         </main>
       )}
@@ -195,7 +222,25 @@ export default function MartClient({ boot, kind, service }: { boot: Boot; kind: 
             <div className="text-xs text-[#55605A]">{t('order_status')}</div>
             <div className="mt-1 text-base font-bold">{t(`st_${order.status}`)}</div>
             <div className="mt-3 flex items-center justify-between border-t border-[#E4E7E2] pt-3 text-base font-bold"><span>{t('total')}</span><span>{money(order.total)}</span></div>
-            <div className="mt-1 text-xs text-[#55605A]">{t('cod')} · {t('fee_note')}</div>
+            <div className="mt-1 text-xs text-[#55605A]">{t('cod')}</div>
+            {order.ride && (
+              <div className="mt-3 border-t border-[#E4E7E2] pt-3">
+                <div className="text-xs text-[#55605A]">{t('delivery')}</div>
+                <div className="text-sm font-bold">{t(`rs_${order.ride.status}`)}</div>
+                {order.ride.driver && <div className="mt-1 text-sm">{t('driver')}: {pick(order.ride.driver.name, lang)} · <a href={`tel:${order.ride.driver.phone}`} dir="ltr" className="font-bold text-[#2B4521] underline">{order.ride.driver.phone}</a></div>}
+                {order.ride.status === 'searching' && order.ride.offers?.length > 0 && (
+                  <div className="mt-2 flex flex-col gap-2">
+                    <div className="text-xs font-bold text-[#3F4A43]">{t('driver_offers')}</div>
+                    {order.ride.offers.map((f: any) => (
+                      <div key={f.id} className="flex items-center justify-between gap-2 rounded-xl bg-[#F6F5F0] p-2.5">
+                        <span className="text-sm">{pick(f.driver, lang)} · <b>{money(f.fare)}</b></span>
+                        <button onClick={() => acceptOffer(f.id)} className="h-10 rounded-xl bg-[#2B4521] px-4 text-sm font-bold text-white">{t('accept')}</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </section>
           <button onClick={() => { setOrder(null); setStep('stores'); setStore(null) }} className="h-12 rounded-2xl border border-[#2B4521] text-sm font-bold text-[#2B4521]">{t('new_order')}</button>
         </main>

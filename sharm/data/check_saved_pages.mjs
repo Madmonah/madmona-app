@@ -1,16 +1,13 @@
-// Reads the two pages saved from the live site (_live_home.html, _live_admin.html) and reports what is on them.
-import { readFileSync } from 'node:fs'
-const h = readFileSync('E:/madmona-app/_live_home.html', 'utf8')
-const a = readFileSync('E:/madmona-app/_live_admin.html', 'utf8')
+// Reads pages saved from the live site (by PowerShell, as raw bytes) and reports what is on them.
+import { readFileSync, existsSync } from 'node:fs'
+const read = (f) => (existsSync('E:/madmona-app/' + f) ? readFileSync('E:/madmona-app/' + f, 'utf8') : '')
+const bad = (s) => /[\u2500-\u257F]/.test(s)
+const h = read('_live_home.html'), m = read('_live_mart.html'), p = read('_live_pharmacy.html'), s = read('_live_store.html'), a = read('_live_admin.html')
 console.log('home', {
-  trendingTitle: h.includes('الأكتر زيارة دلوقتي'),
-  trendingCards: (h.match(/href="\/map\?p=/g) || []).length,
-  cardsWithPhoto: (h.match(/object-cover/g) || []).length,
-  sharmEmblem: h.includes('SHARM EL SHEIKH'),
-  h1: h.includes('عايز إيه في شرم؟'),
-  softBadge: h.includes('افتتاح تجريبي'),
-  openMapButton: h.includes('افتح خريطة المدينة'),
-  services: ['مشوار', 'توصيلة للمحل', 'مطاعم', 'مارت', 'صيدلية', 'رحلات وسهرات'].filter((s) => h.includes(s)).length,
-  corrupted: /[\u2500-\u257F]/.test(h),
+  trendingTitle: h.includes('الأكتر زيارة دلوقتي'), h1: h.includes('عايز إيه في شرم؟'), softBadge: h.includes('افتتاح تجريبي'),
+  martTileIsLink: h.includes('href="/mart"'), pharmacyTileIsLink: h.includes('href="/pharmacy"'), corrupted: bad(h),
 })
-console.log('admin', { title: a.includes('لوحة أدمن مضمونة'), corrupted: /[\u2500-\u257F]/.test(a) })
+console.log('mart', { loaded: m.length > 0, title: m.includes('مارت'), chooseStore: m.includes('اختار المحل'), corrupted: bad(m) })
+console.log('pharmacy', { loaded: p.length > 0, title: p.includes('صيدلية'), chooseStore: p.includes('اختار المحل'), corrupted: bad(p) })
+console.log('store', { loaded: s.length > 0, shell: s.includes('واجهة المحل'), corrupted: bad(s) })
+console.log('admin', { loaded: a.length > 0, title: a.includes('لوحة أدمن مضمونة'), corrupted: bad(a) })

@@ -86,6 +86,10 @@ export default function StoreClient() {
     setCatalog((cats) => (cats || []).map((c) => ({ ...c, products: c.products.map((x: any) => (x.id === p.id ? { ...x, price, available: price !== null && available } : x)) })))
   }
 
+  const setDelivery = async (mode: string, feeVal: number) => {
+    const { error } = await db.rpc('sharm_store_set_delivery', { p_provider: sid, p_mode: mode, p_fee: feeVal })
+    if (error) setErr(error.message); else loadMe()
+  }
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
     if (!needle) return catalog || []
@@ -142,6 +146,24 @@ export default function StoreClient() {
         </button>
       )}
 
+      <div className={`${CARD} flex flex-col gap-2`}>
+        <div className="text-sm font-bold">التوصيل</div>
+        <div className="flex gap-2">
+          <button onClick={() => setDelivery('store', Number(store?.delivery_fee || 0))} className={`h-12 flex-1 rounded-xl border-2 text-sm font-bold ${store?.delivery_mode === 'store' ? 'border-[#2B4521] bg-[#F1F5EE]' : 'border-[#E4E7E2] bg-white'}`}>توصيلي أنا بسعري</button>
+          <button onClick={() => setDelivery('madmona', 0)} className={`h-12 flex-1 rounded-xl border-2 text-sm font-bold ${store?.delivery_mode === 'madmona' ? 'border-[#2B4521] bg-[#F1F5EE]' : 'border-[#E4E7E2] bg-white'}`}>توصيل مضمونة بالسواقين</button>
+        </div>
+        {store?.delivery_mode === 'store' ? (
+          <form onSubmit={(e) => { e.preventDefault(); setDelivery('store', Number((e.currentTarget.elements.namedItem('fee') as HTMLInputElement).value.replace(',', '.')) || 0) }} className="flex items-center gap-2">
+            <span className="text-sm">سعر التوصيل</span>
+            <input name="fee" key={String(store.delivery_fee)} defaultValue={String(store.delivery_fee)} inputMode="decimal" dir="ltr" aria-label="سعر التوصيل" className="h-11 w-24 rounded-xl border border-[#C9CFC6] px-2 text-center text-[15px] font-bold outline-none" />
+            <span className="text-sm">ج</span>
+            <button className="h-11 rounded-xl bg-[#2B4521] px-4 text-sm font-bold text-white">احفظ</button>
+          </form>
+        ) : (
+          <p className="text-xs leading-5 text-[#55605A]">الزبون بيعرض سعر التوصيل. بعد ما تقبل الطلب، سواق مسجل في مضمونة بييجي يدفعلك قيمة الأوردر كاش وياخده للزبون.</p>
+        )}
+      </div>
+
       <div className="flex gap-1 rounded-2xl bg-[#E9E9E2] p-1">
         <button onClick={() => setTab('orders')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'orders' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>الطلبات{newCount ? ` (${newCount} جديد)` : ''}</button>
         <button onClick={() => setTab('catalog')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'catalog' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>أصنافي وأسعاري</button>
@@ -166,9 +188,16 @@ export default function StoreClient() {
               </ul>
               <div className="flex items-center justify-between"><span className="text-sm">هتحصّل كاش</span><span className="text-xl font-bold">{money(o.items_total)}</span></div>
               <div className="flex items-center justify-between text-sm"><span>نسبة مضمونة</span><span className="font-bold text-[#3F4A43]">{money(o.commission)}</span></div>
+              <div className="flex items-center justify-between text-sm"><span>{o.delivery_mode === 'madmona' ? 'التوصيل: سواق مضمونة' : 'التوصيل: توصيلك'}</span><span className="font-bold text-[#3F4A43]">{money(o.delivery_fee)}</span></div>
+              {o.delivery_mode === 'madmona' && o.status !== 'new' && (
+                <div className="rounded-xl bg-[#F1F5EE] px-3 py-2 text-sm font-semibold text-[#2B4521]">
+                  {!o.ride || o.ride.status === 'searching' ? 'بندوّر على سواق. السواق هيدفعلك قيمة الأوردر كاش لما ييجي.' : `السواق: ${pick(o.ride.driver, 'ar')}${o.ride.driver_phone ? ' · ' + o.ride.driver_phone : ''}`}
+                </div>
+              )}
               {o.status === 'new' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'accepted')} className={YES}>اقبل</button><button onClick={() => setStatus(o.id, 'rejected')} className={NO}>ارفض</button></div>}
-              {o.status === 'accepted' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'on_the_way')} className={YES}>خرج للتوصيل</button><button onClick={() => setStatus(o.id, 'cancelled')} className={NO}>الغِ</button></div>}
-              {o.status === 'on_the_way' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'delivered')} className={YES}>اتسلّم وحصّلت الكاش</button></div>}
+              {o.status === 'accepted' && o.delivery_mode !== 'madmona' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'on_the_way')} className={YES}>خرج للتوصيل</button><button onClick={() => setStatus(o.id, 'cancelled')} className={NO}>الغِ</button></div>}
+              {o.status === 'accepted' && o.delivery_mode === 'madmona' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'cancelled')} className={NO}>الغِ الطلب</button></div>}
+              {o.status === 'on_the_way' && o.delivery_mode !== 'madmona' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'delivered')} className={YES}>اتسلّم وحصّلت الكاش</button></div>}
             </div>
           ))}
         </>

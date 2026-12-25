@@ -126,12 +126,12 @@ export default function AdminClient() {
       </section>
 
       <section className={CARD}>
-        <h2 className="text-base font-bold">ضيف سوبرماركت أو صيدلية</h2>
+        <h2 className="text-base font-bold">ضيف محل أو سواق</h2>
         <p className="mt-1 text-xs leading-5 text-[#55605A]">المحل بيتضاف «منتظر التفعيل». بعد التفعيل هيختار أصنافه من الكتالوج الجاهز ويكتب السعر بس.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-xs text-[#55605A]">النوع
             <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value, place: '' })} className={INPUT}>
-              <option value="supermarket">سوبرماركت</option><option value="pharmacy">صيدلية</option>
+              <option value="supermarket">سوبرماركت</option><option value="pharmacy">صيدلية</option><option value="driver">سواق</option>
             </select>
           </label>
           <label className="text-xs text-[#55605A]">التليفون
@@ -156,7 +156,7 @@ export default function AdminClient() {
 
       <section className={CARD}>
         <h2 className="text-base font-bold">مقدمو الخدمة ({providers.length})</h2>
-        <p className="mt-1 text-xs leading-5 text-[#55605A]">صاحب المحل بيدخل من <span dir="ltr">madmonacairo.com/store</span> بإيميل جوجل المسجل هنا. وإنت كأدمن تقدر تفتح نفس الصفحة وتدير أي محل.</p>
+        <p className="mt-1 text-xs leading-5 text-[#55605A]">صاحب المحل بيدخل من <span dir="ltr">madmonacairo.com/store</span> والسواق من <span dir="ltr">madmonacairo.com/driver</span> بإيميل جوجل المسجل هنا. وإنت كأدمن تقدر تفتح نفس الصفحة وتدير أي محل.</p>
         {providers.length === 0 && <p className="mt-2 text-sm text-[#55605A]">لسه مفيش ولا محل. ضيف أول سوبرماركت من فوق.</p>}
         <div className="mt-2 divide-y divide-[#E4E7E2]">
           {providers.map((p) => (
