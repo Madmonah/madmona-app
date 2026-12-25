@@ -52,7 +52,7 @@ try {
   // ── the owner adds a chalet from his dashboard ──
   await page.goto(BASE + '/host', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: 'وحداتي' }).click()
-  await page.getByRole('button', { name: 'ضيف شاليه أو غرفة' }).click()
+  await page.getByRole('button', { name: 'ضيف غرفة أو وحدة فندقية' }).click()
   await page.locator('[aria-label="النوع"]').selectOption('chalet')
   await page.locator('[aria-label="العنوان"]').fill(TITLE)
   await page.locator('[aria-label="الوصف"]').fill('شاليه دور أرضي بحديقة، غرفتين وصالة ومطبخ مجهز، 3 دقايق من البحر. تجربة من الفريق.')
@@ -136,6 +136,26 @@ try {
   ok('a rental shorter than the minimum days is refused', (short.err || '').includes('min_units'), short.err || 'BOOKED')
   const carBook = await call(guest, 'sharm_rent', { p_listing: car.data, p_offer: null, p_name: 'Иван Тест', p_phone: CUST, p_from: d(1), p_to: d(3), p_guests: 1, p_notes: null, p_lang: 'ru' })
   ok('three rental days at 1500 EGP total 4500', Number(carBook.data?.total) === 4500 && carBook.data?.units === 3, JSON.stringify(carBook.data || carBook.err))
+
+  // ── hotel units only; trips and restaurants on the same system ──
+  const noHotel = await call(api, 'sharm_listing_save', { p_provider: host.data, p_id: null, p_data: { subtype: 'chalet', title: 'No hotel unit', price: 50 } })
+  ok('a unit that is not inside a hotel or resort is refused', (noHotel.err || '').includes('hotel_required'), noHotel.err || 'SAVED')
+  const tripAcc = await call(api, 'sharm_signup', { p_kind: 'trip_operator', p_data: { name_ar: 'رحلات تجربة', name_en: 'E2E Trips', phone: '+201000055507' } })
+  const restAcc = await call(api, 'sharm_signup', { p_kind: 'restaurant', p_data: { name_ar: 'مطعم تجربة', name_en: 'E2E Restaurant', phone: '+201000055508' } })
+  mine.push(tripAcc.data, restAcc.data)
+  const tripL = await call(api, 'sharm_listing_save', { p_provider: tripAcc.data, p_id: null, p_data: { subtype: 'sea', title: 'Ras Mohammed boat trip ' + String(stamp).slice(-4), price: 35, currency: 'USD', photos: [] } })
+  const menuL = await call(api, 'sharm_listing_save', { p_provider: restAcc.data, p_id: null, p_data: { subtype: 'set_menu', title: 'Seafood dinner ' + String(stamp).slice(-4), price: 600, currency: 'EGP', photos: [] } })
+  await v.goto(BASE + '/trips', { waitUntil: 'networkidle' })
+  ok('a trip added by an operator shows on the trips page', !tripL.err && await v.locator('[data-listing]', { hasText: 'Ras Mohammed boat trip ' + String(stamp).slice(-4) }).count() === 1, tripAcc.err || tripL.err || '')
+  await v.screenshot({ path: SHOTS + 'r9-trips.png', fullPage: true })
+  await v.goto(BASE + '/food', { waitUntil: 'networkidle' })
+  ok('a set menu added by a restaurant shows on the restaurants page', !menuL.err && await v.locator('[data-listing]', { hasText: 'Seafood dinner ' + String(stamp).slice(-4) }).count() === 1, restAcc.err || menuL.err || '')
+  const tripBook = await call(guest, 'sharm_rent', { p_listing: tripL.data, p_offer: null, p_name: 'Иван Тест', p_phone: CUST, p_from: d(2), p_to: d(2), p_guests: 3, p_notes: null, p_lang: 'ru' })
+  ok('a trip for three people at 35 USD each totals 105', Number(tripBook.data?.total) === 105 && tripBook.data?.service === 'trips', JSON.stringify(tripBook.data?.total || tripBook.err))
+  const menuBook = await call(guest, 'sharm_rent', { p_listing: menuL.data, p_offer: null, p_name: 'Иван Тест', p_phone: CUST, p_from: d(2), p_to: d(2), p_guests: 2, p_notes: null, p_lang: 'ru' })
+  ok('a table for two at 600 EGP each totals 1200', Number(menuBook.data?.total) === 1200 && menuBook.data?.service === 'food', JSON.stringify(menuBook.data?.total || menuBook.err))
+  const meta2 = (await call(guest, 'sharm_signup_meta')).data || []
+  ok('every kind of provider now has a working dashboard', meta2.every((m) => !!m.dashboard), meta2.filter((m) => !m.dashboard).map((m) => m.code).join(','))
 
   // ── travel agency offer on a hotel, and the indicative price ──
   const places = (await call(guest, 'sharm_places')).data || []

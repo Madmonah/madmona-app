@@ -12,14 +12,16 @@ import Alerts from './Alerts'
 import { listingPhoto } from './RentalsClient'
 import { norm } from './MapClient'
 
-const KINDS = ['host', 'broker', 'travel_agency', 'car_rental']
+const KINDS = ['host', 'broker', 'travel_agency', 'car_rental', 'trip_operator', 'restaurant', 'cafe']
 const CARD = 'rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]'
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
 const LABEL = 'text-xs font-semibold text-[#55605A]'
 const YES = 'h-12 flex-[2] rounded-xl bg-[#2B4521] text-[15px] font-bold text-white'
 const NO = 'h-12 flex-1 rounded-xl border border-[#C9CFC6] bg-white text-[15px] font-semibold'
 const ST: Record<string, string> = { new: 'جديد', accepted: 'متأكد', rejected: 'اعتذرت', cancelled: 'اتلغى', completed: 'تم' }
-const STAY = [['chalet', 'شاليه'], ['hotel_room', 'غرفة فندقية'], ['apartment', 'شقة فندقية'], ['villa', 'فيلا'], ['studio', 'استوديو']]
+const TRIP = [['sea', 'رحلة بحرية'], ['safari', 'سفاري'], ['diving', 'غطس وسنوركلينج'], ['night', 'سهرة وعرض'], ['city', 'جولة ومزارات']]
+const TABLE = [['set_menu', 'عرض وجبة'], ['table', 'حجز ترابيزة']]
+const STAY = [['hotel_room', 'غرفة فندقية'], ['chalet', 'شاليه فندقي'], ['apartment', 'شقة فندقية'], ['villa', 'فيلا'], ['studio', 'استوديو']]
 const CAR = [['economy', 'اقتصادية'], ['sedan', 'سيدان'], ['suv', 'SUV'], ['van', 'فان / ميكروباص']]
 const BOARD = [['AI', 'شامل كليًا (AI)'], ['FB', 'إقامة كاملة (FB)'], ['HB', 'نصف إقامة (HB)'], ['BB', 'إفطار (BB)'], ['RO', 'غرفة بس (RO)']]
 const sym = (c: string) => (c === 'USD' ? '$' : c === 'EUR' ? '€' : 'ج')
@@ -60,6 +62,9 @@ export default function HostClient() {
   const acc = accounts?.find((a) => a.id === pid)
   const agency = acc?.kind === 'travel_agency'
   const car = acc?.kind === 'car_rental'
+  const trip = acc?.kind === 'trip_operator'
+  const table = acc?.kind === 'restaurant' || acc?.kind === 'cafe'
+  const head = trip || table   // السعر للفرد ويوم واحد
 
   const load = useCallback(async () => {
     if (!pid) return
@@ -103,7 +108,7 @@ export default function HostClient() {
       ? await db.rpc('sharm_offer_save', { p_provider: pid, p_id: f.id || null, p_data: { place_id: f.place_id, board: f.board, room: f.room, price: f.price, currency: f.currency, per: f.per, discount: f.discount, valid_to: f.valid_to, note: f.note } })
       : await db.rpc('sharm_listing_save', { p_provider: pid, p_id: f.id || null, p_data: {
           subtype: f.subtype, title: f.title, description: f.description, place_id: f.place_id, area: f.area, price: f.price, currency: f.currency, min_units: f.min_units, photos: f.photos,
-          specs: car ? { seats: Number(f.seats) || undefined, gear: f.gear, driver: f.driver || undefined } : { guests: Number(f.guests) || undefined, bedrooms: Number(f.bedrooms) || undefined } } })
+          specs: head ? {} : car ? { seats: Number(f.seats) || undefined, gear: f.gear, driver: f.driver || undefined } : { guests: Number(f.guests) || undefined, bedrooms: Number(f.bedrooms) || undefined } } })
     setBusy(false)
     if (error) { setMsg(say(error.message)); return }
     setF(null); setHq(''); setTab('items'); load()
@@ -140,7 +145,7 @@ export default function HostClient() {
         <Link href="/"><img src="/madmona-logo.png" alt="" width={44} height={44} className="rounded-xl" /></Link>
         <div className="min-w-0 flex-1">
           <div className="truncate text-lg font-bold">{pick(acc?.name, 'ar') || '...'}</div>
-          <div className="text-xs text-[#DCE6D6]">{agency ? 'شركة سياحة' : car ? 'تأجير عربيات' : acc?.kind === 'broker' ? 'سمسار إيجارات' : 'صاحب وحدة'}</div>
+          <div className="text-xs text-[#DCE6D6]">{agency ? 'شركة سياحة' : car ? 'تأجير عربيات' : trip ? 'منظم رحلات' : table ? 'مطعم / كافيه' : acc?.kind === 'broker' ? 'سمسار إيجارات' : 'صاحب وحدة'}</div>
         </div>
         <button onClick={() => db.auth.signOut()} className="h-10 rounded-xl bg-white/15 px-3 text-xs font-bold">خروج</button>
       </header>
@@ -153,7 +158,7 @@ export default function HostClient() {
       {pid && <Alerts id={pid} count={newCount} />}
 
       <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 shadow-[0_1px_6px_rgba(22,32,26,.08)]">
-        {([['bookings', `طلبات الحجز${newCount ? ` (${newCount})` : ''}`], ['items', agency ? 'عروضي على الفنادق' : car ? 'عربياتي' : 'وحداتي']] as const).map(([k, label]) => (
+        {([['bookings', `طلبات الحجز${newCount ? ` (${newCount})` : ''}`], ['items', agency ? 'عروضي على الفنادق' : car ? 'عربياتي' : trip ? 'رحلاتي' : table ? 'عروضي' : 'وحداتي']] as const).map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)} className={`h-11 rounded-xl text-sm font-bold ${tab === k ? 'bg-[#2B4521] text-white' : 'text-[#3F4A43]'}`}>{label}</button>
         ))}
       </div>
@@ -169,7 +174,7 @@ export default function HostClient() {
             </div>
             <div className="mt-2 text-sm leading-7">
               <div>{b.customer?.name} · <a href={`tel:${b.customer?.phone}`} dir="ltr" className="font-bold text-[#2B4521] underline">{b.customer?.phone}</a></div>
-              <div>{b.units} {b.service === 'car_rental' ? 'يوم' : 'ليلة'}{b.service !== 'car_rental' ? ` · ${b.guests} أفراد` : ''} · الإجمالي <b dir="ltr">{num(b.total)} {sym(b.currency)}</b></div>
+              <div>{b.service === 'trips' || b.service === 'food' ? `${b.guests} أفراد` : `${b.units} ${b.service === 'car_rental' ? 'يوم' : `ليلة · ${b.guests} أفراد`}`} · الإجمالي <b dir="ltr">{num(b.total)} {sym(b.currency)}</b></div>
               <div className="text-xs text-[#55605A]">عمولة مضمونة لما الحجز يتم: <b dir="ltr">{num(b.commission)} {sym(b.currency)}</b>. الزبون بيدفعلك إنت عند الوصول.</div>
               {b.notes && <div className="text-[#3F4A43]">ملاحظات: {b.notes}</div>}
             </div>
@@ -180,7 +185,7 @@ export default function HostClient() {
 
       {tab === 'items' && !f && (
         <>
-          <button onClick={() => { setF({ ...blank }); setHq('') }} className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#FA8125] text-base font-bold text-[#16201A]"><Plus size={20} aria-hidden />{agency ? 'ضيف عرض على فندق' : car ? 'ضيف عربية' : 'ضيف شاليه أو غرفة'}</button>
+          <button onClick={() => { setF({ ...blank }); setHq('') }} className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#FA8125] text-base font-bold text-[#16201A]"><Plus size={20} aria-hidden />{agency ? 'ضيف عرض على فندق' : car ? 'ضيف عربية' : trip ? 'ضيف رحلة أو سهرة' : table ? 'ضيف عرض أو حجز ترابيزة' : 'ضيف غرفة أو وحدة فندقية'}</button>
           {items.map((x) => (
             <section key={x.id} data-item={x.id} className={CARD + (x.active ? '' : ' opacity-60')}>
               <div className="flex gap-3">
@@ -188,7 +193,7 @@ export default function HostClient() {
                 <div className="min-w-0 flex-1">
                   <div className="font-bold leading-6">{agency ? pick(x.place?.n, 'ar') : x.title}</div>
                   <div className="text-xs text-[#55605A]">{agency ? `${x.board}${x.room ? ` · ${x.room}` : ''}${Number(x.discount) > 0 ? ` · خصم ${num(x.discount)}٪` : ''}` : [x.place ? pick(x.place.n, 'ar') : '', x.area].filter(Boolean).join(' · ')}</div>
-                  <div className="mt-1 text-sm font-bold text-[#2B4521]" dir="ltr">{num(agency ? x.final : x.price)} {sym(x.currency)} <span className="text-xs font-semibold text-[#55605A]">/ {car ? 'يوم' : 'ليلة'}</span></div>
+                  <div className="mt-1 text-sm font-bold text-[#2B4521]" dir="ltr">{num(agency ? x.final : x.price)} {sym(x.currency)} <span className="text-xs font-semibold text-[#55605A]">/ {head ? 'فرد' : car ? 'يوم' : 'ليلة'}</span></div>
                 </div>
               </div>
               <div className="mt-3 flex gap-2"><button onClick={() => edit(x)} className={NO}>عدّل</button><button onClick={() => toggle(x)} className={NO}>{x.active ? 'وقّف العرض' : 'شغّل العرض'}</button></div>
@@ -204,16 +209,16 @@ export default function HostClient() {
             <>
               <label className={LABEL}>النوع
                 <select value={f.subtype} onChange={(e) => set('subtype', e.target.value)} aria-label="النوع" className={INPUT + ' mt-1'}>
-                  <option value="">اختار</option>{(car ? CAR : STAY).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  <option value="">اختار</option>{(car ? CAR : trip ? TRIP : table ? TABLE : STAY).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
               </label>
-              <label className={LABEL}>{car ? 'الماركة والموديل والسنة' : 'عنوان العرض'}<input value={f.title} onChange={(e) => set('title', e.target.value)} aria-label="العنوان" placeholder={car ? 'مثال: هيونداي إلنترا 2023' : 'مثال: شاليه غرفتين على البحر في نبق'} className={INPUT + ' mt-1'} /></label>
+              <label className={LABEL}>{car ? 'الماركة والموديل والسنة' : 'عنوان العرض'}<input value={f.title} onChange={(e) => set('title', e.target.value)} aria-label="العنوان" placeholder={car ? 'مثال: هيونداي إلنترا 2023' : trip ? 'مثال: رحلة رأس محمد باليخت مع الغدا' : table ? 'مثال: عشا سمك لفردين على البحر' : 'مثال: غرفة دبل بإطلالة بحر'} className={INPUT + ' mt-1'} /></label>
               <label className={LABEL}>الوصف<textarea value={f.description} onChange={(e) => set('description', e.target.value)} aria-label="الوصف" rows={3} placeholder={car ? 'الحالة، التأمين المطلوب، التوصيل للفندق...' : 'التجهيزات، الإطلالة، القرب من البحر، المتاح للنزيل...'} className="mt-1 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 py-2.5 text-[15px] outline-none" /></label>
             </>
           )}
-          {!car && (
+          {!car && !head && (
             <div>
-              <span className={LABEL}>{agency ? 'الفندق' : 'جوه فندق أو منتجع؟ (اختياري)'}</span>
+              <span className={LABEL}>{agency ? 'الفندق' : 'الفندق أو المنتجع (لازم، من القايمة)'}</span>
               {f.place_id
                 ? <div className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-[#EEF3EA] px-3.5 py-2.5 text-sm font-bold"><span data-hotel>{hotelName(f.place_id)}</span><button onClick={() => set('place_id', '')} aria-label="شيل" className="flex h-8 w-8 items-center justify-center rounded-full bg-white"><X size={15} aria-hidden /></button></div>
                 : <>
@@ -230,7 +235,7 @@ export default function HostClient() {
             </div>
           )}
           <div className="grid grid-cols-2 gap-2.5">
-            <label className={LABEL}>{agency ? 'سعر الليلة قبل الخصم' : car ? 'سعر اليوم' : 'سعر الليلة'}<input value={f.price} onChange={(e) => set('price', e.target.value.replace(/[^0-9.]/g, ''))} inputMode="decimal" aria-label="السعر" dir="ltr" className={INPUT + ' mt-1'} /></label>
+            <label className={LABEL}>{agency ? 'سعر الليلة قبل الخصم' : head ? 'سعر الفرد' : car ? 'سعر اليوم' : 'سعر الليلة'}<input value={f.price} onChange={(e) => set('price', e.target.value.replace(/[^0-9.]/g, ''))} inputMode="decimal" aria-label="السعر" dir="ltr" className={INPUT + ' mt-1'} /></label>
             <label className={LABEL}>العملة<select value={f.currency} onChange={(e) => set('currency', e.target.value)} aria-label="العملة" className={INPUT + ' mt-1'}><option value="USD">دولار $</option><option value="EGP">جنيه</option><option value="EUR">يورو €</option></select></label>
           </div>
           {agency ? (
@@ -244,7 +249,7 @@ export default function HostClient() {
             </>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className={head ? 'hidden' : 'grid grid-cols-3 gap-2.5'}>
                 <label className={LABEL}>{car ? 'أقل أيام' : 'أقل ليالي'}<input value={f.min_units} onChange={(e) => set('min_units', e.target.value.replace(/\D/g, ''))} inputMode="numeric" aria-label="أقل مدة" dir="ltr" className={INPUT + ' mt-1'} /></label>
                 {car
                   ? <><label className={LABEL}>المقاعد<input value={f.seats} onChange={(e) => set('seats', e.target.value.replace(/\D/g, ''))} inputMode="numeric" aria-label="المقاعد" dir="ltr" className={INPUT + ' mt-1'} /></label>

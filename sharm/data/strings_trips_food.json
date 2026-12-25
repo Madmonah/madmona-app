@@ -1,0 +1,17 @@
+{
+  "_order": ["ar", "en", "ru", "uk", "it", "de", "pl", "zh", "ja"],
+  "stays_title": ["غرف ووحدات فندقية للإيجار", "Hotel rooms and units for rent", "Аренда номеров и апартаментов в отелях", "Оренда номерів та апартаментів у готелях", "Camere e unità in hotel in affitto", "Hotelzimmer und Einheiten mieten", "Pokoje i lokale hotelowe do wynajęcia", "酒店客房与单元出租", "ホテル客室・ユニットのレンタル"],
+  "stays_here": ["غرف ووحدات للإيجار هنا", "Rooms and units for rent here", "Номера и апартаменты в аренду здесь", "Номери та апартаменти в оренду тут", "Camere e unità in affitto qui", "Zimmer und Einheiten hier mieten", "Pokoje i lokale do wynajęcia tutaj", "此处可租的客房和单元", "ここで借りられる客室・ユニット"],
+  "trips_title": ["رحلات وسهرات في شرم", "Trips and nights out in Sharm", "Экскурсии и вечера в Шарме", "Екскурсії та вечори в Шармі", "Escursioni e serate a Sharm", "Ausflüge und Abende in Sharm", "Wycieczki i wieczory w Sharm", "沙姆沙伊赫游览与夜生活", "シャルムのツアーとナイト"],
+  "trips_sub": ["من منظم الرحلة مباشرة، والسعر للفرد. الدفع عند الرحلة.", "Directly from the operator, priced per person. Pay at the trip.", "Напрямую от организатора, цена за человека. Оплата на месте.", "Напряму від організатора, ціна за особу. Оплата на місці.", "Direttamente dall'organizzatore, prezzo a persona. Paghi sul posto.", "Direkt vom Veranstalter, Preis pro Person. Zahlung vor Ort.", "Bezpośrednio od organizatora, cena za osobę. Płatność na miejscu.", "直接向组织方预订，按人计价，现场付款。", "主催者から直接、料金は1名あたり。お支払いは当日。"],
+  "food_title": ["مطاعم وكافيهات", "Restaurants and cafes", "Рестораны и кафе", "Ресторани та кафе", "Ristoranti e caffè", "Restaurants und Cafés", "Restauracje i kawiarnie", "餐厅和咖啡馆", "レストランとカフェ"],
+  "food_sub": ["احجز ترابيزة أو عرض وجبة بسعر الفرد. الدفع في المكان.", "Book a table or a set menu priced per person. Pay at the venue.", "Забронируйте столик или сет-меню по цене за человека. Оплата на месте.", "Забронюйте столик або сет-меню за ціною з особи. Оплата на місці.", "Prenota un tavolo o un menù a prezzo per persona. Paghi nel locale.", "Tisch oder Menü zum Preis pro Person buchen. Zahlung vor Ort.", "Zarezerwuj stolik lub zestaw w cenie za osobę. Płatność na miejscu.", "预订餐桌或按人计价的套餐，到店付款。", "テーブルまたはセットメニューを1名料金で予約。お支払いは店舗で。"],
+  "date_day": ["اليوم", "Date", "Дата", "Дата", "Data", "Datum", "Data", "日期", "日付"],
+  "sub_sea": ["رحلة بحرية", "Sea trip", "Морская прогулка", "Морська прогулянка", "Gita in mare", "Bootsausflug", "Rejs morski", "出海游", "海のツアー"],
+  "sub_safari": ["سفاري", "Safari", "Сафари", "Сафарі", "Safari", "Safari", "Safari", "沙漠越野", "サファリ"],
+  "sub_diving": ["غطس وسنوركلينج", "Diving and snorkelling", "Дайвинг и снорклинг", "Дайвінг і снорклінг", "Immersioni e snorkeling", "Tauchen und Schnorcheln", "Nurkowanie i snorkeling", "潜水与浮潜", "ダイビング・シュノーケリング"],
+  "sub_night": ["سهرة وعرض", "Night show", "Вечернее шоу", "Вечірнє шоу", "Serata e spettacolo", "Abendshow", "Wieczór i pokaz", "夜间演出", "ナイトショー"],
+  "sub_city": ["جولة ومزارات", "City tour", "Обзорная экскурсия", "Оглядова екскурсія", "Tour della città", "Stadttour", "Zwiedzanie", "城市观光", "市内観光"],
+  "sub_set_menu": ["عرض وجبة", "Set menu", "Сет-меню", "Сет-меню", "Menù fisso", "Menü", "Zestaw", "套餐", "セットメニュー"],
+  "sub_table": ["حجز ترابيزة", "Table booking", "Бронь столика", "Бронювання столика", "Prenotazione tavolo", "Tischreservierung", "Rezerwacja stolika", "订桌", "テーブル予約"]
+}

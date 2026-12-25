@@ -4,7 +4,7 @@
 // صاحب العرض بيأكد أو يعتذر من لوحته، والدفع عند الوصول. كمان بيتحجز من هنا عرض شركة سياحة على فندق (?offer=).
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BedDouble, Users, MapPin, X, Phone, CarFront, Settings2, UserRound, Plus } from 'lucide-react'
+import { BedDouble, Users, MapPin, X, Phone, CarFront, Settings2, UserRound, Plus, Ship, UtensilsCrossed } from 'lucide-react'
 import { sharmDb, pick, type Boot } from '@/lib/sharm'
 import { useLang } from './useLang'
 import { useMoney } from './useMoney'
@@ -18,7 +18,7 @@ const num = (v: any) => Number(v || 0).toFixed(2).replace(/\.00$/, '')
 const day = (add: number) => { const d = new Date(Date.now() + add * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const BADGE: Record<string, string> = { new: 'bg-[#FDE7D3] text-[#7A3A05]', accepted: 'bg-[#E2EEDB] text-[#2B4521]', completed: 'bg-[#E2EEDB] text-[#2B4521]', rejected: 'bg-[#FBE3E3] text-[#8A1C1C]', cancelled: 'bg-[#EEEDE6] text-[#3F4A43]' }
 
-export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay' | 'car' }) {
+export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay' | 'car' | 'trip' | 'table' }) {
   const { lang, setLang, t } = useLang(boot)
   const fx = useMoney(lang)
   const KEY = `sharm_rentals_${type}`
@@ -30,7 +30,10 @@ export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay'
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [shot, setShot] = useState(0)
-  const unit = type === 'stay' ? t('per_night') : t('per_day')
+  // الرحلات والمطاعم: يوم واحد والسعر للفرد
+  const perHead = type === 'trip' || type === 'table'
+  const TT = ({ stay: ['stays_title', 'stays_sub', 'host'], car: ['cars_title', 'cars_sub', 'car_rental'], trip: ['trips_title', 'trips_sub', 'trip_operator'], table: ['food_title', 'food_sub', 'restaurant'] } as const)[type]
+  const unit = perHead ? t('per_person') : type === 'stay' ? t('per_night') : t('per_day')
 
   const loadMine = useCallback(async () => {
     let ids: string[] = []
@@ -56,11 +59,12 @@ export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay'
 
   const cur = sel || offer
   const units = useMemo(() => {
+    if (perHead) return Math.max(Number(form.guests) || 1, 1)
     const a = new Date(form.from).getTime(), b = new Date(form.to).getTime()
     if (!a || !b) return 0
     const n = Math.round((b - a) / 86400000)
     return type === 'stay' ? n : n + 1
-  }, [form.from, form.to, type])
+  }, [form.from, form.to, form.guests, type, perHead])
   const total = cur ? (sel ? sel.price * units : offer.final * units * (offer.per === 'person' ? Math.max(Number(form.guests) || 1, 1) : 1)) : 0
   const close = () => { setSel(null); setOffer(null); setErr(''); setShot(0) }
 
@@ -68,7 +72,7 @@ export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay'
     setBusy(true); setErr('')
     const { data, error } = await sharmDb.rpc('sharm_rent', {
       p_listing: sel?.id || null, p_offer: sel ? null : offer?.id || null, p_name: form.name, p_phone: form.phone,
-      p_from: form.from, p_to: form.to, p_guests: Math.max(Number(form.guests) || 1, 1), p_notes: form.notes, p_lang: lang,
+      p_from: form.from, p_to: perHead ? form.from : form.to, p_guests: Math.max(Number(form.guests) || 1, 1), p_notes: form.notes, p_lang: lang,
     })
     setBusy(false)
     if (error) {
@@ -98,13 +102,13 @@ export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay'
     </span>
   )
   const where = (x: any) => [x.place ? pick(x.place.n, lang) : '', x.area || ''].filter(Boolean).join(' · ')
-  const Empty = type === 'stay' ? BedDouble : CarFront
+  const Empty = type === 'stay' ? BedDouble : type === 'car' ? CarFront : type === 'trip' ? Ship : UtensilsCrossed
 
   return (
-    <PageShell boot={boot} lang={lang} setLang={setLang} t={t} title={t(type === 'stay' ? 'stays_title' : 'cars_title')} active="/">
+    <PageShell boot={boot} lang={lang} setLang={setLang} t={t} title={t(TT[0])} active="/">
       <section className="rounded-3xl bg-[#2B4521] p-5 text-white">
-        <h1 className="text-[22px] font-bold leading-8">{t(type === 'stay' ? 'stays_title' : 'cars_title')}</h1>
-        <p className="mt-1.5 text-sm leading-6 text-[#DCE6D6]">{t(type === 'stay' ? 'stays_sub' : 'cars_sub')}</p>
+        <h1 className="text-[22px] font-bold leading-8">{t(TT[0])}</h1>
+        <p className="mt-1.5 text-sm leading-6 text-[#DCE6D6]">{t(TT[1])}</p>
       </section>
 
       {mine.length > 0 && (
@@ -153,7 +157,7 @@ export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay'
         </button>
       ))}
 
-      <Link href={`/join?kind=${type === 'stay' ? 'host' : 'car_rental'}`} className="flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-[#2B4521] bg-white text-sm font-bold text-[#2B4521]"><Plus size={18} aria-hidden />{t('add_yours')}</Link>
+      <Link href={`/join?kind=${TT[2]}`} className="flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-[#2B4521] bg-white text-sm font-bold text-[#2B4521]"><Plus size={18} aria-hidden />{t('add_yours')}</Link>
 
       {cur && (
         <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-black/45" onClick={close}>
@@ -186,11 +190,11 @@ export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay'
               )}
 
               <div className="mt-4 grid grid-cols-2 gap-2.5">
-                <label className="text-xs font-semibold text-[#55605A]">{t('date_from')}<input type="date" value={form.from} min={day(0)} onChange={(e) => setForm({ ...form, from: e.target.value })} className={INPUT + ' mt-1'} /></label>
-                <label className="text-xs font-semibold text-[#55605A]">{t('date_to')}<input type="date" value={form.to} min={form.from} onChange={(e) => setForm({ ...form, to: e.target.value })} className={INPUT + ' mt-1'} /></label>
+                <label className={(perHead ? 'col-span-2 ' : '') + 'text-xs font-semibold text-[#55605A]'}>{perHead ? t('date_day') : t('date_from')}<input type="date" value={form.from} min={day(0)} onChange={(e) => setForm({ ...form, from: e.target.value })} className={INPUT + ' mt-1'} /></label>
+                <label className={(perHead ? 'hidden ' : '') + 'text-xs font-semibold text-[#55605A]'}>{t('date_to')}<input type="date" value={form.to} min={form.from} onChange={(e) => setForm({ ...form, to: e.target.value })} className={INPUT + ' mt-1'} /></label>
               </div>
               <div className="mt-2.5 flex flex-col gap-2.5">
-                {type === 'stay' && <label className="text-xs font-semibold text-[#55605A]">{t('guests')}<input inputMode="numeric" value={form.guests} onChange={(e) => setForm({ ...form, guests: e.target.value.replace(/\D/g, '') })} aria-label={t('guests')} className={INPUT + ' mt-1'} /></label>}
+                {type !== 'car' && <label className="text-xs font-semibold text-[#55605A]">{t('guests')}<input inputMode="numeric" value={form.guests} onChange={(e) => setForm({ ...form, guests: e.target.value.replace(/\D/g, '') })} aria-label={t('guests')} className={INPUT + ' mt-1'} /></label>}
                 <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t('your_name')} aria-label={t('your_name')} autoComplete="name" className={INPUT} />
                 <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={t('your_phone')} aria-label={t('your_phone')} inputMode="tel" autoComplete="tel" dir="ltr" className={INPUT} />
                 <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t('notes')} aria-label={t('notes')} className={INPUT} />
