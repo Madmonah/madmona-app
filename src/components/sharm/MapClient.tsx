@@ -1,0 +1,175 @@
+'use client'
+
+// خريطة المدينة — الأماكن بتتقري لايف من القاعدة (sharm_places)، والخريطة من OpenStreetMap.
+import Link from 'next/link'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Globe, LocateFixed, X } from 'lucide-react'
+import { sharmDb, pick, type Boot, type Place } from '@/lib/sharm'
+import { useLang } from './useLang'
+
+const COLORS: Record<string, string> = {
+  sight: '#7A4E12', hotel: '#3D5A80', restaurant: '#9A3D0B', cafe: '#5B3F8C', supermarket: '#2B4521', shop: '#6B705C',
+  pharmacy: '#1F6F78', fun: '#B5179E', beach: '#0077B6', diving: '#023E8A', exchange: '#4A4E69', telecom: '#C1121F',
+  hospital: '#D00000', police: '#1B263B', fuel: '#6C584C', transport: '#495057', other: '#868E96',
+}
+const SOCIAL = ['facebook', 'instagram', 'tripadvisor', 'youtube', 'tiktok', 'whatsapp']
+
+function loadLeaflet(): Promise<any> {
+  return new Promise((resolve, reject) => {
+    const w = window as any
+    if (w.L) return resolve(w.L)
+    if (!document.getElementById('leaflet-css')) {
+      const link = document.createElement('link')
+      link.id = 'leaflet-css'; link.rel = 'stylesheet'; link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+      document.head.appendChild(link)
+    }
+    const s = document.createElement('script')
+    s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+    s.onload = () => resolve(w.L)
+    s.onerror = reject
+    document.body.appendChild(s)
+  })
+}
+
+export default function MapClient({ boot }: { boot: Boot }) {
+  const { lang, setLang, t } = useLang(boot)
+  const [places, setPlaces] = useState<Place[]>([])
+  const [cat, setCat] = useState('all')
+  const [q, setQ] = useState('')
+  const [sel, setSel] = useState<Place | null>(null)
+  const [ready, setReady] = useState(false)
+  const mapEl = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<any>(null)
+  const layerRef = useRef<any>(null)
+  const meRef = useRef<any>(null)
+
+  useEffect(() => {
+    sharmDb.rpc('sharm_places').then(({ data }) => setPlaces((data as Place[]) || []))
+  }, [])
+
+  useEffect(() => {
+    let dead = false
+    loadLeaflet().then((L) => {
+      if (dead || !mapEl.current || mapRef.current) return
+      const m = L.map(mapEl.current, { preferCanvas: true }).setView([boot.city?.lat ?? 27.915, boot.city?.lng ?? 34.33], 12)
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(m)
+      layerRef.current = L.layerGroup().addTo(m)
+      mapRef.current = m
+      setReady(true)
+    }).catch(() => {})
+    return () => { dead = true }
+  }, [boot])
+
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return places.filter((p) => (cat === 'all' || p.c === cat) && (!needle || Object.values(p.n || {}).join(' ').toLowerCase().includes(needle)))
+  }, [places, cat, q])
+
+  useEffect(() => {
+    const L = (window as any).L
+    if (!ready || !L || !layerRef.current) return
+    layerRef.current.clearLayers()
+    shown.forEach((p) => {
+      L.circleMarker([p.lat, p.lng], { radius: p.d || p.m ? 8 : 6, color: '#fff', weight: 1.5, fillColor: COLORS[p.c] || '#868E96', fillOpacity: 0.95 })
+        .addTo(layerRef.current).on('click', () => setSel(p))
+    })
+  }, [shown, ready])
+
+  const counts = useMemo(() => {
+    const c: Record<string, number> = {}
+    places.forEach((p) => { c[p.c] = (c[p.c] || 0) + 1 })
+    return c
+  }, [places])
+
+  const locate = () => {
+    const L = (window as any).L
+    if (!navigator.geolocation || !L || !mapRef.current) return
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const ll = [pos.coords.latitude, pos.coords.longitude]
+      if (meRef.current) mapRef.current.removeLayer(meRef.current)
+      meRef.current = L.circleMarker(ll, { radius: 10, color: '#fff', weight: 3, fillColor: '#2B4521', fillOpacity: 1 }).addTo(mapRef.current)
+      mapRef.current.setView(ll, 15)
+    }, () => {}, { enableHighAccuracy: true, timeout: 15000 })
+  }
+
+  const catName = (code: string) => pick(boot.categories.find((c) => c.code === code)?.name, lang) || code
+  const m = sel?.m || {}
+  let photos: any[] = (m.photos || []).slice(0, 4)
+  if (!photos.length && m.website_preview?.image) photos = [{ url: m.website_preview.image, page: m.website_preview.url, source: 'website' }]
+  const credits = photos.filter((x) => x.source === 'wikimedia_commons').map((x) => (x.author || 'Wikimedia Commons') + (x.license ? ` · ${x.license}` : ''))
+  const chip = (on: boolean) => `flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold ${on ? 'border-[#2B4521] bg-[#2B4521] text-white' : 'border-[#C9CFC6] bg-white text-[#16201A]'}`
+
+  return (
+    <div className="relative mx-auto flex h-[100dvh] max-w-3xl flex-col bg-white text-[#16201A]">
+      <header className="flex items-center gap-3 bg-[#2B4521] px-3 py-2.5 text-white">
+        <Link href="/" aria-label={t('nav_home')}><img src="/madmona-logo.png" alt="" width={40} height={40} className="rounded-xl" /></Link>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-base font-bold">{t('brand')} · {pick(boot.city?.name, lang)}</div>
+          {boot.soft_opening && <span className="inline-block rounded-full bg-[#FA8125] px-2.5 text-[11px] font-bold leading-5 text-[#16201A]">{t('soft')}</span>}
+        </div>
+        <label className="flex h-10 items-center gap-1 rounded-xl bg-white px-2 text-[#16201A]">
+          <Globe size={16} aria-hidden />
+          <select aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)} className="bg-transparent text-sm font-semibold outline-none">
+            {boot.languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+          </select>
+        </label>
+      </header>
+
+      <div className="flex flex-col gap-2 border-b border-[#E4E7E2] bg-white px-3 py-2">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('map_search')} aria-label={t('map_search')}
+          className="h-11 w-full rounded-xl border border-[#C9CFC6] px-3.5 text-[15px] outline-none" />
+        <div className="flex gap-2 overflow-x-auto pb-0.5">
+          <button onClick={() => setCat('all')} className={chip(cat === 'all')}>{t('all')} · {places.length}</button>
+          {boot.categories.filter((c) => counts[c.code]).map((c) => (
+            <button key={c.code} onClick={() => setCat(c.code)} className={chip(cat === c.code)}>
+              <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLORS[c.code] || '#868E96' }} />
+              {pick(c.name, lang)} · {counts[c.code]}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-[#55605A]">{shown.length} {t('places')}</span>
+          <button onClick={locate} className="flex h-10 items-center gap-1.5 rounded-full bg-[#2B4521] px-4 text-[13px] font-bold text-white">
+            <LocateFixed size={16} aria-hidden />{t('me')}
+          </button>
+        </div>
+      </div>
+
+      <div ref={mapEl} className="min-h-0 flex-1" />
+
+      {sel && (
+        <div className="absolute inset-x-3 bottom-3 z-[1000] mx-auto max-h-[62dvh] max-w-md overflow-y-auto rounded-2xl bg-white p-3.5 shadow-[0_6px_24px_rgba(0,0,0,.25)]">
+          <button onClick={() => setSel(null)} aria-label="Close" className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F2EE]"><X size={18} aria-hidden /></button>
+          <h2 className="pe-11 text-lg font-bold">{pick(sel.n, lang)}</h2>
+          <div className="text-xs text-[#55605A]">{catName(sel.c)}{sel.rc ? ` · ★ ${sel.r} (${sel.rc})` : ''}</div>
+          {photos.length > 0 && (
+            <div className="mt-2.5 flex gap-2 overflow-x-auto">
+              {photos.map((x, i) => (
+                <a key={i} href={x.page || x.url} target="_blank" rel="noopener" className="shrink-0">
+                  <img src={x.url} alt="" loading="lazy" className="h-[120px] rounded-xl" />
+                </a>
+              ))}
+            </div>
+          )}
+          {credits.length > 0 && <div className="mt-1 text-[11px] text-[#55605A]">{credits.join(' | ')}</div>}
+          {sel.d && <p className="mt-2.5 text-sm leading-7">{pick(sel.d, lang)}</p>}
+          {(sel.h || sel.ph) && <div className="mt-2.5 break-words text-[13px] leading-6 text-[#3F4A43]">{sel.h && <div>{sel.h}</div>}{sel.ph && <div dir="ltr" className="text-start">{sel.ph}</div>}</div>}
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {sel.ph && <a href={`tel:${sel.ph.replace(/[^+0-9]/g, '')}`} className="flex h-10 items-center rounded-xl bg-[#F1F5EE] px-3.5 text-[13px] font-bold text-[#2B4521]">{t('call')}</a>}
+            {sel.w && <a href={/^https?:/.test(sel.w) ? sel.w : `https://${sel.w}`} target="_blank" rel="noopener" className="flex h-10 items-center rounded-xl bg-[#F1F5EE] px-3.5 text-[13px] font-bold text-[#2B4521]">{t('website')}</a>}
+            {SOCIAL.filter((k) => /^https?:/.test(m.social?.[k] || '')).map((k) => (
+              <a key={k} href={m.social[k]} target="_blank" rel="noopener" className="flex h-10 items-center rounded-xl bg-[#F1F5EE] px-3.5 text-[13px] font-bold capitalize text-[#2B4521]">{k}</a>
+            ))}
+          </div>
+          <div className="mt-3 grid gap-2">
+            {['ride', 'review', 'upload'].map((k) => (
+              <button key={k} disabled className="flex h-[46px] items-center justify-center gap-2 rounded-xl bg-[#EEEDE6] text-sm font-bold text-[#3F4A43]">
+                {t(k)} <span className="rounded-full bg-[#FA8125] px-2 text-[11px] text-[#16201A]">{t('soon')}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
