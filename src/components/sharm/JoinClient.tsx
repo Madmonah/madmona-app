@@ -8,7 +8,7 @@ import { ArrowRight, Car, ShoppingBag, Pill, UtensilsCrossed, Coffee, Ship, Glob
 import { pick, type Boot, type I18n } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
 import { useLang } from './useLang'
-import { captureRef, savedRef } from './ref'
+import { captureRef, deviceId } from './ref'
 
 type Field = { code: string; label: I18n; hint?: I18n; type: string; stage?: string; options?: { v: string; l: I18n }[]; required: boolean }
 type Doc = { code: string; name: I18n; hint?: I18n; required: boolean; blocking: boolean; now?: boolean; status?: string }
@@ -65,7 +65,7 @@ export default function JoinClient({ boot }: { boot: Boot }) {
 
   const submit = async () => {
     setBusy(true); setErr('')
-    const { error } = await db.rpc('sharm_signup', { p_kind: kind, p_data: { ...data, ...(loc || {}), ref: savedRef() || undefined } })
+    const { error } = await db.rpc('sharm_signup', { p_kind: kind, p_data: { ...data, ...(loc || {}), device: deviceId() || undefined } })
     setBusy(false)
     if (error) {
       const m = error.message || ''

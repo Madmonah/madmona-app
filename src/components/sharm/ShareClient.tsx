@@ -8,6 +8,7 @@ import { Share2, Copy, Download } from 'lucide-react'
 import { sharmDb, type Boot } from '@/lib/sharm'
 import { useLang } from './useLang'
 import PageShell from './PageShell'
+import { deviceId } from './ref'
 
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
 const SAVED = 'sharm_referrer'
@@ -44,7 +45,7 @@ export default function ShareClient({ boot, percent, days }: { boot: Boot; perce
 
   const make = async () => {
     setBusy(true); setErr('')
-    const { data, error } = await sharmDb.rpc('sharm_referrer_join', { p_name: form.name, p_phone: form.phone })
+    const { data, error } = await sharmDb.rpc('sharm_referrer_join', { p_name: form.name, p_phone: form.phone, p_device: deviceId() || null })
     setBusy(false)
     if (error) { setErr(error.message.includes('phone_invalid') ? t('err_phone') : t('fill_required')); return }
     const mine = { code: (data as any).code, phone: form.phone }
@@ -63,7 +64,7 @@ export default function ShareClient({ boot, percent, days }: { boot: Boot; perce
     <PageShell boot={boot} lang={lang} setLang={setLang} t={t} title={t('share_cta')} active="/share">
       <section className="rounded-3xl bg-[#2B4521] p-5 text-white">
         <h1 className="text-[22px] font-bold leading-8">{t('share_title')}</h1>
-        <p className="mt-2 text-sm leading-7 text-[#DCE6D6]">{t('share_how').replace('{p}', String(percent)).replace('{d}', String(days))}</p>
+        <p className="mt-2 text-sm leading-7 text-[#DCE6D6]">{(percent === 50 ? t('share_half') : t('share_how')).replace('{p}', String(percent)).replace('{d}', String(days))} {t('share_device_note')}</p>
       </section>
 
       {!me && (
@@ -89,8 +90,8 @@ export default function ShareClient({ boot, percent, days }: { boot: Boot; perce
           </section>
           {stats && (
             <section className="divide-y divide-[#E4E7E2] rounded-2xl bg-white px-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]">
-              {([['share_people', String(Number(stats.providers) + Number(stats.customers))], ['share_pending', sum('pending')], ['share_due', sum('due')], ['share_paid', sum('paid')]] as const).map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between gap-3 py-3 text-sm"><span>{t(k)}</span><span className="whitespace-nowrap text-base font-bold" dir="ltr">{v}</span></div>
+              {([['share_devices', String(Number(stats.devices || 0))], ['share_people', String(Number(stats.providers) + Number(stats.customers))], ['share_pending', sum('pending')], ['share_due', sum('due')], ['share_paid', sum('paid')]] as const).map(([k, v]) => (
+                <div key={k} data-k={k} className="flex items-center justify-between gap-3 py-3 text-sm"><span>{t(k)}</span><span className="whitespace-nowrap text-base font-bold" dir="ltr">{v}</span></div>
               ))}
             </section>
           )}

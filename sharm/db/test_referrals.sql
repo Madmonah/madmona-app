@@ -1,7 +1,7 @@
 -- End-to-end test of share-and-earn. One DO block that ends by raising an exception with the results,
 -- so everything is rolled back.
 do $$
-declare j jsonb; rcode text; rid uuid; a uuid; b uuid; selfp uuid; prod uuid; o1 jsonb; o2 jsonb; o3 jsonb; d jsonb; attach1 boolean; attach_self boolean; attach_bad boolean;
+declare j jsonb; rcode text; rid uuid; a uuid; b uuid; selfp uuid; prod uuid; o1 jsonb; o2 jsonb; o3 jsonb; d jsonb; attach1 boolean; attach_self boolean; attach_bad boolean; open1 boolean; open_again boolean; open_own boolean; open2 boolean; j2 jsonb;
         st1 jsonb; st2 jsonb; st3 jsonb; adm jsonb; c1 numeric; c2 numeric;
         not_admin text := 'NOT BLOCKED'; wrong_phone text := 'NOT BLOCKED';
         admin_claims text := '{"email":"madmona@madmonacairo.com","role":"authenticated"}';
@@ -10,15 +10,20 @@ declare j jsonb; rcode text; rid uuid; a uuid; b uuid; selfp uuid; prod uuid; o1
         s_claims text := '{"email":"self@example.com","role":"authenticated"}';
 begin
   perform set_config('request.jwt.claims', '', true);
-  j := public.sharm_referrer_join('Sharer', '+201222222222');
+  j := public.sharm_referrer_join('Sharer', '+201222222222', 'e2e-device-sharer-00001');
+  j2 := public.sharm_referrer_join('Other sharer', '+201333333333', 'e2e-device-other-000001');
   rcode := j ->> 'code';
   select id into rid from sharm.referrers r where r.code = rcode;
   -- joining again with the same phone gives the same code
   if (public.sharm_referrer_join('Sharer again', '+201222222222') ->> 'code') <> rcode then raise exception 'code changed on second join'; end if;
 
-  -- store A signs up through the shared link
+  -- the phone that will register store A opens the shared link; a second code cannot take it over; the sharer's own phone does not count
+  open1 := public.sharm_ref_open(lower(rcode), 'e2e-device-provider-0001');
+  open_again := public.sharm_ref_open(j2 ->> 'code', 'e2e-device-provider-0001');
+  open_own := public.sharm_ref_open(rcode, 'e2e-device-sharer-00001');
+  -- store A signs up from that phone
   select coalesce(jsonb_object_agg(f.code, 'Test'), '{}'::jsonb) into d from sharm.signup_fields f where f.provider_kind = 'supermarket' and f.is_required and f.type <> 'location';
-  d := d || jsonb_build_object('name_ar', 'TEST REF MARKET', 'name_en', 'Test Ref Market', 'phone', '+201000000077', 'lat', 27.91, 'lng', 34.33, 'ref', lower(rcode));
+  d := d || jsonb_build_object('name_ar', 'TEST REF MARKET', 'name_en', 'Test Ref Market', 'phone', '+201000000077', 'lat', 27.91, 'lng', 34.33, 'device', 'e2e-device-provider-0001');
   perform set_config('request.jwt.claims', a_claims, true);
   a := public.sharm_signup('supermarket', d);
   -- the sharer cannot refer himself as a provider
@@ -49,9 +54,10 @@ begin
   -- 2) a customer who came through the link orders from the plain store
   perform set_config('request.jwt.claims', '', true);
   o2 := public.sharm_place_order(b, jsonb_build_array(jsonb_build_object('id', prod, 'qty', 2)), 'Cust Two', '+79000000012', 'Hotel', '2', null, 'en');
-  attach1 := public.sharm_ref_attach(rcode, '+79000000012');
-  attach_self := public.sharm_ref_attach(rcode, '+201222222222');
-  attach_bad := public.sharm_ref_attach('ZZZZZZ', '+79000000012');
+  open2 := public.sharm_ref_open(rcode, 'e2e-device-customer-0002');
+  attach1 := public.sharm_ref_attach('e2e-device-customer-0002', '+79000000012');
+  attach_self := public.sharm_ref_attach('e2e-device-customer-0002', '+201222222222');
+  attach_bad := public.sharm_ref_attach('e2e-device-unknown-00000', '+79000000012');
   perform set_config('request.jwt.claims', b_claims, true);
   perform public.sharm_store_set_order_status((o2 ->> 'id')::uuid, 'accepted');
   perform public.sharm_store_set_order_status((o2 ->> 'id')::uuid, 'on_the_way');
@@ -82,7 +88,8 @@ begin
   perform public.sharm_store_set_order_status((o3 ->> 'id')::uuid, 'delivered');
 
   raise exception 'TEST_RESULT %', jsonb_build_object(
-    'code_length', length(rcode),
+    'code_length', length(rcode), 'phone_linked_on_open', open1, 'second_code_takes_phone', open_again, 'own_phone_linked', open_own, 'customer_phone_linked', open2,
+    'phones_in_stats', st1 -> 'devices', 'device_not_kept_in_profile', (select not (profile ? 'device') from sharm.providers where id = a),
     'store_a_referred', (select referred_by = rid from sharm.providers where id = a),
     'ref_not_kept_in_profile', (select not (profile ? 'ref') from sharm.providers where id = a),
     'self_referral_as_provider', (select referred_by is null from sharm.providers where id = selfp),

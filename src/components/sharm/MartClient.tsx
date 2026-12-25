@@ -8,7 +8,7 @@ import { ArrowRight, Globe, Minus, Plus, ShoppingBag, Store, Banknote } from 'lu
 import { sharmDb, pick, haversine, type Boot, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
 import { useMoney } from './useMoney'
-import { savedRef } from './ref'
+import { attachRef } from './ref'
 import TrackMap from './TrackMap'
 import { Avatar } from './Avatar'
 
@@ -78,7 +78,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
     }
     try { localStorage.setItem(SAVED, JSON.stringify({ name: form.name, phone: form.phone, hotel: form.hotel, room: form.room })) } catch {}
     fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'order', id: (data as any).id }) }).catch(() => {})
-    if (savedRef()) sharmDb.rpc('sharm_ref_attach', { p_code: savedRef(), p_phone: form.phone }).then(() => {})
+    attachRef(form.phone)
     setOrder({ ...(data as any), status: 'new' }); setCart({}); setStep('done')
   }
 

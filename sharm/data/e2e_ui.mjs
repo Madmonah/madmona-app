@@ -151,6 +151,9 @@ try {
   await f.goto(BASE + '/share', { waitUntil: 'networkidle' })
   ok('the second person gets his own empty form, not the first one\'s code', await f.locator('img[alt="QR"]').count() === 0 && await f.locator('input').count() === 2)
   await fctx.close()
+  await v.reload({ waitUntil: 'networkidle' })
+  const phones = ((await v.locator('[data-k="share_devices"]').textContent({ timeout: 15000 }).catch(() => '')) || '').trim()
+  ok('the second phone is counted for the sharer by the phone itself, with no number typed', /1$/.test(phones), phones)
 
   // install tab
   await v.goto(BASE + '/install', { waitUntil: 'networkidle' })
