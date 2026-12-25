@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { pick, type I18n } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
+import PlaceEditor from './PlaceEditor'
 
 const KINDS: Record<string, string> = { supermarket: 'سوبرماركت', pharmacy: 'صيدلية', restaurant: 'مطعم', cafe: 'كافيه', driver: 'سواق', trip_operator: 'منظم رحلات' }
 const STATUSES: Record<string, string> = { pending: 'منتظر التفعيل', active: 'شغال', paused: 'موقوف مؤقتاً', blocked: 'محظور' }
@@ -175,7 +176,7 @@ export default function AdminClient() {
 
       <section className={CARD}>
         <h2 className="text-base font-bold">مقدمو الخدمة ({providers.length})</h2>
-        <p className="mt-1 text-xs leading-5 text-[#55605A]">مقدم الخدمة والسواق بيسجّلوا نفسهم من <span dir="ltr">madmonacairo.com/join</span> ويظهروا هنا «منتظر التفعيل». صاحب المحل بيدخل من <span dir="ltr">/store</span> والسواق من <span dir="ltr">/driver</span>. وإنت كأدمن تقدر تفتح نفس الصفحة وتدير أي محل.</p>
+        <p className="mt-1 text-xs leading-5 text-[#55605A]">مقدم الخدمة والسواق بيسجّلوا نفسهم من <span dir="ltr">madmonacairo.com/join</span> وحسابهم بيشتغل فورًا من غير موافقة، والمستندات بتتطلب بعد 10 طلبات. تقدر توقف أي حساب من الحالة. صاحب المحل بيدخل من <span dir="ltr">/store</span> والسواق من <span dir="ltr">/driver</span>. وإنت كأدمن تقدر تفتح نفس الصفحة وتدير أي محل.</p>
         {providers.length === 0 && <p className="mt-2 text-sm text-[#55605A]">لسه مفيش ولا محل. ضيف أول سوبرماركت من فوق.</p>}
         <div className="mt-2 divide-y divide-[#E4E7E2]">
           {providers.map((p) => (
@@ -217,6 +218,8 @@ export default function AdminClient() {
           ))}
         </div>
       </section>
+
+      <PlaceEditor />
 
       <section className={CARD}>
         <h2 className="text-base font-bold">الكتالوج الجاهز</h2>

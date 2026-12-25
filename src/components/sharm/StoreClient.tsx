@@ -75,7 +75,7 @@ export default function StoreClient() {
   }
   const setStatus = async (id: string, status: string) => {
     const { error } = await db.rpc('sharm_store_set_order_status', { p_order: id, p_status: status })
-    if (error) setErr(error.message); else loadOrders()
+    if (error) setErr(error.message.includes('docs_required') ? 'ارفع مستنداتك الأول عشان تقبل طلبات جديدة.' : error.message); else loadOrders()
   }
   const saveProduct = async (p: any, raw: string, available: boolean) => {
     const price = raw.trim() === '' ? null : Number(raw.replace(',', '.'))
@@ -136,10 +136,11 @@ export default function StoreClient() {
         </select>
       )}
 
+      {store?.docs_due && <Link href={`/join?kind=${store?.kind}`} className="rounded-xl bg-[#FBE3E3] px-4 py-3 text-sm font-bold leading-6 text-[#8A1C1C] underline">كمّلت عدد الطلبات المسموح من غير مستندات. ارفع مستنداتك من هنا عشان تكمّل شغل.</Link>}
       <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من العميل.<br />مضمونة بتاخد نسبتها بس.</div>
 
       {store?.status !== 'active' ? (
-        <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">المحل منتظر تفعيل مضمونة. تقدر تجهّز أصنافك وأسعارك دلوقتي.</p>
+        <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">المحل موقوف من مضمونة. كلّمنا عشان نراجع الحساب.</p>
       ) : (
         <button onClick={toggleOpen} className={`flex h-14 items-center justify-between rounded-2xl px-4 text-base font-bold ${store.is_available ? 'bg-[#E7EEE2] text-[#2B4521]' : 'bg-[#FDE7D3] text-[#7A3A05]'}`}>
           <span>{store.is_available ? 'المحل مفتوح وبيستقبل طلبات' : 'المحل مقفول دلوقتي'}</span>

@@ -29,6 +29,8 @@ export interface Weather { air: number | null; sea: number | null }
 export interface Place {
   id: string; c: string; n: I18n; d?: I18n; lat: number; lng: number
   ph?: string; w?: string; h?: string; m?: any; r?: number; rc?: number
+  /** دخول مجاني، سعر «يبدأ من» وعملته وملاحظته، وخدمات المكان (f = ببلاش للنزيل) */
+  free?: boolean; pf?: number; pc?: string; pn?: I18n; am?: { c: string; f?: boolean }[]
 }
 
 /** النص باللغة المطلوبة، وإلا إنجليزي، وإلا عربي، وإلا أي لغة موجودة. */

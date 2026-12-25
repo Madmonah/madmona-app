@@ -56,7 +56,7 @@ export default function DriverClient() {
   const run = async (fn: string, args: any) => {
     setErr('')
     const { error } = await db.rpc(fn, args)
-    if (error) setErr(error.message.includes('ride_taken') ? 'الطلب ده سواق تاني أخده.' : error.message.includes('driver_not_active') ? 'حسابك لسه مش مفعّل.' : error.message)
+    if (error) setErr(error.message.includes('ride_taken') ? 'الطلب ده سواق تاني أخده.' : error.message.includes('docs_required') ? 'ارفع مستنداتك الأول عشان تقبل طلبات جديدة.' : error.message.includes('driver_not_active') ? 'حسابك موقوف.' : error.message)
     loadBoard(); loadMe()
   }
   const sendOffer = (r: any) => {
@@ -102,10 +102,11 @@ export default function DriverClient() {
           {drivers.map((d) => <option key={d.id} value={d.id}>{pick(d.name, 'ar')}</option>)}
         </select>
       )}
+      {me?.docs_due && <Link href={'/join?kind=driver'} className="rounded-xl bg-[#FBE3E3] px-4 py-3 text-sm font-bold leading-6 text-[#8A1C1C] underline">كمّلت عدد الطلبات المسموح من غير مستندات. ارفع مستنداتك من هنا عشان تكمّل شغل.</Link>}
       <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من الزبون.<br />مضمونة بتاخد نسبتها بس.</div>
 
       {me?.status !== 'active' ? (
-        <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">حسابك منتظر تفعيل مضمونة. هتقدر تقبل طلبات بعد التفعيل.</p>
+        <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">حسابك موقوف من مضمونة. كلّمنا عشان نراجع الحساب.</p>
       ) : (
         <button onClick={() => run('sharm_driver_set_available', { p_driver: did, p_on: !me.is_available })} className={`flex h-14 items-center justify-between rounded-2xl px-4 text-base font-bold ${me.is_available ? 'bg-[#E7EEE2] text-[#2B4521]' : 'bg-[#FDE7D3] text-[#7A3A05]'}`}>
           <span>{me.is_available ? 'متاح دلوقتي' : 'مش متاح'}</span>

@@ -9,7 +9,7 @@ import { pick, type Boot, type I18n } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
 import { useLang } from './useLang'
 
-type Field = { code: string; label: I18n; hint?: I18n; type: string; options?: { v: string; l: I18n }[]; required: boolean }
+type Field = { code: string; label: I18n; hint?: I18n; type: string; stage?: string; options?: { v: string; l: I18n }[]; required: boolean }
 type Doc = { code: string; name: I18n; hint?: I18n; required: boolean; blocking: boolean; status?: string }
 type Kind = { code: string; name: I18n; blurb?: I18n; icon?: string; dashboard?: string; fields: Field[]; documents: Doc[] }
 
@@ -140,7 +140,7 @@ export default function JoinClient({ boot }: { boot: Boot }) {
           <>
             <div className={`${CARD} flex flex-col gap-3`}>
               <h2 className="text-sm font-bold text-[#3F4A43]">{t('your_data')}</h2>
-              {k.fields.map((f) => (
+              {k.fields.filter((f) => !!app || f.stage !== 'later').map((f) => (
                 <label key={f.code} className="flex flex-col gap-1 text-xs text-[#55605A]">
                   <span>{pick(f.label, lang)}{f.required ? ' *' : ''}{f.hint ? ` · ${pick(f.hint, lang)}` : ''}</span>
                   {f.type === 'select' ? (
@@ -169,10 +169,12 @@ export default function JoinClient({ boot }: { boot: Boot }) {
           <>
             <div className={`rounded-2xl p-4 text-center ${app.status === 'active' ? 'bg-[#2B4521] text-white' : 'bg-[#FDE7D3] text-[#7A3A05]'}`}>
               <div className="text-base font-bold">{pick(app.name, lang)}</div>
-              <div className="mt-1 text-sm font-semibold">{app.status === 'active' ? t('st_active') : t('under_review')}</div>
+              <div className="mt-1 text-sm font-semibold">{app.status === 'active' ? t('account_ready') : t('under_review')}</div>
             </div>
+            {app.dashboard && <Link href={app.dashboard} className="flex h-14 items-center justify-center rounded-2xl bg-[#FA8125] text-base font-bold text-[#16201A]">{t('open_dashboard')}</Link>}
             <div className={CARD}>
-              <h2 className="mb-2 text-sm font-bold text-[#3F4A43]">{t('documents')}</h2>
+              <h2 className="text-sm font-bold text-[#3F4A43]">{t('documents')}</h2>
+              <p className={`mb-2 mt-1 text-xs leading-5 ${app.docs_due ? 'font-bold text-[#8A1C1C]' : 'text-[#55605A]'}`}>{(app.docs_due ? t('docs_due_msg') : t('docs_after')).replace('{n}', String(app.docs_after))}</p>
               <div className="divide-y divide-[#E4E7E2]">
                 {(app.documents as Doc[]).map((d) => (
                   <div key={d.code} className="flex items-center gap-3 py-2.5">
@@ -191,7 +193,6 @@ export default function JoinClient({ boot }: { boot: Boot }) {
               </div>
             </div>
             {err && <p role="alert" className="rounded-xl bg-[#FBE3E3] px-4 py-2 text-sm font-semibold text-[#8A1C1C]">{err}</p>}
-            {app.dashboard && <Link href={app.dashboard} className="flex h-14 items-center justify-center rounded-2xl bg-[#FA8125] text-base font-bold text-[#16201A]">{t('open_dashboard')}</Link>}
             <button onClick={() => setEditing(true)} className="h-12 rounded-2xl border border-[#2B4521] text-sm font-bold text-[#2B4521]">{t('edit_data')}</button>
           </>
         )}

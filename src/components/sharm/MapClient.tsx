@@ -4,7 +4,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Globe, LocateFixed, X } from 'lucide-react'
-import { sharmDb, pick, type Boot, type Place } from '@/lib/sharm'
+import { sharmDb, pick, type Boot, type Place, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
 import RideSheet from './RideSheet'
 
@@ -40,6 +40,9 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
   const [sel, setSel] = useState<Place | null>(null)
   const [rideFor, setRideFor] = useState<Place | null>(null)
   const [ready, setReady] = useState(false)
+  const [onlyFree, setOnlyFree] = useState(false)
+  const [amen, setAmen] = useState<Record<string, I18n>>({})
+  useEffect(() => { sharmDb.rpc('sharm_amenities').then(({ data }) => setAmen((data as any) || {})) }, [])
   const mapEl = useRef<HTMLDivElement>(null)
   const mapRef = useRef<any>(null)
   const layerRef = useRef<any>(null)
@@ -77,8 +80,8 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    return places.filter((p) => (cat === 'all' || p.c === cat) && (!needle || Object.values(p.n || {}).join(' ').toLowerCase().includes(needle)))
-  }, [places, cat, q])
+    return places.filter((p) => (cat === 'all' || p.c === cat) && (!onlyFree || p.free === true) && (!needle || Object.values(p.n || {}).join(' ').toLowerCase().includes(needle)))
+  }, [places, cat, q, onlyFree])
 
   useEffect(() => {
     const L = (window as any).L
@@ -135,6 +138,7 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
           className="h-11 w-full rounded-xl border border-[#C9CFC6] px-3.5 text-[15px] outline-none" />
         <div className="flex gap-2 overflow-x-auto pb-0.5">
           <button onClick={() => setCat('all')} className={chip(cat === 'all')}>{t('all')} · {places.length}</button>
+          <button onClick={() => setOnlyFree((v) => !v)} aria-pressed={onlyFree} className={chip(onlyFree)}>{t('free')} · {places.filter((p) => p.free === true).length}</button>
           {boot.categories.filter((c) => counts[c.code]).map((c) => (
             <button key={c.code} onClick={() => setCat(c.code)} className={chip(cat === c.code)}>
               <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLORS[c.code] || '#868E96' }} />
@@ -157,6 +161,12 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
           <button onClick={() => setSel(null)} aria-label="Close" className="absolute end-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F2EE]"><X size={18} aria-hidden /></button>
           <h2 className="pe-11 text-lg font-bold">{pick(sel.n, lang)}</h2>
           <div className="text-xs text-[#55605A]">{catName(sel.c)}{sel.rc ? ` · ★ ${sel.r} (${sel.rc})` : ''}</div>
+          {(sel.free === true || sel.pf != null) && (
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {sel.free === true && <span className="rounded-full bg-[#E7EEE2] px-3 text-xs font-bold leading-6 text-[#2B4521]">{t('free_entry')}</span>}
+              {sel.pf != null && <span className="rounded-full bg-[#FDE7D3] px-3 text-xs font-bold leading-6 text-[#7A3A05]">{t('price_from').replace('{n}', `${sel.pf} ${sel.pc === 'USD' ? '$' : sel.pc === 'EUR' ? '€' : t('egp')}`)}{sel.pn ? ` · ${pick(sel.pn, lang)}` : ''}</span>}
+            </div>
+          )}
           {photos.length > 0 && (
             <div className="mt-2.5 flex gap-2 overflow-x-auto">
               {photos.map((x, i) => (
@@ -168,6 +178,22 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
           )}
           {credits.length > 0 && <div className="mt-1 text-[11px] text-[#55605A]">{credits.join(' | ')}</div>}
           {sel.d && <p className="mt-2.5 text-sm leading-7">{pick(sel.d, lang)}</p>}
+          {sel.am && sel.am.length > 0 && (
+            <div className="mt-2.5">
+              {sel.am.some((a) => a.f === true) && (
+                <>
+                  <div className="text-xs font-bold text-[#2B4521]">{t('free_for_guests')}</div>
+                  <div className="mt-1 flex flex-wrap gap-1.5">{sel.am.filter((a) => a.f === true).map((a) => <span key={a.c} className="rounded-full bg-[#E7EEE2] px-3 text-xs font-semibold leading-6 text-[#2B4521]">{pick(amen[a.c], lang) || a.c}</span>)}</div>
+                </>
+              )}
+              {sel.am.some((a) => a.f !== true) && (
+                <>
+                  <div className="mt-2 text-xs font-bold text-[#3F4A43]">{t('hotel_services')}</div>
+                  <div className="mt-1 flex flex-wrap gap-1.5">{sel.am.filter((a) => a.f !== true).map((a) => <span key={a.c} className="rounded-full bg-[#EEEDE6] px-3 text-xs font-semibold leading-6 text-[#3F4A43]">{pick(amen[a.c], lang) || a.c}</span>)}</div>
+                </>
+              )}
+            </div>
+          )}
           {(sel.h || sel.ph) && <div className="mt-2.5 break-words text-[13px] leading-6 text-[#3F4A43]">{sel.h && <div>{sel.h}</div>}{sel.ph && <div dir="ltr" className="text-start">{sel.ph}</div>}</div>}
           <div className="mt-2.5 flex flex-wrap gap-2">
             {sel.ph && <a href={`tel:${sel.ph.replace(/[^+0-9]/g, '')}`} className="flex h-10 items-center rounded-xl bg-[#F1F5EE] px-3.5 text-[13px] font-bold text-[#2B4521]">{t('call')}</a>}
