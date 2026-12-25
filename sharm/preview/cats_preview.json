@@ -1,0 +1,240 @@
+﻿[
+  {
+    "code": "sight",
+    "name": {
+      "ar": "┘à╪▓╪º╪▒╪º╪¬ ┘ê┘à╪╣╪º┘ä┘à",
+      "de": "Sehensw├╝rdigkeiten",
+      "en": "Sights",
+      "it": "Attrazioni",
+      "ja": "Φª│σàëπé╣πâ¥πââπâê",
+      "pl": "Atrakcje",
+      "ru": "╨ö╨╛╤ü╤é╨╛╨┐╤Ç╨╕╨╝╨╡╤ç╨░╤é╨╡╨╗╤î╨╜╨╛╤ü╤é╨╕",
+      "uk": "╨Æ╨╕╨╖╨╜╨░╤ç╨╜╤û ╨╝╤û╤ü╤å╤Å",
+      "zh": "µÖ»τé╣"
+    }
+  },
+  {
+    "code": "hotel",
+    "name": {
+      "ar": "┘ü┘å╪º╪»┘é ┘ê┘à┘å╪¬╪¼╪╣╪º╪¬",
+      "de": "Hotels \u0026 Resorts",
+      "en": "Hotels \u0026 resorts",
+      "it": "Hotel e resort",
+      "ja": "πâ¢πâåπâ½πâ╗πâ¬πé╛πâ╝πâê",
+      "pl": "Hotele i kurorty",
+      "ru": "╨₧╤é╨╡╨╗╨╕ ╨╕ ╨║╤â╤Ç╨╛╤Ç╤é╤ï",
+      "uk": "╨ô╨╛╤é╨╡╨╗╤û ╤é╨░ ╨║╤â╤Ç╨╛╤Ç╤é╨╕",
+      "zh": "ΘàÆσ║ùΣ╕Äσ║ªσüçµ¥æ"
+    }
+  },
+  {
+    "code": "restaurant",
+    "name": {
+      "ar": "┘à╪╖╪º╪╣┘à",
+      "de": "Restaurants",
+      "en": "Restaurants",
+      "it": "Ristoranti",
+      "ja": "πâ¼πé╣πâêπâ⌐πâ│",
+      "pl": "Restauracje",
+      "ru": "╨á╨╡╤ü╤é╨╛╤Ç╨░╨╜╤ï",
+      "uk": "╨á╨╡╤ü╤é╨╛╤Ç╨░╨╜╨╕",
+      "zh": "ΘñÉσÄà"
+    }
+  },
+  {
+    "code": "cafe",
+    "name": {
+      "ar": "┘â╪º┘ü┘è┘ç╪º╪¬",
+      "de": "Caf├⌐s \u0026 Bars",
+      "en": "Cafes \u0026 bars",
+      "it": "Caff├¿ e bar",
+      "ja": "πé½πâòπéºπâ╗πâÉπâ╝",
+      "pl": "Kawiarnie i bary",
+      "ru": "╨Ü╨░╤ä╨╡ ╨╕ ╨▒╨░╤Ç╤ï",
+      "uk": "╨Ü╨░╤ä╨╡ ╤é╨░ ╨▒╨░╤Ç╨╕",
+      "zh": "σÆûσòíΘªåΣ╕ÄΘàÆσÉº"
+    }
+  },
+  {
+    "code": "supermarket",
+    "name": {
+      "ar": "╪│┘ê╪¿╪▒┘à╪º╪▒┘â╪¬",
+      "de": "Superm├ñrkte",
+      "en": "Supermarkets",
+      "it": "Supermercati",
+      "ja": "πé╣πâ╝πâæπâ╝πâ₧πâ╝πé▒πââπâê",
+      "pl": "Supermarkety",
+      "ru": "╨í╤â╨┐╨╡╤Ç╨╝╨░╤Ç╨║╨╡╤é╤ï",
+      "uk": "╨í╤â╨┐╨╡╤Ç╨╝╨░╤Ç╨║╨╡╤é╨╕",
+      "zh": "Φ╢àσ╕é"
+    }
+  },
+  {
+    "code": "shop",
+    "name": {
+      "ar": "┘à╪¡┘ä╪º╪¬",
+      "de": "Gesch├ñfte",
+      "en": "Shops",
+      "it": "Negozi",
+      "ja": "πé╖πâºπââπâù",
+      "pl": "Sklepy",
+      "ru": "╨£╨░╨│╨░╨╖╨╕╨╜╤ï",
+      "uk": "╨£╨░╨│╨░╨╖╨╕╨╜╨╕",
+      "zh": "σòåσ║ù"
+    }
+  },
+  {
+    "code": "pharmacy",
+    "name": {
+      "ar": "╪╡┘è╪»┘ä┘è╪º╪¬",
+      "de": "Apotheken",
+      "en": "Pharmacies",
+      "it": "Farmacie",
+      "ja": "Φû¼σ▒Ç",
+      "pl": "Apteki",
+      "ru": "╨É╨┐╤é╨╡╨║╨╕",
+      "uk": "╨É╨┐╤é╨╡╨║╨╕",
+      "zh": "Φì»σ║ù"
+    }
+  },
+  {
+    "code": "fun",
+    "name": {
+      "ar": "╪¬╪▒┘ü┘è┘ç",
+      "de": "Freizeit \u0026 Unterhaltung",
+      "en": "Fun \u0026 leisure",
+      "it": "Divertimento",
+      "ja": "πâ¼πé╕πâúπâ╝",
+      "pl": "Rozrywka",
+      "ru": "╨á╨░╨╖╨▓╨╗╨╡╤ç╨╡╨╜╨╕╤Å",
+      "uk": "╨á╨╛╨╖╨▓╨░╨│╨╕",
+      "zh": "Σ╝æΘù▓σ¿▒Σ╣É"
+    }
+  },
+  {
+    "code": "beach",
+    "name": {
+      "ar": "╪┤┘ê╪º╪╖╪ª",
+      "de": "Str├ñnde",
+      "en": "Beaches",
+      "it": "Spiagge",
+      "ja": "πâôπâ╝πâü",
+      "pl": "Pla┼╝e",
+      "ru": "╨ƒ╨╗╤Å╨╢╨╕",
+      "uk": "╨ƒ╨╗╤Å╨╢╤û",
+      "zh": "µ╡╖µ╗⌐"
+    }
+  },
+  {
+    "code": "diving",
+    "name": {
+      "ar": "╪║╪╖╪│",
+      "de": "Tauchen",
+      "en": "Diving",
+      "it": "Immersioni",
+      "ja": "πâÇπéñπâôπâ│πé░",
+      "pl": "Nurkowanie",
+      "ru": "╨ö╨░╨╣╨▓╨╕╨╜╨│",
+      "uk": "╨ö╨░╨╣╨▓╤û╨╜╨│",
+      "zh": "µ╜£µ░┤"
+    }
+  },
+  {
+    "code": "exchange",
+    "name": {
+      "ar": "╪¿┘å┘ê┘â ┘ê╪╡╪▒╪º┘ü╪⌐",
+      "de": "Banken \u0026 Geldwechsel",
+      "en": "Banks \u0026 exchange",
+      "it": "Banche e cambio",
+      "ja": "ΘèÇΦíîπâ╗Σ╕íµ¢┐",
+      "pl": "Banki i kantory",
+      "ru": "╨æ╨░╨╜╨║╨╕ ╨╕ ╨╛╨▒╨╝╨╡╨╜ ╨▓╨░╨╗╤Ä╤é",
+      "uk": "╨æ╨░╨╜╨║╨╕ ╤é╨░ ╨╛╨▒╨╝╤û╨╜ ╨▓╨░╨╗╤Ä╤é",
+      "zh": "Θô╢ΦíîΣ╕ÄΦ┤ºσ╕üσàæµìó"
+    }
+  },
+  {
+    "code": "telecom",
+    "name": {
+      "ar": "╪┤╪▒┘â╪º╪¬ ╪º┘ä┘à╪¡┘à┘ê┘ä",
+      "de": "Mobilfunkanbieter",
+      "en": "Mobile operators",
+      "it": "Operatori mobili",
+      "ja": "µÉ║σ╕»πé¡πâúπâ¬πéó",
+      "pl": "Operatorzy kom├│rkowi",
+      "ru": "╨£╨╛╨▒╨╕╨╗╤î╨╜╤ï╨╡ ╨╛╨┐╨╡╤Ç╨░╤é╨╛╤Ç╤ï",
+      "uk": "╨£╨╛╨▒╤û╨╗╤î╨╜╤û ╨╛╨┐╨╡╤Ç╨░╤é╨╛╤Ç╨╕",
+      "zh": "τº╗σè¿Φ┐ÉΦÉÑσòå"
+    }
+  },
+  {
+    "code": "hospital",
+    "name": {
+      "ar": "┘à╪│╪¬╪┤┘ü┘è╪º╪¬ ┘ê╪╣┘è╪º╪»╪º╪¬",
+      "de": "Krankenh├ñuser \u0026 Kliniken",
+      "en": "Hospitals \u0026 clinics",
+      "it": "Ospedali e cliniche",
+      "ja": "τùàΘÖóπâ╗πé»πâ¬πâïπââπé»",
+      "pl": "Szpitale i kliniki",
+      "ru": "╨æ╨╛╨╗╤î╨╜╨╕╤å╤ï ╨╕ ╨║╨╗╨╕╨╜╨╕╨║╨╕",
+      "uk": "╨¢╤û╨║╨░╤Ç╨╜╤û ╤é╨░ ╨║╨╗╤û╨╜╤û╨║╨╕",
+      "zh": "σî╗ΘÖóΣ╕ÄΦ»èµëÇ"
+    }
+  },
+  {
+    "code": "police",
+    "name": {
+      "ar": "╪┤╪▒╪╖╪⌐",
+      "de": "Polizei",
+      "en": "Police",
+      "it": "Polizia",
+      "ja": "Φ¡ªσ»ƒ",
+      "pl": "Policja",
+      "ru": "╨ƒ╨╛╨╗╨╕╤å╨╕╤Å",
+      "uk": "╨ƒ╨╛╨╗╤û╤å╤û╤Å",
+      "zh": "Φ¡ªσ»ƒ"
+    }
+  },
+  {
+    "code": "fuel",
+    "name": {
+      "ar": "╪¿┘å╪▓┘è┘å╪º╪¬",
+      "de": "Tankstellen",
+      "en": "Fuel",
+      "it": "Distributori di benzina",
+      "ja": "πé¼πé╜πâ¬πâ│πé╣πé┐πâ│πâë",
+      "pl": "Stacje paliw",
+      "ru": "╨ù╨░╨┐╤Ç╨░╨▓╨║╨╕",
+      "uk": "╨ù╨░╨┐╤Ç╨░╨▓╨║╨╕",
+      "zh": "σèáµ▓╣τ½Ö"
+    }
+  },
+  {
+    "code": "transport",
+    "name": {
+      "ar": "┘à╪╖╪º╪▒ ┘ê┘à┘ê╪º╪╡┘ä╪º╪¬",
+      "de": "Flughafen \u0026 Verkehr",
+      "en": "Airport \u0026 transport",
+      "it": "Aeroporto e trasporti",
+      "ja": "τ⌐║µ╕»πâ╗Σ║ñΘÇÜ",
+      "pl": "Lotnisko i transport",
+      "ru": "╨É╤ì╤Ç╨╛╨┐╨╛╤Ç╤é ╨╕ ╤é╤Ç╨░╨╜╤ü╨┐╨╛╤Ç╤é",
+      "uk": "╨É╨╡╤Ç╨╛╨┐╨╛╤Ç╤é ╤û ╤é╤Ç╨░╨╜╤ü╨┐╨╛╤Ç╤é",
+      "zh": "µ£║σ£║Σ╕ÄΣ║ñΘÇÜ"
+    }
+  },
+  {
+    "code": "other",
+    "name": {
+      "ar": "╪ú┘à╪º┘â┘å ╪¬╪º┘å┘è╪⌐",
+      "de": "Weitere Orte",
+      "en": "Other places",
+      "it": "Altri luoghi",
+      "ja": "πü¥πü«Σ╗û",
+      "pl": "Inne miejsca",
+      "ru": "╨ö╤Ç╤â╨│╨╕╨╡ ╨╝╨╡╤ü╤é╨░",
+      "uk": "╨å╨╜╤ê╤û ╨╝╤û╤ü╤å╤Å",
+      "zh": "σà╢Σ╗ûσ£░τé╣"
+    }
+  }
+]
