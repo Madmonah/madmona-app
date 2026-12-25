@@ -164,7 +164,7 @@ try {
 
   await v.goto(BASE + '/join', { waitUntil: 'networkidle' })
   const kinds = await v.locator('main button').count()
-  ok('join page lists the six kinds of provider', kinds === 6, kinds + ' kinds')
+  ok('join page lists the ten kinds of provider', kinds === 10, kinds + ' kinds')
   await v.screenshot({ path: SHOTS + '6-join-kinds.png', fullPage: true })
   await v.goto(BASE + '/mart', { waitUntil: 'networkidle' })
   ok('mart page opens and says there are no stores yet', await v.getByText('لسه مفيش محلات شغالة هنا').count() > 0)
