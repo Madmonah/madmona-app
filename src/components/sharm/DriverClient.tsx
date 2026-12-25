@@ -7,6 +7,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { pick } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
 import CommissionDue from './CommissionDue'
+import Alerts from './Alerts'
+import DriverLocation from './DriverLocation'
 
 const KIND: Record<string, string> = { delivery: 'توصيل أوردر', shop_trip: 'توصيلة لمكان', ride: 'مشوار' }
 const CARD = 'rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]'
@@ -103,9 +105,11 @@ export default function DriverClient() {
           {drivers.map((d) => <option key={d.id} value={d.id}>{pick(d.name, 'ar')}</option>)}
         </select>
       )}
-      {me?.docs_due && <Link href={'/join?kind=driver'} className="rounded-xl bg-[#FBE3E3] px-4 py-3 text-sm font-bold leading-6 text-[#8A1C1C] underline">كمّلت عدد الطلبات المسموح من غير مستندات. ارفع مستنداتك من هنا عشان تكمّل شغل.</Link>}
+      {me?.docs_due && <Link href={'/join?kind=driver'} className="rounded-xl bg-[#FBE3E3] px-4 py-3 text-sm font-bold leading-6 text-[#8A1C1C] underline">ناقصك صور العربية أو مستندات مطلوبة. ارفعها من هنا عشان تستقبل طلبات.</Link>}
       <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من الزبون.<br />مضمونة بتاخد نسبتها بس.</div>
       <CommissionDue id={did} />
+      <Alerts id={did} count={board.open.length} />
+      <DriverLocation id={did} on={!!me?.is_available} />
 
       {me?.status !== 'active' ? (
         <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">حسابك موقوف من مضمونة. كلّمنا عشان نراجع الحساب.</p>
@@ -132,6 +136,8 @@ export default function DriverClient() {
             {r.status === 'accepted' && <button onClick={() => run('sharm_driver_set_status', { p_driver: did, p_ride: r.id, p_status: 'started' })} className={YES}>{r.order_amount != null ? 'استلمت الأوردر من المحل' : 'الزبون ركب'}</button>}
             {r.status === 'started' && <button onClick={() => run('sharm_driver_set_status', { p_driver: did, p_ride: r.id, p_status: 'done' })} className={YES}>{r.order_amount != null ? 'سلّمت الأوردر وحصّلت الكاش' : 'وصّلت وحصّلت الكاش'}</button>}
             {r.status === 'accepted' && <button onClick={() => run('sharm_driver_set_status', { p_driver: did, p_ride: r.id, p_status: 'cancelled' })} className={NO}>اعتذر</button>}
+            {r.status === 'started' && r.order_amount != null && <button onClick={() => run('sharm_driver_set_status', { p_driver: did, p_ride: r.id, p_status: 'not_received' })} className={NO}>الزبون ما استلمش</button>}
+            {r.status === 'returning' && <p className="w-full rounded-xl bg-[#FDE7D3] px-3 py-2 text-sm font-bold leading-6 text-[#7A3A05]">رجّع الأوردر للمحل واستلم منه <span dir="ltr">{Number(r.order_amount)} ج</span> اللي دفعتها. المحل هو اللي هيقفل الطلب.</p>}
           </div>
         </div>
       ))}

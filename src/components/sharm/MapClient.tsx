@@ -8,6 +8,7 @@ import { sharmDb, pick, type Boot, type Place, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
 import RideSheet from './RideSheet'
 import { useMoney } from './useMoney'
+import { loadLeaflet } from './leaflet'
 
 export const COLORS: Record<string, string> = {
   sight: '#7A4E12', hotel: '#3D5A80', restaurant: '#9A3D0B', cafe: '#5B3F8C', supermarket: '#2B4521', shop: '#6B705C',
@@ -16,22 +17,7 @@ export const COLORS: Record<string, string> = {
 }
 const SOCIAL = ['facebook', 'instagram', 'tripadvisor', 'youtube', 'tiktok', 'whatsapp']
 
-export function loadLeaflet(): Promise<any> {
-  return new Promise((resolve, reject) => {
-    const w = window as any
-    if (w.L) return resolve(w.L)
-    if (!document.getElementById('leaflet-css')) {
-      const link = document.createElement('link')
-      link.id = 'leaflet-css'; link.rel = 'stylesheet'; link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
-      document.head.appendChild(link)
-    }
-    const s = document.createElement('script')
-    s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
-    s.onload = () => resolve(w.L)
-    s.onerror = reject
-    document.body.appendChild(s)
-  })
-}
+export { loadLeaflet }
 
 export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRate: number | null; minUsd: number }) {
   const { lang, setLang, t } = useLang(boot)
@@ -49,6 +35,7 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
   const mapRef = useRef<any>(null)
   const layerRef = useRef<any>(null)
   const meRef = useRef<any>(null)
+  const carsRef = useRef<any>(null)
 
   useEffect(() => {
     sharmDb.rpc('sharm_places').then(({ data }) => setPlaces((data as Place[]) || []))
@@ -94,6 +81,21 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
         .addTo(layerRef.current).on('click', () => open(p))
     })
   }, [shown, ready])
+
+  // السواقين المتاحين دلوقتي على الخريطة (من غير أسامي)، بيتحدّثوا كل 20 ثانية
+  useEffect(() => {
+    const L = (window as any).L
+    if (!ready || !L) return
+    const draw = () => sharmDb.rpc('sharm_drivers_live').then(({ data }) => {
+      if (!mapRef.current) return
+      if (!carsRef.current) carsRef.current = L.layerGroup().addTo(mapRef.current)
+      carsRef.current.clearLayers()
+      ;((data as any[]) || []).forEach((d) => L.marker([d.lat, d.lng], { interactive: false, icon: L.divIcon({ className: '', html: '<div style="font-size:22px;line-height:22px">🚕</div>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(carsRef.current))
+    })
+    draw()
+    const id = setInterval(draw, 20000)
+    return () => clearInterval(id)
+  }, [ready])
 
   const counts = useMemo(() => {
     const c: Record<string, number> = {}

@@ -29,7 +29,7 @@ try {
 
   // the bundled Chromium on this machine does not start, so the installed Chrome is used
   browser = await chromium.launch({ channel: 'chrome' })
-  const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ar-EG' }
+  const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ar-EG', geolocation: { latitude: 27.92, longitude: 34.34 }, permissions: ['geolocation'] }
 
   // ── signed-in driver ──
   const ctx = await browser.newContext(phone)
@@ -43,7 +43,7 @@ try {
   await page.goto(BASE + '/join?kind=driver', { waitUntil: 'networkidle' })
   await page.getByText('بياناتك').waitFor({ timeout: 20000 })
   const fields = await page.locator('main label').count()
-  ok('driver form opens with the short list of fields', fields === 4, fields + ' fields')
+  ok('driver form asks for name, phone and the car details', fields === 7, fields + ' fields')
   await page.screenshot({ path: SHOTS + '1-join-driver-form.png' })
 
   await page.getByRole('button', { name: 'ابعت الطلب' }).click()
@@ -53,13 +53,17 @@ try {
   await page.locator('label', { hasText: 'الاسم بالكامل بالعربي' }).locator('input').fill('سواق تجربة الشاشة')
   await page.locator('label', { hasText: 'رقم الموبايل' }).locator('input').fill('01000055503')
   await page.locator('label', { hasText: 'نوع العربية' }).locator('select').selectOption('car')
+  await page.locator('label', { hasText: 'ماركة العربية' }).locator('input').fill('Hyundai')
+  await page.locator('label', { hasText: 'الموديل' }).locator('input').fill('Elantra')
+  await page.locator('label', { hasText: 'اللون' }).locator('input').fill('أبيض')
   await page.locator('label', { hasText: 'رقم اللوحة' }).locator('input').fill('ط ر ب 5678')
   await page.getByRole('button', { name: 'ابعت الطلب' }).click()
   const ready = await page.getByText('حسابك شغال').waitFor({ timeout: 20000 }).then(() => true).catch(() => false)
   ok('after sending, the account shows as active', ready)
-  ok('documents note says they are needed after 10 orders', await page.getByText('المستندات مطلوبة بعد 10 طلبات').count() > 0)
+  ok('driver is told to upload the car photos to start', await page.getByText('ارفع صور العربية عشان تبدأ تستقبل طلبات').count() > 0)
+  ok('three documents are marked as required now', await page.getByText('مطلوب دلوقتي').count() === 3, (await page.getByText('مطلوب دلوقتي').count()) + ' marked')
   const docRows = await page.locator('input[type=file]').count()
-  ok('nine document rows with an upload button each', docRows === 9, docRows + ' rows')
+  ok('eleven document rows with an upload button each', docRows === 11, docRows + ' rows')
   await page.screenshot({ path: SHOTS + '2-join-driver-active.png', fullPage: true })
 
   await page.locator('input[type=file]').first().setInputFiles(SHOTS + 'doc.png')
@@ -74,6 +78,10 @@ try {
   const toggle = page.getByRole('button', { name: /مش متاح/ })
   if (await toggle.count()) { await toggle.click(); await page.getByText('متاح دلوقتي').waitFor({ timeout: 15000 }).catch(() => {}) }
   ok('driver can switch himself to available', await page.getByText('متاح دلوقتي').count() > 0)
+  ok('dashboard reminds him the car photos are missing', await page.getByText('ناقصك صور العربية').count() > 0)
+  ok('dashboard offers to turn on phone notifications', await page.getByRole('button', { name: 'فعّل إشعارات الطلبات على الموبايل' }).count() > 0)
+  const located = await page.getByText('موقعك ظاهر على الخريطة').waitFor({ timeout: 20000 }).then(() => true).catch(() => false)
+  ok('dashboard starts sharing the driver location', located)
   await page.screenshot({ path: SHOTS + '4-driver-dashboard.png', fullPage: true })
   await ctx.close()
 

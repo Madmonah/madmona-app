@@ -15,6 +15,7 @@ const NUMBERS: [string, string][] = [
   ['shop_trip_fee_usd', 'أقل سعر لتوصيلة المكان (دولار)'],
   ['taxi_flag_egp', 'فتح عداد التاكسي (ج)'],
   ['taxi_per_km_egp', 'سعر الكيلو للتاكسي (ج)'],
+  ['driver_search_minutes', 'بعد كام دقيقة نقول للزبون والمحل مفيش سواق'],
 ]
 const TOGGLES: [string, string][] = [
   ['signup_auto_activate', 'الحساب يشتغل فورًا بعد التسجيل'],

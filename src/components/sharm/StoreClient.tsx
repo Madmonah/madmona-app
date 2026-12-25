@@ -7,8 +7,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { pick } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
 import CommissionDue from './CommissionDue'
+import Alerts from './Alerts'
 
-const ST: Record<string, string> = { new: 'جديد', accepted: 'بيتجهّز', on_the_way: 'في الطريق', delivered: 'اتسلّم', rejected: 'مرفوض', cancelled: 'ملغي' }
+const ST: Record<string, string> = { new: 'جديد', accepted: 'بيتجهّز', on_the_way: 'في الطريق', delivered: 'اتسلّم', rejected: 'مرفوض', cancelled: 'ملغي', returning: 'راجع مع السواق', returned: 'رجع للمحل' }
 const CARD = 'rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]'
 const YES = 'h-12 flex-[2] rounded-xl bg-[#2B4521] text-[15px] font-bold text-white'
 const NO = 'h-12 flex-1 rounded-xl border border-[#C9CFC6] bg-white text-[15px] font-semibold'
@@ -76,7 +77,7 @@ export default function StoreClient() {
   }
   const setStatus = async (id: string, status: string) => {
     const { error } = await db.rpc('sharm_store_set_order_status', { p_order: id, p_status: status })
-    if (error) setErr(error.message.includes('docs_required') ? 'ارفع مستنداتك الأول عشان تقبل طلبات جديدة.' : error.message); else loadOrders()
+    if (error) setErr(error.message.includes('docs_required') ? 'ارفع مستنداتك الأول عشان تقبل طلبات جديدة.' : error.message.includes('order_with_driver') ? 'الأوردر مع السواق دلوقتي.' : error.message); else { if (status === 'accepted') fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'delivery', id: id }) }).catch(() => {}); loadOrders() }
   }
   const saveProduct = async (p: any, raw: string, available: boolean) => {
     const price = raw.trim() === '' ? null : Number(raw.replace(',', '.'))
@@ -87,6 +88,10 @@ export default function StoreClient() {
     setCatalog((cats) => (cats || []).map((c) => ({ ...c, products: c.products.map((x: any) => (x.id === p.id ? { ...x, price, available: price !== null && available } : x)) })))
   }
 
+  const takeDelivery = async (id: string) => {
+    const { error } = await db.rpc('sharm_store_take_delivery', { p_order: id })
+    if (error) setErr(error.message.includes('driver_already_assigned') ? 'فيه سواق قبل الطلب خلاص.' : error.message); else loadOrders()
+  }
   const setDelivery = async (mode: string, feeVal: number) => {
     const { error } = await db.rpc('sharm_store_set_delivery', { p_provider: sid, p_mode: mode, p_fee: feeVal })
     if (error) setErr(error.message); else loadMe()
@@ -137,9 +142,10 @@ export default function StoreClient() {
         </select>
       )}
 
-      {store?.docs_due && <Link href={`/join?kind=${store?.kind}`} className="rounded-xl bg-[#FBE3E3] px-4 py-3 text-sm font-bold leading-6 text-[#8A1C1C] underline">كمّلت عدد الطلبات المسموح من غير مستندات. ارفع مستنداتك من هنا عشان تكمّل شغل.</Link>}
+      {store?.docs_due && <Link href={`/join?kind=${store?.kind}`} className="rounded-xl bg-[#FBE3E3] px-4 py-3 text-sm font-bold leading-6 text-[#8A1C1C] underline">ناقصك مستندات مطلوبة. ارفعها من هنا عشان تستقبل طلبات.</Link>}
       <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من العميل.<br />مضمونة بتاخد نسبتها بس.</div>
       <CommissionDue id={sid} />
+      <Alerts id={sid} count={newCount} />
 
       {store?.status !== 'active' ? (
         <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">المحل موقوف من مضمونة. كلّمنا عشان نراجع الحساب.</p>
@@ -195,13 +201,19 @@ export default function StoreClient() {
               <div className="flex items-center justify-between text-sm"><span>{o.delivery_mode === 'madmona' ? 'التوصيل: سواق مضمونة' : 'التوصيل: توصيلك'}</span><span className="font-bold text-[#3F4A43]">{money(o.delivery_fee)}</span></div>
               {o.delivery_mode === 'madmona' && o.status !== 'new' && (
                 <div className="rounded-xl bg-[#F1F5EE] px-3 py-2 text-sm font-semibold text-[#2B4521]">
-                  {!o.ride || o.ride.status === 'searching' ? 'بندوّر على سواق. السواق هيدفعلك قيمة الأوردر كاش لما ييجي.' : `السواق: ${pick(o.ride.driver, 'ar')}${o.ride.driver_phone ? ' · ' + o.ride.driver_phone : ''}`}
+                  {!o.ride || o.ride.status === 'searching' ? (o.ride?.no_driver ? 'لسه مفيش سواق قبل الطلب. تقدر توصّله بنفسك بنفس سعر التوصيل، أو تستنى.' : 'بندوّر على سواق. السواق هيدفعلك قيمة الأوردر كاش لما ييجي.') : `السواق: ${pick(o.ride.driver, 'ar')}${o.ride.driver_phone ? ' · ' + o.ride.driver_phone : ''}`}
                 </div>
               )}
               {o.status === 'new' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'accepted')} className={YES}>اقبل</button><button onClick={() => setStatus(o.id, 'rejected')} className={NO}>ارفض</button></div>}
               {o.status === 'accepted' && o.delivery_mode !== 'madmona' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'on_the_way')} className={YES}>خرج للتوصيل</button><button onClick={() => setStatus(o.id, 'cancelled')} className={NO}>الغِ</button></div>}
-              {o.status === 'accepted' && o.delivery_mode === 'madmona' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'cancelled')} className={NO}>الغِ الطلب</button></div>}
-              {o.status === 'on_the_way' && o.delivery_mode !== 'madmona' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'delivered')} className={YES}>اتسلّم وحصّلت الكاش</button></div>}
+              {o.status === 'accepted' && o.delivery_mode === 'madmona' && <div className="mt-1 flex gap-2">{(!o.ride || o.ride.status === 'searching') && <button onClick={() => takeDelivery(o.id)} className={YES}>وصّله بنفسي</button>}<button onClick={() => setStatus(o.id, 'cancelled')} className={NO}>الغِ الطلب</button></div>}
+              {o.status === 'returning' && (
+                <div className="mt-1 flex flex-col gap-2 rounded-xl bg-[#FDE7D3] p-3">
+                  <p className="text-sm font-bold leading-6 text-[#7A3A05]">الزبون ما استلمش. الأوردر راجع مع السواق، ورجّعله <span dir="ltr">{money(o.items_total)}</span> اللي دفعها.</p>
+                  <button onClick={() => setStatus(o.id, 'returned')} className="h-12 rounded-xl bg-[#2B4521] text-[15px] font-bold text-white">استلمت المرتجع ورجّعت الفلوس للسواق</button>
+                </div>
+              )}
+              {o.status === 'on_the_way' && o.delivery_mode !== 'madmona' && <div className="mt-1 flex gap-2"><button onClick={() => setStatus(o.id, 'delivered')} className={YES}>اتسلّم وحصّلت الكاش</button><button onClick={() => setStatus(o.id, 'returned')} className={NO}>الزبون ما استلمش</button></div>}
             </div>
           ))}
         </>

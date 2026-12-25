@@ -10,7 +10,7 @@ import { sharmAuth as db } from '@/lib/sharmAuth'
 import { useLang } from './useLang'
 
 type Field = { code: string; label: I18n; hint?: I18n; type: string; stage?: string; options?: { v: string; l: I18n }[]; required: boolean }
-type Doc = { code: string; name: I18n; hint?: I18n; required: boolean; blocking: boolean; status?: string }
+type Doc = { code: string; name: I18n; hint?: I18n; required: boolean; blocking: boolean; now?: boolean; status?: string }
 type Kind = { code: string; name: I18n; blurb?: I18n; icon?: string; dashboard?: string; fields: Field[]; documents: Doc[] }
 
 const ICONS: Record<string, any> = { car: Car, bag: ShoppingBag, pill: Pill, food: UtensilsCrossed, cup: Coffee, ship: Ship }
@@ -86,7 +86,7 @@ export default function JoinClient({ boot }: { boot: Boot }) {
     if (error) setErr(t('err_generic')); else loadApps()
   }
 
-  const docLabel = (d: Doc) => (d.status === 'approved' ? t('doc_approved') : d.status === 'rejected' ? t('doc_rejected') : d.status === 'submitted' ? t('uploaded') : !d.required ? t('optional') : d.blocking ? t('required') : t('later'))
+  const docLabel = (d: Doc) => (d.status === 'approved' ? t('doc_approved') : d.status === 'rejected' ? t('doc_rejected') : d.status === 'submitted' ? t('uploaded') : !d.required ? t('optional') : d.now ? t('doc_now') : d.blocking ? t('required') : t('later'))
   const docTone = (d: Doc) => (d.status === 'approved' || d.status === 'submitted' ? 'bg-[#E7EEE2] text-[#2B4521]' : d.status === 'rejected' ? 'bg-[#FBE3E3] text-[#8A1C1C]' : d.required && d.blocking ? 'bg-[#FDE7D3] text-[#7A3A05]' : 'bg-[#EEEDE6] text-[#3F4A43]')
 
   return (
@@ -174,7 +174,7 @@ export default function JoinClient({ boot }: { boot: Boot }) {
             {app.dashboard && <Link href={app.dashboard} className="flex h-14 items-center justify-center rounded-2xl bg-[#FA8125] text-base font-bold text-[#16201A]">{t('open_dashboard')}</Link>}
             <div className={CARD}>
               <h2 className="text-sm font-bold text-[#3F4A43]">{t('documents')}</h2>
-              <p className={`mb-2 mt-1 text-xs leading-5 ${app.docs_due ? 'font-bold text-[#8A1C1C]' : 'text-[#55605A]'}`}>{(app.docs_due ? t('docs_due_msg') : t('docs_after')).replace('{n}', String(app.docs_after))}</p>
+              <p className={`mb-2 mt-1 text-xs leading-5 ${app.docs_due ? 'font-bold text-[#8A1C1C]' : 'text-[#55605A]'}`}>{(app.docs_now > 0 ? t('docs_now_msg') : app.docs_due ? t('docs_due_msg') : t('docs_after')).replace('{n}', String(app.docs_after))}</p>
               <div className="divide-y divide-[#E4E7E2]">
                 {(app.documents as Doc[]).map((d) => (
                   <div key={d.code} className="flex items-center gap-3 py-2.5">

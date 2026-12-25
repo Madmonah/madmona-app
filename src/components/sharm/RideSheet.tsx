@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { Minus, Plus, X, LocateFixed } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Place } from '@/lib/sharm'
 import { useMoney } from './useMoney'
+import TrackMap from './TrackMap'
 
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
 const SAVED = 'sharm_customer'
@@ -50,11 +51,17 @@ export default function RideSheet({ boot, lang, t, place, usdRate, minUsd, onClo
       return
     }
     try { const old = JSON.parse(localStorage.getItem(SAVED) || '{}'); localStorage.setItem(SAVED, JSON.stringify({ ...old, name: form.name, phone: form.phone, hotel: form.hotel })) } catch {}
+    fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ride', id: (data as any).id }) }).catch(() => {})
     const r = await sharmDb.rpc('sharm_ride', { p_id: (data as any).id })
     setRide(r.data || { id: (data as any).id, code: (data as any).code, status: 'searching', offers: [] })
   }
   const accept = async (offerId: string) => {
     await sharmDb.rpc('sharm_ride_accept_offer', { p_ride: ride.id, p_offer: offerId })
+    const r = await sharmDb.rpc('sharm_ride', { p_id: ride.id }); if (r.data) setRide(r.data)
+  }
+  const raise = async () => {
+    await sharmDb.rpc('sharm_ride_raise_offer', { p_ride: ride.id, p_fare: Number(ride.offered_fare) + 1 })
+    fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ride', id: ride.id }) }).catch(() => {})
     const r = await sharmDb.rpc('sharm_ride', { p_id: ride.id }); if (r.data) setRide(r.data)
   }
   const cancel = async () => { await sharmDb.rpc('sharm_ride_cancel', { p_ride: ride.id }); onClose() }
@@ -107,6 +114,9 @@ export default function RideSheet({ boot, lang, t, place, usdRate, minUsd, onClo
                 {ride.driver.phone && <a href={`tel:${ride.driver.phone}`} dir="ltr" className="mt-2 flex h-11 items-center justify-center rounded-xl bg-[#2B4521] font-bold text-white">{ride.driver.phone}</a>}
               </div>
             )}
+            <TrackMap driver={ride.driver} from={ride.pickup} to={ride.dropoff} />
+            {ride.status === 'searching' && ride.no_driver && <p className="rounded-xl bg-[#FDE7D3] px-3 py-2 text-xs font-bold leading-5 text-[#7A3A05]">{t('no_driver')}</p>}
+            {ride.status === 'searching' && <button onClick={raise} className="h-11 rounded-xl border border-[#2B4521] text-sm font-bold text-[#2B4521]">{t('raise_offer')} · <span dir="ltr">{Number(ride.offered_fare) + 1} {cur(ride)}</span></button>}
             {ride.status === 'searching' && ride.offers?.length > 0 && (
               <div className="flex flex-col gap-2">
                 <div className="text-xs font-bold text-[#3F4A43]">{t('driver_offers')}</div>
