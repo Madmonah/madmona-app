@@ -140,8 +140,8 @@ try {
   // ── hotel units only; trips and restaurants on the same system ──
   const noHotel = await call(api, 'sharm_listing_save', { p_provider: host.data, p_id: null, p_data: { subtype: 'chalet', title: 'No hotel unit', price: 50 } })
   ok('a unit that is not inside a hotel or resort is refused', (noHotel.err || '').includes('hotel_required'), noHotel.err || 'SAVED')
-  const tripAcc = await call(api, 'sharm_signup', { p_kind: 'trip_operator', p_data: { name_ar: 'رحلات تجربة', name_en: 'E2E Trips', phone: '+201000055507' } })
-  const restAcc = await call(api, 'sharm_signup', { p_kind: 'restaurant', p_data: { name_ar: 'مطعم تجربة', name_en: 'E2E Restaurant', phone: '+201000055508' } })
+  const tripAcc = await call(api, 'sharm_signup', { p_kind: 'trip_operator', p_data: { name_ar: 'رحلات تجربة', name_en: 'E2E Trips', phone: '+201000055507', lat: 27.91, lng: 34.33 } })
+  const restAcc = await call(api, 'sharm_signup', { p_kind: 'restaurant', p_data: { name_ar: 'مطعم تجربة', name_en: 'E2E Restaurant', phone: '+201000055508', lat: 27.91, lng: 34.33 } })
   mine.push(tripAcc.data, restAcc.data)
   const tripL = await call(api, 'sharm_listing_save', { p_provider: tripAcc.data, p_id: null, p_data: { subtype: 'sea', title: 'Ras Mohammed boat trip ' + String(stamp).slice(-4), price: 35, currency: 'USD', photos: [] } })
   const menuL = await call(api, 'sharm_listing_save', { p_provider: restAcc.data, p_id: null, p_data: { subtype: 'set_menu', title: 'Seafood dinner ' + String(stamp).slice(-4), price: 600, currency: 'EGP', photos: [] } })
