@@ -138,6 +138,7 @@ export default function HomeClient({ boot, weather, trending }: { boot: Boot; we
           </span>
           <span className="whitespace-nowrap rounded-xl bg-[#FA8125] px-4 py-3 text-[13px] font-bold text-[#16201A]">{t('soon')}</span>
         </button>
+        <Link href="/join" className="flex h-12 items-center justify-center rounded-2xl border border-[#C9CFC6] bg-white text-sm font-bold text-[#2B4521]">{t('join_cta')}</Link>
       </main>
 
       <nav className="sticky bottom-0 z-[1100] grid grid-cols-4 border-t border-[#E4E7E2] bg-white">

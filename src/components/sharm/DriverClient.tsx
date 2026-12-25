@@ -82,6 +82,7 @@ export default function DriverClient() {
       <h1 className="text-xl font-bold">دخول السواق</h1>
       <p className="text-sm leading-6 text-[#55605A]">ادخل بحساب جوجل اللي مضمونة سجّلته عليك.</p>
       <button onClick={login} className="h-12 rounded-xl bg-[#2B4521] text-base font-bold text-white">ادخل بحساب جوجل</button>
+      <Link href="/join?kind=driver" className="text-sm font-bold text-[#2B4521] underline">مش مسجل؟ سجّل كسواق من هنا</Link>
     </div>,
   )
   if (drivers === null) return shell(<p className="text-sm text-[#55605A]">بنحمّل حسابك...</p>)
@@ -89,7 +90,7 @@ export default function DriverClient() {
     <div className={`${CARD} mx-auto mt-10 flex w-full max-w-sm flex-col gap-3 text-center`}>
       <h1 className="text-xl font-bold">الإيميل ده مش مسجل كسواق</h1>
       <p className="break-all text-sm text-[#55605A]" dir="ltr">{email}</p>
-      <p className="text-sm leading-6 text-[#55605A]">كلّم مضمونة عشان تسجّل إيميلك كسواق.</p>
+      <Link href="/join?kind=driver" className="flex h-12 items-center justify-center rounded-xl bg-[#FA8125] text-base font-bold text-[#16201A]">سجّل كسواق من هنا</Link>
       <button onClick={logout} className="h-11 rounded-xl border border-[#2B4521] font-bold text-[#2B4521]">جرّب إيميل تاني</button>
     </div>,
   )
