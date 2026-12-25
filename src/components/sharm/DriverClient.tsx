@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { pick } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
+import CommissionDue from './CommissionDue'
 
 const KIND: Record<string, string> = { delivery: 'توصيل أوردر', shop_trip: 'توصيلة لمكان', ride: 'مشوار' }
 const CARD = 'rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]'
@@ -104,6 +105,7 @@ export default function DriverClient() {
       )}
       {me?.docs_due && <Link href={'/join?kind=driver'} className="rounded-xl bg-[#FBE3E3] px-4 py-3 text-sm font-bold leading-6 text-[#8A1C1C] underline">كمّلت عدد الطلبات المسموح من غير مستندات. ارفع مستنداتك من هنا عشان تكمّل شغل.</Link>}
       <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من الزبون.<br />مضمونة بتاخد نسبتها بس.</div>
+      <CommissionDue id={did} />
 
       {me?.status !== 'active' ? (
         <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">حسابك موقوف من مضمونة. كلّمنا عشان نراجع الحساب.</p>
