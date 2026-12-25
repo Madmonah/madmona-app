@@ -122,8 +122,9 @@ try {
   // home after the design pass
   const tabs = await v.locator('nav a').count()
   ok('home has five working bottom tabs and no dead "soon" button', tabs === 5 && await v.locator('nav button').count() === 0, tabs + ' tabs')
-  const cards = await v.locator('a[href^="/map?p="]').count(), withPhoto = await v.locator('a[href^="/map?p="] img').count()
+  const cards = await v.locator('section a[href^="/map?p="]').count(), withPhoto = await v.locator('section a[href^="/map?p="] img').count()
   ok('every "most visited" card has a photo', cards >= 6 && cards === withPhoto, withPhoto + ' photos on ' + cards + ' cards')
+  ok('home opens with a photo of Sharm behind the title and the search box', await v.locator('header img.object-cover').count() === 1 && await v.locator('form[role="search"] input').count() === 1)
   ok('home links to share-and-earn', await v.locator('a[href="/share"]').count() >= 2)
   const man = await (await fetch(BASE + '/manifest.webmanifest')).json().catch(() => ({}))
   ok('the app manifest is the Sharm one', man.theme_color === '#2B4521' && man.display === 'standalone' && (man.icons || []).length === 4, man.name)
