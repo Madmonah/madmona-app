@@ -53,3 +53,11 @@ export async function getWeather(lat: number, lng: number): Promise<Weather> {
   } catch {}
   return out
 }
+
+export interface Trending { id: string; c: string; n: I18n; lat: number; lng: number; img?: string; v: number }
+
+/** الأماكن الأكتر زيارة في آخر 7 أيام (ولو لسه مفيش زيارات: الأماكن اللي ليها صور ووصف). */
+export async function getTrending(limit = 12): Promise<Trending[]> {
+  const { data, error } = await sharmDb.rpc('sharm_trending', { p_limit: limit })
+  return error ? [] : ((data as Trending[]) || [])
+}

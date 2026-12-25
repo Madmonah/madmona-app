@@ -7,14 +7,14 @@ import { Globe, LocateFixed, X } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Place } from '@/lib/sharm'
 import { useLang } from './useLang'
 
-const COLORS: Record<string, string> = {
+export const COLORS: Record<string, string> = {
   sight: '#7A4E12', hotel: '#3D5A80', restaurant: '#9A3D0B', cafe: '#5B3F8C', supermarket: '#2B4521', shop: '#6B705C',
   pharmacy: '#1F6F78', fun: '#B5179E', beach: '#0077B6', diving: '#023E8A', exchange: '#4A4E69', telecom: '#C1121F',
   hospital: '#D00000', police: '#1B263B', fuel: '#6C584C', transport: '#495057', other: '#868E96',
 }
 const SOCIAL = ['facebook', 'instagram', 'tripadvisor', 'youtube', 'tiktok', 'whatsapp']
 
-function loadLeaflet(): Promise<any> {
+export function loadLeaflet(): Promise<any> {
   return new Promise((resolve, reject) => {
     const w = window as any
     if (w.L) return resolve(w.L)
@@ -60,6 +60,19 @@ export default function MapClient({ boot }: { boot: Boot }) {
     return () => { dead = true }
   }, [boot])
 
+  const open = (p: Place) => {
+    setSel(p)
+    sharmDb.rpc('sharm_track_view', { p_place: p.id }).then(() => {})
+  }
+
+  // لينك مباشر لمكان: /map?p=<id>
+  useEffect(() => {
+    if (!ready || !places.length) return
+    const id = new URLSearchParams(window.location.search).get('p')
+    const p = id ? places.find((x) => x.id === id) : null
+    if (p) { open(p); mapRef.current?.setView([p.lat, p.lng], 16) }
+  }, [ready, places])
+
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
     return places.filter((p) => (cat === 'all' || p.c === cat) && (!needle || Object.values(p.n || {}).join(' ').toLowerCase().includes(needle)))
@@ -71,7 +84,7 @@ export default function MapClient({ boot }: { boot: Boot }) {
     layerRef.current.clearLayers()
     shown.forEach((p) => {
       L.circleMarker([p.lat, p.lng], { radius: p.d || p.m ? 8 : 6, color: '#fff', weight: 1.5, fillColor: COLORS[p.c] || '#868E96', fillOpacity: 0.95 })
-        .addTo(layerRef.current).on('click', () => setSel(p))
+        .addTo(layerRef.current).on('click', () => open(p))
     })
   }, [shown, ready])
 
