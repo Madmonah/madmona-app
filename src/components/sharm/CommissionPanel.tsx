@@ -16,6 +16,8 @@ const NUMBERS: [string, string][] = [
   ['taxi_flag_egp', 'فتح عداد التاكسي (ج)'],
   ['taxi_per_km_egp', 'سعر الكيلو للتاكسي (ج)'],
   ['driver_search_minutes', 'بعد كام دقيقة نقول للزبون والمحل مفيش سواق'],
+  ['referral_percent', 'شير واكسب: نسبة صاحب الكود من عمولة مضمونة (٪)'],
+  ['referral_days', 'شير واكسب: المدة بالأيام من أول ما الشخص ينضم'],
 ]
 const TOGGLES: [string, string][] = [
   ['signup_auto_activate', 'الحساب يشتغل فورًا بعد التسجيل'],

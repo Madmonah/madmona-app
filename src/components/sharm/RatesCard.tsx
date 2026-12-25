@@ -1,6 +1,7 @@
 'use client'
 
 // كارت أسعار العملات في الرئيسية: سعر الشراء والبيع بالجنيه، ومنه المستخدم يختار العملة اللي يشوف بيها الأسعار.
+import { useState } from 'react'
 import { useMoney } from './useMoney'
 
 const ORDER = ['USD', 'EUR', 'GBP', 'RUB', 'UAH', 'PLN', 'KZT', 'CNY', 'JPY', 'SAR', 'AED', 'KWD', 'CHF']
@@ -8,6 +9,7 @@ const n = (v: number) => (v >= 100 ? v.toFixed(1) : v.toFixed(2))
 
 export default function RatesCard({ lang, t }: { lang: string; t: (k: string) => string }) {
   const { fx, cur, setCur } = useMoney(lang)
+  const [all0, setAll] = useState(false)
   if (!fx || !fx.rates?.USD) return null
   const codes = ORDER.filter((c) => fx.rates[c])
   const all = ['EGP', ...codes, ...Object.keys(fx.rates).filter((c) => !codes.includes(c)).sort()]
@@ -32,7 +34,7 @@ export default function RatesCard({ lang, t }: { lang: string; t: (k: string) =>
           <tr className="text-xs text-[#55605A]"><th className="py-1 text-start font-normal" /><th className="py-1 text-end font-normal">{t('buy')}</th><th className="py-1 text-end font-normal">{t('sell')}</th></tr>
         </thead>
         <tbody className="divide-y divide-[#E4E7E2]">
-          {codes.map((c) => {
+          {(all0 ? codes : codes.filter((c, i) => i < 4 || c === cur)).map((c) => {
             const r = fx.rates[c]
             const unit = r.buy < 1 ? 100 : 1
             return (
@@ -45,6 +47,7 @@ export default function RatesCard({ lang, t }: { lang: string; t: (k: string) =>
           })}
         </tbody>
       </table>
+      {!all0 && codes.length > 4 && <button onClick={() => setAll(true)} className="mt-2 h-10 w-full rounded-xl border border-[#C9CFC6] text-sm font-bold text-[#2B4521]">{t('show_all')}</button>}
       <p className="mt-2 text-[11px] leading-5 text-[#55605A]">
         {official ? t('rates_cbe') : t('rates_market')}{fx.as_of ? <> · <span dir="ltr">{fx.as_of}</span></> : null} · {t('egp')}
         {cross && <><br />{t('rates_cross')}</>}

@@ -111,6 +111,7 @@ export default function DriverClient() {
       <DriverMap me={pos} name={pick(me?.name, 'ar')} avatar={me?.avatar_path} open={board.open} mine={board.mine} />
       <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من الزبون.<br />مضمونة بتاخد نسبتها بس.</div>
       <CommissionDue id={did} />
+      <Link href="/share" className="flex h-12 items-center justify-center rounded-2xl border border-[#2B4521] bg-white text-sm font-bold text-[#2B4521]">شير واكسب: هات سواقين ومحلات وزباين وخد نصيبك</Link>
       <Alerts id={did} count={board.open.length} />
       <DriverLocation id={did} on={!!me?.is_available} onPos={setPos} />
       <AvatarPicker id={did} name={pick(me?.name, 'ar')} path={me?.avatar_path} onChange={loadMe} />

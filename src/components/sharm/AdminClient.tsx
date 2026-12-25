@@ -8,6 +8,7 @@ import { pick, type I18n } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
 import PlaceEditor from './PlaceEditor'
 import CommissionPanel from './CommissionPanel'
+import ReferralPanel from './ReferralPanel'
 
 const KINDS: Record<string, string> = { supermarket: 'سوبرماركت', pharmacy: 'صيدلية', restaurant: 'مطعم', cafe: 'كافيه', driver: 'سواق', trip_operator: 'منظم رحلات' }
 const STATUSES: Record<string, string> = { pending: 'منتظر التفعيل', active: 'شغال', paused: 'موقوف مؤقتاً', blocked: 'محظور' }
@@ -221,6 +222,8 @@ export default function AdminClient() {
       </section>
 
       <CommissionPanel />
+
+      <ReferralPanel />
 
       <PlaceEditor />
 

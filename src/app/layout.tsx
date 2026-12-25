@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   title: 'مضمونة — شرم الشيخ',
   description: 'مضمونة فكرة ابتدت في القاهرة، واخترنا شرم الشيخ للانطلاق. مشاوير، مطاعم، سوبرماركت وصيدليات، رحلات، ودليل وخريطة للمدينة. افتتاح تجريبي.',
   icons: { icon: '/favicon.ico', apple: '/apple-touch-icon.png' },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: 'مضمونة', statusBarStyle: 'default' },
 }
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#2B4521' }

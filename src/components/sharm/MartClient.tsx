@@ -8,10 +8,11 @@ import { ArrowRight, Globe, Minus, Plus, ShoppingBag, Store, Banknote } from 'lu
 import { sharmDb, pick, haversine, type Boot, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
 import { useMoney } from './useMoney'
+import { savedRef } from './ref'
 import TrackMap from './TrackMap'
 import { Avatar } from './Avatar'
 
-type Product = { id: string; brand?: I18n; name: I18n; size?: string; rx?: boolean; price: number }
+type Product = { id: string; brand?: I18n; name: I18n; size?: string; rx?: boolean; price: number; img?: string }
 type Category = { id: string; name: I18n; products: Product[] }
 type StoreRow = { id: string; name: I18n; is_available: boolean; products: number }
 
@@ -77,6 +78,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
     }
     try { localStorage.setItem(SAVED, JSON.stringify({ name: form.name, phone: form.phone, hotel: form.hotel, room: form.room })) } catch {}
     fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'order', id: (data as any).id }) }).catch(() => {})
+    if (savedRef()) sharmDb.rpc('sharm_ref_attach', { p_code: savedRef(), p_phone: form.phone }).then(() => {})
     setOrder({ ...(data as any), status: 'new' }); setCart({}); setStep('done')
   }
 
@@ -152,6 +154,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
               <div className="divide-y divide-[#E4E7E2] rounded-2xl bg-white">
                 {c.products.map((p) => (
                   <div key={p.id} className="flex items-center gap-3 p-3">
+                    {p.img && <img src={p.img} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl bg-white object-contain" />}
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold leading-5">{label(p)}</div>
                       <div className="text-xs text-[#55605A]">{p.size}</div>
@@ -172,6 +175,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
               </div>
             </section>
           ))}
+          {menu?.some((c) => c.products.some((p) => p.img)) && <p className="text-center text-[11px] text-[#55605A]" dir="ltr">Product photos: Open Food Facts (CC BY-SA)</p>}
           {count > 0 && (
             <button onClick={() => setStep('checkout')} className="fixed inset-x-4 bottom-4 z-50 mx-auto flex h-14 max-w-[30rem] items-center justify-between rounded-2xl bg-[#2B4521] px-4 text-white shadow-[0_6px_20px_rgba(0,0,0,.3)]">
               <span className="flex items-center gap-2 text-sm font-semibold"><ShoppingBag size={18} aria-hidden />{count} · {money(total)}</span>

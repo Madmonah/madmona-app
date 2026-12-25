@@ -61,7 +61,7 @@ export async function getWeather(lat: number, lng: number): Promise<Weather> {
   return out
 }
 
-export interface Trending { id: string; c: string; n: I18n; lat: number; lng: number; img?: string; v: number }
+export interface Trending { id: string; c: string; n: I18n; lat: number; lng: number; img?: string; v: number; free?: boolean }
 
 /** الأماكن الأكتر زيارة في آخر 7 أيام (ولو لسه مفيش زيارات: الأماكن اللي ليها صور ووصف). */
 export async function getTrending(limit = 12): Promise<Trending[]> {

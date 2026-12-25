@@ -8,6 +8,7 @@ import { ArrowRight, Car, ShoppingBag, Pill, UtensilsCrossed, Coffee, Ship, Glob
 import { pick, type Boot, type I18n } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
 import { useLang } from './useLang'
+import { captureRef, savedRef } from './ref'
 
 type Field = { code: string; label: I18n; hint?: I18n; type: string; stage?: string; options?: { v: string; l: I18n }[]; required: boolean }
 type Doc = { code: string; name: I18n; hint?: I18n; required: boolean; blocking: boolean; now?: boolean; status?: string }
@@ -31,6 +32,7 @@ export default function JoinClient({ boot }: { boot: Boot }) {
   const [err, setErr] = useState('')
 
   useEffect(() => {
+    captureRef()
     setKind(new URLSearchParams(window.location.search).get('kind') || '')
     db.rpc('sharm_signup_meta').then(({ data }) => setKinds((data as Kind[]) || []))
     db.auth.getSession().then(({ data }) => setEmail(data.session?.user?.email ?? null))
@@ -63,7 +65,7 @@ export default function JoinClient({ boot }: { boot: Boot }) {
 
   const submit = async () => {
     setBusy(true); setErr('')
-    const { error } = await db.rpc('sharm_signup', { p_kind: kind, p_data: { ...data, ...(loc || {}) } })
+    const { error } = await db.rpc('sharm_signup', { p_kind: kind, p_data: { ...data, ...(loc || {}), ref: savedRef() || undefined } })
     setBusy(false)
     if (error) {
       const m = error.message || ''

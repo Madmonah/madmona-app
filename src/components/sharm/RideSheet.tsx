@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { Minus, Plus, X, LocateFixed } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Place } from '@/lib/sharm'
 import { useMoney } from './useMoney'
+import { savedRef } from './ref'
 import TrackMap from './TrackMap'
 import { Avatar } from './Avatar'
 
@@ -53,6 +54,7 @@ export default function RideSheet({ boot, lang, t, place, usdRate, minUsd, onClo
     }
     try { const old = JSON.parse(localStorage.getItem(SAVED) || '{}'); localStorage.setItem(SAVED, JSON.stringify({ ...old, name: form.name, phone: form.phone, hotel: form.hotel })) } catch {}
     fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ride', id: (data as any).id }) }).catch(() => {})
+    if (savedRef()) sharmDb.rpc('sharm_ref_attach', { p_code: savedRef(), p_phone: form.phone }).then(() => {})
     const r = await sharmDb.rpc('sharm_ride', { p_id: (data as any).id })
     setRide(r.data || { id: (data as any).id, code: (data as any).code, status: 'searching', offers: [] })
   }

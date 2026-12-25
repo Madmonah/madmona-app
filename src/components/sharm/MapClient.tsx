@@ -10,6 +10,7 @@ import RideSheet from './RideSheet'
 import { useMoney } from './useMoney'
 import { loadLeaflet } from './leaflet'
 import { avatarPin } from './Avatar'
+import { captureRef } from './ref'
 
 export const COLORS: Record<string, string> = {
   sight: '#7A4E12', hotel: '#3D5A80', restaurant: '#9A3D0B', cafe: '#5B3F8C', supermarket: '#2B4521', shop: '#6B705C',
@@ -39,6 +40,7 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
   const carsRef = useRef<any>(null)
 
   useEffect(() => {
+    captureRef()
     sharmDb.rpc('sharm_places').then(({ data }) => setPlaces((data as Place[]) || []))
   }, [])
 

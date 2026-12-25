@@ -145,6 +145,7 @@ export default function StoreClient() {
       {store?.docs_due && <Link href={`/join?kind=${store?.kind}`} className="rounded-xl bg-[#FBE3E3] px-4 py-3 text-sm font-bold leading-6 text-[#8A1C1C] underline">ناقصك مستندات مطلوبة. ارفعها من هنا عشان تستقبل طلبات.</Link>}
       <div className="rounded-2xl bg-[#2B4521] px-4 py-3 text-sm font-semibold leading-6 text-white">فلوسك كاش كاملة من العميل.<br />مضمونة بتاخد نسبتها بس.</div>
       <CommissionDue id={sid} />
+      <Link href="/share" className="flex h-12 items-center justify-center rounded-2xl border border-[#2B4521] bg-white text-sm font-bold text-[#2B4521]">شير واكسب: هات سواقين ومحلات وزباين وخد نصيبك</Link>
       <Alerts id={sid} count={newCount} />
 
       {store?.status !== 'active' ? (

@@ -6,13 +6,14 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import {
   Car, ShoppingCart, UtensilsCrossed, ShoppingBag, Pill, Ship, MapPin, BookOpen,
-  Sun, Globe, Search, Home, Map as MapIcon, ListOrdered, User, Flame, Maximize2,
+  Sun, Globe, Search, Flame, Maximize2, QrCode,
 } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Weather, type Place, type Trending } from '@/lib/sharm'
 import { useLang } from './useLang'
 import { COLORS, loadLeaflet } from './MapClient'
 import SharmLogo from './SharmLogo'
 import RatesCard from './RatesCard'
+import BottomNav from './BottomNav'
 
 const ICONS: Record<string, any> = { car: Car, cart: ShoppingCart, food: UtensilsCrossed, bag: ShoppingBag, pill: Pill, ship: Ship }
 const TILE = 'flex h-[96px] flex-col items-center justify-center gap-1 rounded-2xl bg-white px-1 text-center text-[13px] font-semibold leading-5 text-[#16201A] shadow-[0_1px_6px_rgba(22,32,26,.08)] active:scale-[.98]'
@@ -65,18 +66,18 @@ export default function HomeClient({ boot, weather, trending }: { boot: Boot; we
         <p className="mt-3 text-[13px] leading-6 text-[#DCE6D6]">{t('tagline')}</p>
       </header>
 
-      {trending.length > 0 && (
+      {trending.filter((p, i) => p.img && trending.findIndex((q) => String((q.n as any)?.en || (q.n as any)?.ar).toLowerCase() === String((p.n as any)?.en || (p.n as any)?.ar).toLowerCase()) === i).length > 0 && (
         <section className="bg-[#2B4521] pb-5">
           <h2 className="flex items-center gap-1.5 px-4 pb-2 text-sm font-bold text-white"><Flame size={16} className="text-[#FFB36B]" aria-hidden />{t('trending')}</h2>
           <div className="flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
-            {trending.map((p) => (
-              <Link key={p.id} href={`/map?p=${p.id}`} className="relative h-[124px] w-[164px] shrink-0 snap-start overflow-hidden rounded-2xl"
-                style={{ background: p.img ? '#16201A' : `linear-gradient(135deg, ${COLORS[p.c] || '#55605A'}, #16201A)` }}>
-                {p.img && <img src={p.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
-                <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                <span className="absolute inset-x-2.5 bottom-2 text-start">
-                  <span className="block truncate text-[13px] font-bold text-white">{pick(p.n, lang)}</span>
-                  <span className="block truncate text-[11px] text-white/85">{pick(boot.categories.find((c) => c.code === p.c)?.name, lang)}</span>
+            {trending.filter((p, i) => p.img && trending.findIndex((q) => String((q.n as any)?.en || (q.n as any)?.ar).toLowerCase() === String((p.n as any)?.en || (p.n as any)?.ar).toLowerCase()) === i).map((p) => (
+              <Link key={p.id} href={`/map?p=${p.id}`} className="relative h-[168px] w-[212px] shrink-0 snap-start overflow-hidden rounded-3xl bg-[#16201A]">
+                <img src={p.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-transparent" />
+                {p.free && <span className="absolute start-2.5 top-2.5 rounded-full bg-[#FA8125] px-2.5 text-[11px] font-bold leading-6 text-[#16201A]">{t('free')}</span>}
+                <span className="absolute inset-x-3 bottom-2.5 text-start">
+                  <span className="block truncate text-[15px] font-bold text-white">{pick(p.n, lang)}</span>
+                  <span className="block truncate text-xs text-white/85">{pick(boot.categories.find((c) => c.code === p.c)?.name, lang)}</span>
                 </span>
               </Link>
             ))}
@@ -134,22 +135,18 @@ export default function HomeClient({ boot, weather, trending }: { boot: Boot; we
 
         <RatesCard lang={lang} t={t} />
 
-        <button onClick={soon} className="flex items-center gap-3 rounded-2xl bg-[#2B4521] p-4 text-start text-white">
-          <span className="flex-1">
-            <span className="block text-[15px] font-bold">{t('promo_title')}</span>
-            <span className="block text-xs leading-5 text-[#DCE6D6]">{t('promo_sub')}</span>
+        <Link href="/share" className="flex items-center gap-3 rounded-3xl bg-[#2B4521] p-4 text-start text-white">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15"><QrCode size={26} aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-bold">{t('share_title')}</span>
+            <span className="block text-xs leading-5 text-[#DCE6D6]">{t('share_cta')}</span>
           </span>
-          <span className="whitespace-nowrap rounded-xl bg-[#FA8125] px-4 py-3 text-[13px] font-bold text-[#16201A]">{t('soon')}</span>
-        </button>
+          <span className="whitespace-nowrap rounded-xl bg-[#FA8125] px-4 py-3 text-[13px] font-bold text-[#16201A]">{t('share_make')}</span>
+        </Link>
         <Link href="/join" className="flex h-12 items-center justify-center rounded-2xl border border-[#C9CFC6] bg-white text-sm font-bold text-[#2B4521]">{t('join_cta')}</Link>
       </main>
 
-      <nav className="sticky bottom-0 z-[1100] grid grid-cols-4 border-t border-[#E4E7E2] bg-white">
-        <Link href="/" className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-[#2B4521]"><Home size={22} aria-hidden />{t('nav_home')}</Link>
-        <Link href="/map" className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#55605A]"><MapIcon size={22} aria-hidden />{t('nav_map')}</Link>
-        <button onClick={soon} className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#55605A]"><ListOrdered size={22} aria-hidden />{t('nav_orders')}</button>
-        <button onClick={soon} className="flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#55605A]"><User size={22} aria-hidden />{t('nav_account')}</button>
-      </nav>
+      <BottomNav t={t} active="/" />
 
       {toast && (
         <div role="status" className="fixed inset-x-0 bottom-20 z-[1200] mx-auto w-fit rounded-full bg-[#16201A] px-5 py-2 text-sm font-bold text-white">{t('soon')}</div>
