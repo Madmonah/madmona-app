@@ -1,5 +1,5 @@
-// النسخة القديمة من التطبيق كانت مسجّلة service worker بيخزّن صفحات اتمسحت.
-// الملف ده بيمسح الكاش القديم ويلغي نفسه عند كل زائر قديم.
+// The old app registered a service worker that cached pages which no longer exist.
+// This file clears those caches and unregisters itself for every returning visitor.
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
