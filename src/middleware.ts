@@ -192,5 +192,5 @@ export async function middleware(req: NextRequest) {
 
 // يشتغل على الجذر (لكشف الـ subdomain) وعلى /admin (للحارس) وعلى /api/admin (حارس الـAPI)
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|soft-opening.html|.*\\.(?:png|jpg|jpeg|gif|svg|ico|webp|woff2?)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|soft-opening.html|sharm-map.html|.*\\.(?:png|jpg|jpeg|gif|svg|ico|webp|woff2?)$).*)'],
 }
