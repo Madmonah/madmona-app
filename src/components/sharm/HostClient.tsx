@@ -81,6 +81,7 @@ export default function HostClient() {
   const login = () => db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/host` } })
   const setStatus = async (id: string, status: string) => {
     const { error } = await db.rpc('sharm_rental_set_status', { p_provider: pid, p_id: id, p_status: status })
+    if (!error) fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'c_rental', id: id }) }).catch(() => {})
     setMsg(error ? say(error.message) : ''); load()
   }
   const toggle = async (x: any) => { await db.rpc(agency ? 'sharm_offer_set_active' : 'sharm_listing_set_active', { p_provider: pid, p_id: x.id, p_on: !x.active }); load() }

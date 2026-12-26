@@ -61,6 +61,7 @@ export default function DriverClient() {
   const run = async (fn: string, args: any) => {
     setErr('')
     const { error } = await db.rpc(fn, args)
+    if (!error && args?.p_ride) fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'c_ride', id: args.p_ride }) }).catch(() => {})
     if (error) setErr(error.message.includes('ride_taken') ? 'الطلب ده سواق تاني أخده.' : error.message.includes('docs_required') ? 'ارفع مستنداتك الأول عشان تقبل طلبات جديدة.' : error.message.includes('driver_not_active') ? 'حسابك موقوف.' : error.message)
     loadBoard(); loadMe()
   }

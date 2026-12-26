@@ -27,23 +27,25 @@ export async function GET() {
 export async function POST(req: Request) {
   if (!(SB && KEY && PUB && PRIV)) return NextResponse.json({ sent: 0, configured: false })
   const b = await req.json().catch(() => null)
-  if (!b || !['order', 'delivery', 'ride', 'rental'].includes(b.kind) || !UUID.test(String(b.id))) return NextResponse.json({ sent: 0 }, { status: 400 })
-  const claim = b.kind === 'rental' ? await rpc('sharm_push_claim_rental', { p_id: b.id }) : await rpc('sharm_push_claim', { p_kind: b.kind, p_id: b.id })
+  if (!b || !['order', 'delivery', 'ride', 'rental', 'c_order', 'c_ride', 'c_rental'].includes(b.kind) || !UUID.test(String(b.id))) return NextResponse.json({ sent: 0 }, { status: 400 })
+  const claim = String(b.kind).startsWith('c_') ? await rpc('sharm_push_claim_customer', { p_kind: String(b.kind).slice(2), p_id: b.id }) : b.kind === 'rental' ? await rpc('sharm_push_claim_rental', { p_id: b.id }) : await rpc('sharm_push_claim', { p_kind: b.kind, p_id: b.id })
   if (!claim?.subs?.length) return NextResponse.json({ sent: 0 })
+  const toCustomer = String(b.kind).startsWith('c_')
 
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const webpush = require('web-push')
   const mail = process.env.VAPID_EMAIL || 'madmona@madmonacairo.com'
   webpush.setVapidDetails(mail.startsWith('mailto:') ? mail : `mailto:${mail}`, PUB, PRIV)
-  const payload = JSON.stringify({ title: claim.title, body: claim.body, url: claim.url })
+  // للزبون: كل موبايل بياخد النص بلغته. لمقدم الخدمة: الإشعار بيفضل ظاهر لحد ما يفتحه.
+  const payloadFor = (s: any) => JSON.stringify(toCustomer ? { title: s.title, body: s.body, url: claim.url } : { title: claim.title, body: claim.body, url: claim.url, sticky: true })
   let sent = 0
   await Promise.all(claim.subs.map(async (s: any) => {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 300, urgency: 'high' })
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payloadFor(s), { TTL: 300, urgency: 'high' })
       sent++
     } catch (e: any) {
       // الاشتراك اتلغى من الموبايل: نشيله
-      if (e?.statusCode === 404 || e?.statusCode === 410) await rpc('sharm_push_remove', { p_endpoint: s.endpoint })
+      if (e?.statusCode === 404 || e?.statusCode === 410) await rpc(toCustomer ? 'sharm_push_remove_customer' : 'sharm_push_remove', { p_endpoint: s.endpoint })
     }
   }))
   return NextResponse.json({ sent })

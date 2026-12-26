@@ -14,6 +14,7 @@ import { COLORS, loadLeaflet } from './MapClient'
 import SharmLogo from './SharmLogo'
 import RatesCard from './RatesCard'
 import BottomNav from './BottomNav'
+import NotifyMe from './NotifyMe'
 
 const ICONS: Record<string, any> = { car: Car, cart: ShoppingCart, food: UtensilsCrossed, bag: ShoppingBag, pill: Pill, ship: Ship, bed: BedDouble, key: KeyRound }
 // لون لكل خدمة عشان العين تميّزها بسرعة
@@ -113,6 +114,7 @@ export default function HomeClient({ boot, weather, trending }: { boot: Boot; we
       </div>
 
       <main className="flex flex-1 flex-col gap-6 pb-6 pt-5">
+        <div className="px-4 empty:hidden"><NotifyMe t={t} lang={lang} /></div>
         <section className="mx-4 grid grid-cols-4 gap-x-1 gap-y-3 rounded-3xl bg-white px-2 py-4 shadow-[0_2px_12px_rgba(22,32,26,.06)]">
           {[...boot.services].sort((a, b) => Number(!!b.config?.href) - Number(!!a.config?.href)).filter((s) => s.config?.href)
             .map((s) => tile(s.code, s.icon || 'cart', ICONS[s.icon || ''] || ShoppingBag, pick(s.name, lang), s.config!.href))}

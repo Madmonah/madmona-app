@@ -7,6 +7,7 @@ import { Minus, Plus, X, LocateFixed } from 'lucide-react'
 import { sharmDb, pick, type Boot, type Place } from '@/lib/sharm'
 import { useMoney } from './useMoney'
 import { attachRef } from './ref'
+import NotifyMe from './NotifyMe'
 import TrackMap from './TrackMap'
 import { Avatar } from './Avatar'
 
@@ -118,6 +119,7 @@ export default function RideSheet({ boot, lang, t, place, usdRate, minUsd, onClo
               </div>
             )}
             <TrackMap driver={ride.driver} from={ride.pickup} to={ride.dropoff} />
+            <NotifyMe t={t} lang={lang} phone={form.phone} />
             {ride.status === 'searching' && ride.no_driver && <p className="rounded-xl bg-[#FDE7D3] px-3 py-2 text-xs font-bold leading-5 text-[#7A3A05]">{t('no_driver')}</p>}
             {ride.status === 'searching' && <button onClick={raise} className="h-11 rounded-xl border border-[#2B4521] text-sm font-bold text-[#2B4521]">{t('raise_offer')} · <span dir="ltr">{Number(ride.offered_fare) + 1} {cur(ride)}</span></button>}
             {ride.status === 'searching' && ride.offers?.length > 0 && (

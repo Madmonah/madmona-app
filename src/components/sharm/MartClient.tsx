@@ -9,6 +9,7 @@ import { sharmDb, pick, haversine, type Boot, type I18n } from '@/lib/sharm'
 import { useLang } from './useLang'
 import { useMoney } from './useMoney'
 import { attachRef } from './ref'
+import NotifyMe from './NotifyMe'
 import TrackMap from './TrackMap'
 import { Avatar } from './Avatar'
 
@@ -238,6 +239,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
             <div className="mt-2 text-xs text-[#DCE6D6]">{t('order_code')}</div>
             <div className="text-3xl font-bold tracking-widest" dir="ltr">{order.code}</div>
           </section>
+          <NotifyMe t={t} lang={lang} phone={form.phone} />
           <section className="rounded-2xl bg-white p-4">
             <div className="text-xs text-[#55605A]">{t('order_status')}</div>
             <div className="mt-1 text-base font-bold">{t(`st_${order.status}`)}</div>

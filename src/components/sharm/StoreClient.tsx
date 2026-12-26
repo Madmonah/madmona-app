@@ -77,6 +77,7 @@ export default function StoreClient() {
   }
   const setStatus = async (id: string, status: string) => {
     const { error } = await db.rpc('sharm_store_set_order_status', { p_order: id, p_status: status })
+    if (!error) fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'c_order', id: id }) }).catch(() => {})
     if (error) setErr(error.message.includes('docs_required') ? 'ارفع مستنداتك الأول عشان تقبل طلبات جديدة.' : error.message.includes('order_with_driver') ? 'الأوردر مع السواق دلوقتي.' : error.message); else { if (status === 'accepted') fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'delivery', id: id }) }).catch(() => {}); loadOrders() }
   }
   const saveProduct = async (p: any, raw: string, available: boolean) => {

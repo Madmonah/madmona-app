@@ -10,6 +10,7 @@ import { useLang } from './useLang'
 import { useMoney } from './useMoney'
 import PageShell from './PageShell'
 import { attachRef } from './ref'
+import NotifyMe from './NotifyMe'
 
 export const listingPhoto = (path: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/listings/${path}`
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
@@ -114,6 +115,7 @@ export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay'
       {mine.length > 0 && (
         <section className="rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]">
           <h2 className="text-base font-bold">{t('my_bookings')}</h2>
+          <div className="mt-2"><NotifyMe t={t} lang={lang} phone={form.phone} /></div>
           <div className="mt-1 divide-y divide-[#EEF0EC]">
             {mine.map((b) => (
               <div key={b.id} data-booking={b.status} className="py-3 text-sm">
