@@ -15,8 +15,10 @@ type Pt = { lat?: number; lng?: number; avatar?: string; seen_sec?: number } | n
 const dot = (bg: string, label: string) =>
   `<div style="width:26px;height:26px;border-radius:50%;background:${bg};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;font:700 12px sans-serif">${label}</div>`
 
-export default function TrackMap({ driver, from, to, status, t, note }: {
+export default function TrackMap({ driver, from, to, status, t, note, toStore }: {
   driver: Pt; from?: Pt; to?: Pt; status?: string; t: (k: string) => string; note?: string
+  /** توصيل طلب: بعد القبول السواق رايح المحل الأول مش للزبون */
+  toStore?: boolean
 }) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<any>(null)
@@ -85,6 +87,7 @@ export default function TrackMap({ driver, from, to, status, t, note }: {
   const msg = note
     || (status === 'searching' ? t('trk_wait_driver')
       : live && !d ? t('trk_no_loc')
+      : status === 'accepted' && toStore ? t('trk_to_store')
       : live && eta ? fill(status === 'started' ? 'trk_to_dest' : 'trk_driver_to_you')
       : '')
 

@@ -90,7 +90,7 @@ function RideBlock({ ride, t, lang, onChange, step }: { ride: any; t: T; lang: s
           {dr.phone && !dead && <a href={`tel:${dr.phone}`} className={`${CALL} mt-3`}><Phone size={17} aria-hidden />{t('call_driver')} · <span dir="ltr">{dr.phone}</span></a>}
         </div>
       )}
-      {!dead && <TrackMap driver={dr} from={ride.pickup} to={ride.dropoff} status={ride.status} t={t} />}
+      {!dead && <TrackMap driver={dr} from={ride.pickup} to={ride.dropoff} status={ride.status} t={t} toStore={!!ride.order_id} />}
       {ride.status === 'searching' && (
         <>
           {ride.no_driver && <p className="rounded-xl bg-[#FDE7D3] px-3 py-2 text-xs font-bold leading-5 text-[#7A3A05]">{t('no_driver')}</p>}
