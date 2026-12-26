@@ -120,7 +120,7 @@ export default function HomeClient({ boot, weather, trending }: { boot: Boot; we
             .map((s) => tile(s.code, s.icon || 'cart', ICONS[s.icon || ''] || ShoppingBag, pick(s.name, lang), s.config!.href))}
           {tile('places', 'pin', MapPin, t('tile_places'), '/map', String(boot.place_count))}
           {boot.services.filter((s) => !s.config?.href).map((s) => tile(s.code, s.icon || 'cart', ICONS[s.icon || ''] || ShoppingBag, pick(s.name, lang)))}
-          {tile('guide', 'book', BookOpen, t('tile_guide'))}
+          {tile('guide', 'book', BookOpen, t('tile_guide'), '/guide')}
         </section>
 
         {cards.length > 0 && (

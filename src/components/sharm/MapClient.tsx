@@ -56,6 +56,9 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
   useEffect(() => {
     const qp = new URLSearchParams(window.location.search).get('q')
     if (qp) { setQ(qp); setList(true) }
+    // لينك مباشر لتصنيف: /map?c=pharmacy أو /map?c=free
+    const cp = new URLSearchParams(window.location.search).get('c')
+    if (cp && (cp === 'free' || boot.categories.some((c) => c.code === cp))) setCat(cp)
     sharmDb.rpc('sharm_places').then(({ data }) => setPlaces((data as Place[]) || []))
   }, [])
 
