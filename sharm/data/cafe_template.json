@@ -1,131 +1,131 @@
 {
-  "_order": ["ar", "en", "ru", "uk", "it", "de", "pl", "zh", "ja"],
+  "_order": ["ar", "en", "ru", "uk", "it", "de", "pl", "zh", "ja", "es"],
   "sections": [
     {
       "code": "coffee",
-      "name": ["قهوة", "Coffee", "Кофе", "Кава", "Caffè", "Kaffee", "Kawa", "咖啡", "コーヒー"],
+      "name": ["قهوة", "Coffee", "Кофе", "Кава", "Caffè", "Kaffee", "Kawa", "咖啡", "コーヒー", "Café"],
       "items": [
-        ["إسبريسو", "Espresso", "Эспрессо", "Еспресо", "Espresso", "Espresso", "Espresso", "意式浓缩", "エスプレッソ"],
-        ["دبل إسبريسو", "Double espresso", "Двойной эспрессо", "Подвійний еспресо", "Espresso doppio", "Doppelter Espresso", "Podwójne espresso", "双份浓缩", "ダブルエスプレッソ"],
-        ["أمريكانو", "Americano", "Американо", "Американо", "Americano", "Americano", "Americano", "美式咖啡", "アメリカーノ"],
-        ["كابتشينو", "Cappuccino", "Капучино", "Капучино", "Cappuccino", "Cappuccino", "Cappuccino", "卡布奇诺", "カプチーノ"],
-        ["لاتيه", "Latte", "Латте", "Лате", "Caffè latte", "Latte", "Latte", "拿铁", "ラテ"],
-        ["فلات وايت", "Flat white", "Флэт уайт", "Флет вайт", "Flat white", "Flat White", "Flat white", "澳白", "フラットホワイト"],
-        ["موكا", "Mocha", "Мокка", "Мока", "Mocaccino", "Mokka", "Mocha", "摩卡", "カフェモカ"],
-        ["ماكياتو", "Macchiato", "Макиато", "Макіато", "Macchiato", "Macchiato", "Macchiato", "玛奇朵", "マキアート"],
-        ["قهوة تركي", "Turkish coffee", "Кофе по-турецки", "Кава по-турецьки", "Caffè turco", "Türkischer Kaffee", "Kawa po turecku", "土耳其咖啡", "トルココーヒー"],
-        ["قهوة فرنساوي", "French coffee", "Французский кофе", "Французька кава", "Caffè alla francese", "Französischer Kaffee", "Kawa po francusku", "法式咖啡", "フレンチコーヒー"],
-        ["نسكافيه", "Instant coffee", "Растворимый кофе", "Розчинна кава", "Caffè solubile", "Instantkaffee", "Kawa rozpuszczalna", "速溶咖啡", "インスタントコーヒー"]
+        ["إسبريسو", "Espresso", "Эспрессо", "Еспресо", "Espresso", "Espresso", "Espresso", "意式浓缩", "エスプレッソ", "Espresso"],
+        ["دبل إسبريسو", "Double espresso", "Двойной эспрессо", "Подвійний еспресо", "Espresso doppio", "Doppelter Espresso", "Podwójne espresso", "双份浓缩", "ダブルエスプレッソ", "Espresso doble"],
+        ["أمريكانو", "Americano", "Американо", "Американо", "Americano", "Americano", "Americano", "美式咖啡", "アメリカーノ", "Americano"],
+        ["كابتشينو", "Cappuccino", "Капучино", "Капучино", "Cappuccino", "Cappuccino", "Cappuccino", "卡布奇诺", "カプチーノ", "Capuchino"],
+        ["لاتيه", "Latte", "Латте", "Лате", "Caffè latte", "Latte", "Latte", "拿铁", "ラテ", "Café latte"],
+        ["فلات وايت", "Flat white", "Флэт уайт", "Флет вайт", "Flat white", "Flat White", "Flat white", "澳白", "フラットホワイト", "Flat white"],
+        ["موكا", "Mocha", "Мокка", "Мока", "Mocaccino", "Mokka", "Mocha", "摩卡", "カフェモカ", "Moca"],
+        ["ماكياتو", "Macchiato", "Макиато", "Макіато", "Macchiato", "Macchiato", "Macchiato", "玛奇朵", "マキアート", "Macchiato"],
+        ["قهوة تركي", "Turkish coffee", "Кофе по-турецки", "Кава по-турецьки", "Caffè turco", "Türkischer Kaffee", "Kawa po turecku", "土耳其咖啡", "トルココーヒー", "Café turco"],
+        ["قهوة فرنساوي", "French coffee", "Французский кофе", "Французька кава", "Caffè alla francese", "Französischer Kaffee", "Kawa po francusku", "法式咖啡", "フレンチコーヒー", "Café francés"],
+        ["نسكافيه", "Instant coffee", "Растворимый кофе", "Розчинна кава", "Caffè solubile", "Instantkaffee", "Kawa rozpuszczalna", "速溶咖啡", "インスタントコーヒー", "Nescafé"]
       ]
     },
     {
       "code": "hot",
-      "name": ["مشروبات ساخنة", "Hot drinks", "Горячие напитки", "Гарячі напої", "Bevande calde", "Heiße Getränke", "Gorące napoje", "热饮", "ホットドリンク"],
+      "name": ["مشروبات ساخنة", "Hot drinks", "Горячие напитки", "Гарячі напої", "Bevande calde", "Heiße Getränke", "Gorące napoje", "热饮", "ホットドリンク", "Bebidas calientes"],
       "items": [
-        ["شاي", "Tea", "Чай", "Чай", "Tè", "Tee", "Herbata", "红茶", "紅茶"],
-        ["شاي بالنعناع", "Mint tea", "Чай с мятой", "Чай з м'ятою", "Tè alla menta", "Tee mit Minze", "Herbata z miętą", "薄荷茶", "ミントティー"],
-        ["شاي أخضر", "Green tea", "Зелёный чай", "Зелений чай", "Tè verde", "Grüner Tee", "Zielona herbata", "绿茶", "緑茶"],
-        ["شاي بلبن", "Tea with milk", "Чай с молоком", "Чай з молоком", "Tè con latte", "Tee mit Milch", "Herbata z mlekiem", "奶茶", "ミルクティー"],
-        ["هوت شوكليت", "Hot chocolate", "Горячий шоколад", "Гарячий шоколад", "Cioccolata calda", "Heiße Schokolade", "Gorąca czekolada", "热巧克力", "ホットチョコレート"],
-        ["سحلب", "Sahlab (warm milk pudding drink)", "Сахлаб (тёплый молочный напиток)", "Сахлаб (теплий молочний напій)", "Sahlab (bevanda calda al latte)", "Sahlab (warmes Milchgetränk)", "Sahlab (ciepły napój mleczny)", "萨赫拉布（热牛奶饮品）", "サハラブ（温かいミルクドリンク）"],
-        ["ينسون", "Anise tea", "Анисовый чай", "Анісовий чай", "Tisana all'anice", "Anistee", "Herbata anyżowa", "茴香茶", "アニスティー"],
-        ["كركديه سخن", "Hot hibiscus tea", "Горячий каркаде", "Гарячий каркаде", "Karkadè caldo", "Heißer Hibiskustee", "Gorący hibiskus", "热洛神花茶", "ホットハイビスカスティー"],
-        ["قرفة بلبن", "Cinnamon milk", "Молоко с корицей", "Молоко з корицею", "Latte alla cannella", "Zimtmilch", "Mleko z cynamonem", "肉桂牛奶", "シナモンミルク"],
-        ["أعشاب", "Herbal tea", "Травяной чай", "Трав'яний чай", "Tisana", "Kräutertee", "Herbata ziołowa", "花草茶", "ハーブティー"]
+        ["شاي", "Tea", "Чай", "Чай", "Tè", "Tee", "Herbata", "红茶", "紅茶", "Té"],
+        ["شاي بالنعناع", "Mint tea", "Чай с мятой", "Чай з м'ятою", "Tè alla menta", "Tee mit Minze", "Herbata z miętą", "薄荷茶", "ミントティー", "Té con menta"],
+        ["شاي أخضر", "Green tea", "Зелёный чай", "Зелений чай", "Tè verde", "Grüner Tee", "Zielona herbata", "绿茶", "緑茶", "Té verde"],
+        ["شاي بلبن", "Tea with milk", "Чай с молоком", "Чай з молоком", "Tè con latte", "Tee mit Milch", "Herbata z mlekiem", "奶茶", "ミルクティー", "Té con leche"],
+        ["هوت شوكليت", "Hot chocolate", "Горячий шоколад", "Гарячий шоколад", "Cioccolata calda", "Heiße Schokolade", "Gorąca czekolada", "热巧克力", "ホットチョコレート", "Chocolate caliente"],
+        ["سحلب", "Sahlab (warm milk pudding drink)", "Сахлаб (тёплый молочный напиток)", "Сахлаб (теплий молочний напій)", "Sahlab (bevanda calda al latte)", "Sahlab (warmes Milchgetränk)", "Sahlab (ciepły napój mleczny)", "萨赫拉布（热牛奶饮品）", "サハラブ（温かいミルクドリンク）", "Sahlab (bebida caliente de leche)"],
+        ["ينسون", "Anise tea", "Анисовый чай", "Анісовий чай", "Tisana all'anice", "Anistee", "Herbata anyżowa", "茴香茶", "アニスティー", "Infusión de anís"],
+        ["كركديه سخن", "Hot hibiscus tea", "Горячий каркаде", "Гарячий каркаде", "Karkadè caldo", "Heißer Hibiskustee", "Gorący hibiskus", "热洛神花茶", "ホットハイビスカスティー", "Hibisco caliente"],
+        ["قرفة بلبن", "Cinnamon milk", "Молоко с корицей", "Молоко з корицею", "Latte alla cannella", "Zimtmilch", "Mleko z cynamonem", "肉桂牛奶", "シナモンミルク", "Canela con leche"],
+        ["أعشاب", "Herbal tea", "Травяной чай", "Трав'яний чай", "Tisana", "Kräutertee", "Herbata ziołowa", "花草茶", "ハーブティー", "Infusión de hierbas"]
       ]
     },
     {
       "code": "iced_coffee",
-      "name": ["قهوة مثلجة", "Iced coffee", "Холодный кофе", "Холодна кава", "Caffè freddo", "Eiskaffee", "Kawa mrożona", "冰咖啡", "アイスコーヒー"],
+      "name": ["قهوة مثلجة", "Iced coffee", "Холодный кофе", "Холодна кава", "Caffè freddo", "Eiskaffee", "Kawa mrożona", "冰咖啡", "アイスコーヒー", "Café helado"],
       "items": [
-        ["آيس لاتيه", "Iced latte", "Айс латте", "Айс лате", "Latte freddo", "Iced Latte", "Mrożone latte", "冰拿铁", "アイスラテ"],
-        ["آيس أمريكانو", "Iced americano", "Айс американо", "Айс американо", "Americano freddo", "Iced Americano", "Mrożone americano", "冰美式", "アイスアメリカーノ"],
-        ["آيس موكا", "Iced mocha", "Айс мокка", "Айс мока", "Mocaccino freddo", "Iced Mokka", "Mrożona mocha", "冰摩卡", "アイスモカ"],
-        ["فرابيه", "Frappé", "Фраппе", "Фрапе", "Frappé", "Frappé", "Frappé", "法拉沛", "フラッペ"],
-        ["كولد برو", "Cold brew", "Колд брю", "Колд брю", "Cold brew", "Cold Brew", "Cold brew", "冷萃咖啡", "コールドブリュー"]
+        ["آيس لاتيه", "Iced latte", "Айс латте", "Айс лате", "Latte freddo", "Iced Latte", "Mrożone latte", "冰拿铁", "アイスラテ", "Latte helado"],
+        ["آيس أمريكانو", "Iced americano", "Айс американо", "Айс американо", "Americano freddo", "Iced Americano", "Mrożone americano", "冰美式", "アイスアメリカーノ", "Americano helado"],
+        ["آيس موكا", "Iced mocha", "Айс мокка", "Айс мока", "Mocaccino freddo", "Iced Mokka", "Mrożona mocha", "冰摩卡", "アイスモカ", "Moca helado"],
+        ["فرابيه", "Frappé", "Фраппе", "Фрапе", "Frappé", "Frappé", "Frappé", "法拉沛", "フラッペ", "Frappé"],
+        ["كولد برو", "Cold brew", "Колд брю", "Колд брю", "Cold brew", "Cold Brew", "Cold brew", "冷萃咖啡", "コールドブリュー", "Cold brew"]
       ]
     },
     {
       "code": "cold",
-      "name": ["مشروبات باردة", "Cold drinks", "Холодные напитки", "Холодні напої", "Bevande fredde", "Kalte Getränke", "Zimne napoje", "冷饮", "コールドドリンク"],
+      "name": ["مشروبات باردة", "Cold drinks", "Холодные напитки", "Холодні напої", "Bevande fredde", "Kalte Getränke", "Zimne napoje", "冷饮", "コールドドリンク", "Bebidas frías"],
       "items": [
-        ["مياه معدنية صغيرة", "Small mineral water", "Минеральная вода (малая)", "Мінеральна вода (мала)", "Acqua minerale piccola", "Mineralwasser klein", "Woda mineralna mała", "小瓶矿泉水", "ミネラルウォーター（小）"],
-        ["مياه معدنية كبيرة", "Large mineral water", "Минеральная вода (большая)", "Мінеральна вода (велика)", "Acqua minerale grande", "Mineralwasser groß", "Woda mineralna duża", "大瓶矿泉水", "ミネラルウォーター（大）"],
-        ["مياه فوّارة", "Sparkling water", "Газированная вода", "Газована вода", "Acqua frizzante", "Sprudelwasser", "Woda gazowana", "气泡水", "炭酸水"],
-        ["مشروب غازي", "Soft drink", "Газированный напиток", "Газований напій", "Bibita gassata", "Softdrink", "Napój gazowany", "汽水", "ソフトドリンク"],
-        ["آيس تي", "Iced tea", "Холодный чай", "Холодний чай", "Tè freddo", "Eistee", "Herbata mrożona", "冰茶", "アイスティー"],
-        ["موهيتو من غير كحول", "Virgin mojito", "Безалкогольный мохито", "Безалкогольний мохіто", "Mojito analcolico", "Alkoholfreier Mojito", "Mojito bezalkoholowe", "无酒精莫吉托", "ノンアルコールモヒート"],
-        ["ليمون بالنعناع", "Lemon with mint", "Лимонад с мятой", "Лимонад з м'ятою", "Limonata alla menta", "Minz-Limonade", "Lemoniada z miętą", "薄荷柠檬水", "ミントレモネード"],
-        ["كركديه ساقع", "Iced hibiscus", "Холодный каркаде", "Холодний каркаде", "Karkadè freddo", "Kalter Hibiskustee", "Mrożony hibiskus", "冰洛神花茶", "アイスハイビスカスティー"],
-        ["مشروب طاقة", "Energy drink", "Энергетический напиток", "Енергетичний напій", "Energy drink", "Energydrink", "Napój energetyczny", "能量饮料", "エナジードリンク"]
+        ["مياه معدنية صغيرة", "Small mineral water", "Минеральная вода (малая)", "Мінеральна вода (мала)", "Acqua minerale piccola", "Mineralwasser klein", "Woda mineralna mała", "小瓶矿泉水", "ミネラルウォーター（小）", "Agua mineral pequeña"],
+        ["مياه معدنية كبيرة", "Large mineral water", "Минеральная вода (большая)", "Мінеральна вода (велика)", "Acqua minerale grande", "Mineralwasser groß", "Woda mineralna duża", "大瓶矿泉水", "ミネラルウォーター（大）", "Agua mineral grande"],
+        ["مياه فوّارة", "Sparkling water", "Газированная вода", "Газована вода", "Acqua frizzante", "Sprudelwasser", "Woda gazowana", "气泡水", "炭酸水", "Agua con gas"],
+        ["مشروب غازي", "Soft drink", "Газированный напиток", "Газований напій", "Bibita gassata", "Softdrink", "Napój gazowany", "汽水", "ソフトドリンク", "Refresco"],
+        ["آيس تي", "Iced tea", "Холодный чай", "Холодний чай", "Tè freddo", "Eistee", "Herbata mrożona", "冰茶", "アイスティー", "Té helado"],
+        ["موهيتو من غير كحول", "Virgin mojito", "Безалкогольный мохито", "Безалкогольний мохіто", "Mojito analcolico", "Alkoholfreier Mojito", "Mojito bezalkoholowe", "无酒精莫吉托", "ノンアルコールモヒート", "Mojito sin alcohol"],
+        ["ليمون بالنعناع", "Lemon with mint", "Лимонад с мятой", "Лимонад з м'ятою", "Limonata alla menta", "Minz-Limonade", "Lemoniada z miętą", "薄荷柠檬水", "ミントレモネード", "Limonada con menta"],
+        ["كركديه ساقع", "Iced hibiscus", "Холодный каркаде", "Холодний каркаде", "Karkadè freddo", "Kalter Hibiskustee", "Mrożony hibiskus", "冰洛神花茶", "アイスハイビスカスティー", "Hibisco frío"],
+        ["مشروب طاقة", "Energy drink", "Энергетический напиток", "Енергетичний напій", "Energy drink", "Energydrink", "Napój energetyczny", "能量饮料", "エナジードリンク", "Bebida energética"]
       ]
     },
     {
       "code": "juice",
-      "name": ["عصائر فريش", "Fresh juices", "Свежевыжатые соки", "Свіжі соки", "Succhi freschi", "Frische Säfte", "Świeże soki", "鲜榨果汁", "フレッシュジュース"],
+      "name": ["عصائر فريش", "Fresh juices", "Свежевыжатые соки", "Свіжі соки", "Succhi freschi", "Frische Säfte", "Świeże soki", "鲜榨果汁", "フレッシュジュース", "Zumos naturales"],
       "items": [
-        ["عصير برتقال", "Orange juice", "Апельсиновый сок", "Апельсиновий сік", "Succo d'arancia", "Orangensaft", "Sok pomarańczowy", "橙汁", "オレンジジュース"],
-        ["عصير مانجو", "Mango juice", "Сок манго", "Сік манго", "Succo di mango", "Mangosaft", "Sok z mango", "芒果汁", "マンゴージュース"],
-        ["عصير فراولة", "Strawberry juice", "Клубничный сок", "Полуничний сік", "Succo di fragola", "Erdbeersaft", "Sok truskawkowy", "草莓汁", "いちごジュース"],
-        ["عصير جوافة", "Guava juice", "Сок гуавы", "Сік гуави", "Succo di guava", "Guavensaft", "Sok z gujawy", "番石榴汁", "グァバジュース"],
-        ["عصير ليمون", "Lemon juice", "Лимонный сок", "Лимонний сік", "Limonata", "Zitronensaft", "Sok cytrynowy", "柠檬汁", "レモンジュース"],
-        ["عصير بطيخ", "Watermelon juice", "Арбузный сок", "Кавуновий сік", "Succo di anguria", "Wassermelonensaft", "Sok arbuzowy", "西瓜汁", "スイカジュース"],
-        ["كوكتيل فواكه", "Fruit cocktail", "Фруктовый коктейль", "Фруктовий коктейль", "Cocktail di frutta", "Fruchtcocktail", "Koktajl owocowy", "综合果汁", "ミックスフルーツジュース"],
-        ["موز بلبن", "Banana with milk", "Банан с молоком", "Банан з молоком", "Frullato di banana e latte", "Bananenmilch", "Banan z mlekiem", "香蕉牛奶", "バナナミルク"]
+        ["عصير برتقال", "Orange juice", "Апельсиновый сок", "Апельсиновий сік", "Succo d'arancia", "Orangensaft", "Sok pomarańczowy", "橙汁", "オレンジジュース", "Zumo de naranja"],
+        ["عصير مانجو", "Mango juice", "Сок манго", "Сік манго", "Succo di mango", "Mangosaft", "Sok z mango", "芒果汁", "マンゴージュース", "Zumo de mango"],
+        ["عصير فراولة", "Strawberry juice", "Клубничный сок", "Полуничний сік", "Succo di fragola", "Erdbeersaft", "Sok truskawkowy", "草莓汁", "いちごジュース", "Zumo de fresa"],
+        ["عصير جوافة", "Guava juice", "Сок гуавы", "Сік гуави", "Succo di guava", "Guavensaft", "Sok z gujawy", "番石榴汁", "グァバジュース", "Zumo de guayaba"],
+        ["عصير ليمون", "Lemon juice", "Лимонный сок", "Лимонний сік", "Limonata", "Zitronensaft", "Sok cytrynowy", "柠檬汁", "レモンジュース", "Zumo de limón"],
+        ["عصير بطيخ", "Watermelon juice", "Арбузный сок", "Кавуновий сік", "Succo di anguria", "Wassermelonensaft", "Sok arbuzowy", "西瓜汁", "スイカジュース", "Zumo de sandía"],
+        ["كوكتيل فواكه", "Fruit cocktail", "Фруктовый коктейль", "Фруктовий коктейль", "Cocktail di frutta", "Fruchtcocktail", "Koktajl owocowy", "综合果汁", "ミックスフルーツジュース", "Cóctel de frutas"],
+        ["موز بلبن", "Banana with milk", "Банан с молоком", "Банан з молоком", "Frullato di banana e latte", "Bananenmilch", "Banan z mlekiem", "香蕉牛奶", "バナナミルク", "Batido de plátano con leche"]
       ]
     },
     {
       "code": "shakes",
-      "name": ["ميلك شيك وسموذي", "Milkshakes and smoothies", "Милкшейки и смузи", "Мілкшейки та смузі", "Frappè e smoothie", "Milchshakes und Smoothies", "Shaki i smoothie", "奶昔和冰沙", "ミルクシェイク・スムージー"],
+      "name": ["ميلك شيك وسموذي", "Milkshakes and smoothies", "Милкшейки и смузи", "Мілкшейки та смузі", "Frappè e smoothie", "Milchshakes und Smoothies", "Shaki i smoothie", "奶昔和冰沙", "ミルクシェイク・スムージー", "Batidos y smoothies"],
       "items": [
-        ["ميلك شيك فانيليا", "Vanilla milkshake", "Ванильный милкшейк", "Ванільний мілкшейк", "Frappè alla vaniglia", "Vanille-Milchshake", "Shake waniliowy", "香草奶昔", "バニラシェイク"],
-        ["ميلك شيك شوكولاتة", "Chocolate milkshake", "Шоколадный милкшейк", "Шоколадний мілкшейк", "Frappè al cioccolato", "Schoko-Milchshake", "Shake czekoladowy", "巧克力奶昔", "チョコレートシェイク"],
-        ["ميلك شيك فراولة", "Strawberry milkshake", "Клубничный милкшейк", "Полуничний мілкшейк", "Frappè alla fragola", "Erdbeer-Milchshake", "Shake truskawkowy", "草莓奶昔", "ストロベリーシェイク"],
-        ["ميلك شيك أوريو", "Oreo milkshake", "Милкшейк Орео", "Мілкшейк Орео", "Frappè Oreo", "Oreo-Milchshake", "Shake Oreo", "奥利奥奶昔", "オレオシェイク"],
-        ["سموذي مانجو", "Mango smoothie", "Смузи манго", "Смузі манго", "Smoothie al mango", "Mango-Smoothie", "Smoothie mango", "芒果冰沙", "マンゴースムージー"],
-        ["سموذي فراولة", "Strawberry smoothie", "Клубничный смузи", "Полуничний смузі", "Smoothie alla fragola", "Erdbeer-Smoothie", "Smoothie truskawkowe", "草莓冰沙", "ストロベリースムージー"]
+        ["ميلك شيك فانيليا", "Vanilla milkshake", "Ванильный милкшейк", "Ванільний мілкшейк", "Frappè alla vaniglia", "Vanille-Milchshake", "Shake waniliowy", "香草奶昔", "バニラシェイク", "Batido de vainilla"],
+        ["ميلك شيك شوكولاتة", "Chocolate milkshake", "Шоколадный милкшейк", "Шоколадний мілкшейк", "Frappè al cioccolato", "Schoko-Milchshake", "Shake czekoladowy", "巧克力奶昔", "チョコレートシェイク", "Batido de chocolate"],
+        ["ميلك شيك فراولة", "Strawberry milkshake", "Клубничный милкшейк", "Полуничний мілкшейк", "Frappè alla fragola", "Erdbeer-Milchshake", "Shake truskawkowy", "草莓奶昔", "ストロベリーシェイク", "Batido de fresa"],
+        ["ميلك شيك أوريو", "Oreo milkshake", "Милкшейк Орео", "Мілкшейк Орео", "Frappè Oreo", "Oreo-Milchshake", "Shake Oreo", "奥利奥奶昔", "オレオシェイク", "Batido de Oreo"],
+        ["سموذي مانجو", "Mango smoothie", "Смузи манго", "Смузі манго", "Smoothie al mango", "Mango-Smoothie", "Smoothie mango", "芒果冰沙", "マンゴースムージー", "Smoothie de mango"],
+        ["سموذي فراولة", "Strawberry smoothie", "Клубничный смузи", "Полуничний смузі", "Smoothie alla fragola", "Erdbeer-Smoothie", "Smoothie truskawkowe", "草莓冰沙", "ストロベリースムージー", "Smoothie de fresa"]
       ]
     },
     {
       "code": "dessert",
-      "name": ["حلويات", "Desserts", "Десерты", "Десерти", "Dolci", "Desserts", "Desery", "甜点", "デザート"],
+      "name": ["حلويات", "Desserts", "Десерты", "Десерти", "Dolci", "Desserts", "Desery", "甜点", "デザート", "Postres"],
       "items": [
-        ["تشيز كيك", "Cheesecake", "Чизкейк", "Чизкейк", "Cheesecake", "Käsekuchen", "Sernik", "芝士蛋糕", "チーズケーキ"],
-        ["براوني", "Brownie", "Брауни", "Брауні", "Brownie", "Brownie", "Brownie", "布朗尼", "ブラウニー"],
-        ["كيك شوكولاتة", "Chocolate cake", "Шоколадный торт", "Шоколадний торт", "Torta al cioccolato", "Schokoladenkuchen", "Ciasto czekoladowe", "巧克力蛋糕", "チョコレートケーキ"],
-        ["وافل", "Waffle", "Вафли", "Вафлі", "Waffle", "Waffel", "Gofr", "华夫饼", "ワッフル"],
-        ["بان كيك", "Pancakes", "Панкейки", "Панкейки", "Pancake", "Pancakes", "Pancakes", "松饼", "パンケーキ"],
-        ["كريب نوتيلا", "Nutella crêpe", "Блинчик с Нутеллой", "Млинець з Нутелою", "Crêpe alla Nutella", "Nutella-Crêpe", "Naleśnik z Nutellą", "能多益可丽饼", "ヌテラクレープ"],
-        ["آيس كريم", "Ice cream", "Мороженое", "Морозиво", "Gelato", "Eis", "Lody", "冰淇淋", "アイスクリーム"],
-        ["كرواسون", "Croissant", "Круассан", "Круасан", "Cornetto", "Croissant", "Rogalik francuski", "牛角包", "クロワッサン"]
+        ["تشيز كيك", "Cheesecake", "Чизкейк", "Чизкейк", "Cheesecake", "Käsekuchen", "Sernik", "芝士蛋糕", "チーズケーキ", "Tarta de queso"],
+        ["براوني", "Brownie", "Брауни", "Брауні", "Brownie", "Brownie", "Brownie", "布朗尼", "ブラウニー", "Brownie"],
+        ["كيك شوكولاتة", "Chocolate cake", "Шоколадный торт", "Шоколадний торт", "Torta al cioccolato", "Schokoladenkuchen", "Ciasto czekoladowe", "巧克力蛋糕", "チョコレートケーキ", "Tarta de chocolate"],
+        ["وافل", "Waffle", "Вафли", "Вафлі", "Waffle", "Waffel", "Gofr", "华夫饼", "ワッフル", "Gofre"],
+        ["بان كيك", "Pancakes", "Панкейки", "Панкейки", "Pancake", "Pancakes", "Pancakes", "松饼", "パンケーキ", "Tortitas"],
+        ["كريب نوتيلا", "Nutella crêpe", "Блинчик с Нутеллой", "Млинець з Нутелою", "Crêpe alla Nutella", "Nutella-Crêpe", "Naleśnik z Nutellą", "能多益可丽饼", "ヌテラクレープ", "Crepe de Nutella"],
+        ["آيس كريم", "Ice cream", "Мороженое", "Морозиво", "Gelato", "Eis", "Lody", "冰淇淋", "アイスクリーム", "Helado"],
+        ["كرواسون", "Croissant", "Круассан", "Круасан", "Cornetto", "Croissant", "Rogalik francuski", "牛角包", "クロワッサン", "Cruasán"]
       ]
     },
     {
       "code": "snacks",
-      "name": ["سناكس وسندوتشات", "Snacks and sandwiches", "Закуски и сэндвичи", "Закуски та сендвічі", "Snack e panini", "Snacks und Sandwiches", "Przekąski i kanapki", "小食和三明治", "スナック・サンドイッチ"],
+      "name": ["سناكس وسندوتشات", "Snacks and sandwiches", "Закуски и сэндвичи", "Закуски та сендвічі", "Snack e panini", "Snacks und Sandwiches", "Przekąski i kanapki", "小食和三明治", "スナック・サンドイッチ", "Snacks y sándwiches"],
       "items": [
-        ["كلوب ساندوتش", "Club sandwich", "Клаб-сэндвич", "Клаб-сендвіч", "Club sandwich", "Club-Sandwich", "Club sandwich", "总汇三明治", "クラブサンドイッチ"],
-        ["ساندوتش جبنة", "Cheese sandwich", "Сэндвич с сыром", "Сендвіч із сиром", "Panino al formaggio", "Käsesandwich", "Kanapka z serem", "芝士三明治", "チーズサンドイッチ"],
-        ["ساندوتش تونة", "Tuna sandwich", "Сэндвич с тунцом", "Сендвіч із тунцем", "Panino al tonno", "Thunfischsandwich", "Kanapka z tuńczykiem", "金枪鱼三明治", "ツナサンドイッチ"],
-        ["توست جبنة مشوي", "Grilled cheese toast", "Горячий тост с сыром", "Гарячий тост із сиром", "Toast al formaggio", "Käsetoast", "Tost z serem", "烤芝士吐司", "グリルドチーズトースト"],
-        ["بطاطس محمرة", "French fries", "Картофель фри", "Картопля фрі", "Patatine fritte", "Pommes frites", "Frytki", "薯条", "フライドポテト"]
+        ["كلوب ساندوتش", "Club sandwich", "Клаб-сэндвич", "Клаб-сендвіч", "Club sandwich", "Club-Sandwich", "Club sandwich", "总汇三明治", "クラブサンドイッチ", "Sándwich club"],
+        ["ساندوتش جبنة", "Cheese sandwich", "Сэндвич с сыром", "Сендвіч із сиром", "Panino al formaggio", "Käsesandwich", "Kanapka z serem", "芝士三明治", "チーズサンドイッチ", "Sándwich de queso"],
+        ["ساندوتش تونة", "Tuna sandwich", "Сэндвич с тунцом", "Сендвіч із тунцем", "Panino al tonno", "Thunfischsandwich", "Kanapka z tuńczykiem", "金枪鱼三明治", "ツナサンドイッチ", "Sándwich de atún"],
+        ["توست جبنة مشوي", "Grilled cheese toast", "Горячий тост с сыром", "Гарячий тост із сиром", "Toast al formaggio", "Käsetoast", "Tost z serem", "烤芝士吐司", "グリルドチーズトースト", "Tostada de queso a la plancha"],
+        ["بطاطس محمرة", "French fries", "Картофель фри", "Картопля фрі", "Patatine fritte", "Pommes frites", "Frytki", "薯条", "フライドポテト", "Patatas fritas"]
       ]
     },
     {
       "code": "shisha",
-      "name": ["شيشة (للكبار +18)", "Shisha (adults 18+)", "Кальян (18+)", "Кальян (18+)", "Narghilè (18+)", "Shisha (ab 18)", "Szisza (18+)", "水烟（18岁以上）", "シーシャ（18歳以上）"],
+      "name": ["شيشة (للكبار +18)", "Shisha (adults 18+)", "Кальян (18+)", "Кальян (18+)", "Narghilè (18+)", "Shisha (ab 18)", "Szisza (18+)", "水烟（18岁以上）", "シーシャ（18歳以上）", "Shisha (mayores de 18)"],
       "items": [
-        ["شيشة تفاح", "Apple shisha", "Кальян яблоко", "Кальян яблуко", "Narghilè alla mela", "Shisha Apfel", "Szisza jabłkowa", "苹果味水烟", "シーシャ アップル"],
-        ["شيشة تفاحتين", "Double apple shisha", "Кальян двойное яблоко", "Кальян подвійне яблуко", "Narghilè doppia mela", "Shisha Doppelapfel", "Szisza podwójne jabłko", "双苹果味水烟", "シーシャ ダブルアップル"],
-        ["شيشة نعناع", "Mint shisha", "Кальян мята", "Кальян м'ята", "Narghilè alla menta", "Shisha Minze", "Szisza miętowa", "薄荷味水烟", "シーシャ ミント"],
-        ["شيشة عنب", "Grape shisha", "Кальян виноград", "Кальян виноград", "Narghilè all'uva", "Shisha Traube", "Szisza winogronowa", "葡萄味水烟", "シーシャ グレープ"],
-        ["شيشة عنب بالنعناع", "Grape and mint shisha", "Кальян виноград с мятой", "Кальян виноград з м'ятою", "Narghilè uva e menta", "Shisha Traube-Minze", "Szisza winogrono z miętą", "葡萄薄荷味水烟", "シーシャ グレープミント"],
-        ["شيشة ليمون بالنعناع", "Lemon and mint shisha", "Кальян лимон с мятой", "Кальян лимон з м'ятою", "Narghilè limone e menta", "Shisha Zitrone-Minze", "Szisza cytryna z miętą", "柠檬薄荷味水烟", "シーシャ レモンミント"],
-        ["شيشة بطيخ", "Watermelon shisha", "Кальян арбуз", "Кальян кавун", "Narghilè all'anguria", "Shisha Wassermelone", "Szisza arbuzowa", "西瓜味水烟", "シーシャ スイカ"],
-        ["شيشة خوخ", "Peach shisha", "Кальян персик", "Кальян персик", "Narghilè alla pesca", "Shisha Pfirsich", "Szisza brzoskwiniowa", "桃子味水烟", "シーシャ ピーチ"],
-        ["شيشة مستكة", "Gum mastic shisha", "Кальян мастика", "Кальян мастика", "Narghilè al mastice", "Shisha Mastix", "Szisza mastyksowa", "乳香味水烟", "シーシャ マスティック"],
-        ["شيشة سلوم", "Traditional tobacco shisha (Salloum)", "Кальян классический табак (Саллум)", "Кальян класичний тютюн (Саллум)", "Narghilè tabacco tradizionale (Salloum)", "Shisha traditioneller Tabak (Salloum)", "Szisza tradycyjny tytoń (Salloum)", "传统烟草水烟（Salloum）", "シーシャ 伝統タバコ（サルーム）"],
-        ["تغيير حجر", "Extra head refill", "Замена чаши", "Заміна чаші", "Cambio braciere", "Neuer Kopf", "Wymiana główki", "更换烟锅", "ヘッド交換"]
+        ["شيشة تفاح", "Apple shisha", "Кальян яблоко", "Кальян яблуко", "Narghilè alla mela", "Shisha Apfel", "Szisza jabłkowa", "苹果味水烟", "シーシャ アップル", "Shisha de manzana"],
+        ["شيشة تفاحتين", "Double apple shisha", "Кальян двойное яблоко", "Кальян подвійне яблуко", "Narghilè doppia mela", "Shisha Doppelapfel", "Szisza podwójne jabłko", "双苹果味水烟", "シーシャ ダブルアップル", "Shisha de doble manzana"],
+        ["شيشة نعناع", "Mint shisha", "Кальян мята", "Кальян м'ята", "Narghilè alla menta", "Shisha Minze", "Szisza miętowa", "薄荷味水烟", "シーシャ ミント", "Shisha de menta"],
+        ["شيشة عنب", "Grape shisha", "Кальян виноград", "Кальян виноград", "Narghilè all'uva", "Shisha Traube", "Szisza winogronowa", "葡萄味水烟", "シーシャ グレープ", "Shisha de uva"],
+        ["شيشة عنب بالنعناع", "Grape and mint shisha", "Кальян виноград с мятой", "Кальян виноград з м'ятою", "Narghilè uva e menta", "Shisha Traube-Minze", "Szisza winogrono z miętą", "葡萄薄荷味水烟", "シーシャ グレープミント", "Shisha de uva y menta"],
+        ["شيشة ليمون بالنعناع", "Lemon and mint shisha", "Кальян лимон с мятой", "Кальян лимон з м'ятою", "Narghilè limone e menta", "Shisha Zitrone-Minze", "Szisza cytryna z miętą", "柠檬薄荷味水烟", "シーシャ レモンミント", "Shisha de limón y menta"],
+        ["شيشة بطيخ", "Watermelon shisha", "Кальян арбуз", "Кальян кавун", "Narghilè all'anguria", "Shisha Wassermelone", "Szisza arbuzowa", "西瓜味水烟", "シーシャ スイカ", "Shisha de sandía"],
+        ["شيشة خوخ", "Peach shisha", "Кальян персик", "Кальян персик", "Narghilè alla pesca", "Shisha Pfirsich", "Szisza brzoskwiniowa", "桃子味水烟", "シーシャ ピーチ", "Shisha de melocotón"],
+        ["شيشة مستكة", "Gum mastic shisha", "Кальян мастика", "Кальян мастика", "Narghilè al mastice", "Shisha Mastix", "Szisza mastyksowa", "乳香味水烟", "シーシャ マスティック", "Shisha de almáciga"],
+        ["شيشة سلوم", "Traditional tobacco shisha (Salloum)", "Кальян классический табак (Саллум)", "Кальян класичний тютюн (Саллум)", "Narghilè tabacco tradizionale (Salloum)", "Shisha traditioneller Tabak (Salloum)", "Szisza tradycyjny tytoń (Salloum)", "传统烟草水烟（Salloum）", "シーシャ 伝統タバコ（サルーム）", "Shisha de tabaco tradicional (Salloum)"],
+        ["تغيير حجر", "Extra head refill", "Замена чаши", "Заміна чаші", "Cambio braciere", "Neuer Kopf", "Wymiana główki", "更换烟锅", "ヘッド交換", "Cambio de cazoleta"]
       ]
     }
   ]

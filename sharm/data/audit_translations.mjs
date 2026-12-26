@@ -10,7 +10,7 @@ for (const f of readdirSync(DIR).filter((x) => /\.tsx?$/.test(x))) {
 }
 for (const st of ['new', 'accepted', 'rejected', 'on_the_way', 'delivered', 'cancelled', 'returning', 'returned']) keys.add('st_' + st)
 for (const st of ['searching', 'accepted', 'started', 'done', 'cancelled', 'returning', 'returned']) keys.add('rs_' + st)
-const LANGS = ['ar', 'en', 'ru', 'uk', 'it', 'de', 'pl', 'zh', 'ja']
+const LANGS = ['ar', 'en', 'ru', 'uk', 'it', 'de', 'pl', 'zh', 'ja', 'es']
 const have = new Set(readFileSync(process.argv[2], 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).slice(1).filter(Boolean).map((l) => l.replace(/^"|"$/g, '')))
 const missing = {}
 for (const k of keys) for (const l of LANGS) if (!have.has(`${k},${l}`)) (missing[k] ||= []).push(l)

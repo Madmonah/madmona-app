@@ -1,4 +1,4 @@
-// Turns a strings json ({key: [ar,en,ru,uk,it,de,pl,zh,ja]}) into an upsert for sharm.translations.
+// Turns a strings json ({key: [ar,en,ru,uk,it,de,pl,zh,ja,es]}) into an upsert for sharm.translations.
 // Usage: node load_strings.mjs strings_rentals.json  -> writes _strings.sql next to it.
 import { readFileSync, writeFileSync } from 'node:fs'
 const D = 'E:/madmona-app/sharm/data/'

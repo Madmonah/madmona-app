@@ -30,7 +30,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 const LD = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE, name: 'Madmona', alternateName: ['مضمونة', 'Madmona Sharm El Sheikh', 'مضمونة شرم الشيخ'], inLanguage: ['ar', 'en', 'ru', 'uk', 'it', 'de', 'pl', 'zh', 'ja'],
+    { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE, name: 'Madmona', alternateName: ['مضمونة', 'Madmona Sharm El Sheikh', 'مضمونة شرم الشيخ'], inLanguage: ['ar', 'en', 'ru', 'uk', 'it', 'de', 'pl', 'zh', 'ja', 'es'],
       potentialAction: { '@type': 'SearchAction', target: `${SITE}/map?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
     { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Madmona', alternateName: 'مضمونة', url: SITE, logo: `${SITE}/icon-512.png`, areaServed: { '@type': 'City', name: 'Sharm El Sheikh', containedInPlace: { '@type': 'Country', name: 'Egypt' } },
       makesOffer: ['Rides and transfers', 'Supermarket and pharmacy delivery', 'Hotel rooms and units for rent', 'Car rental', 'Trips and night shows', 'Restaurant bookings'].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, areaServed: 'Sharm El Sheikh' } })) },

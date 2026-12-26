@@ -1,284 +1,296 @@
 {
-  "_order": ["ar", "en", "ru", "uk", "it", "de", "pl", "zh", "ja"],
+  "_order": ["ar", "en", "ru", "uk", "it", "de", "pl", "zh", "ja", "es"],
   "groups": [
     {
-      "code": "fastfood", "name": "فاست فود", "base": 400,
+      "code": "fastfood",
+      "name": "فاست فود",
+      "base": 400,
       "sections": [
         {
           "code": "burgers",
-          "name": ["برجر", "Burgers", "Бургеры", "Бургери", "Hamburger", "Burger", "Burgery", "汉堡", "バーガー"],
+          "name": ["برجر", "Burgers", "Бургеры", "Бургери", "Hamburger", "Burger", "Burgery", "汉堡", "バーガー", "Hamburguesas"],
           "items": [
-            ["برجر لحم", "Beef burger", "Бургер с говядиной", "Бургер із яловичиною", "Hamburger di manzo", "Rindfleisch-Burger", "Burger wołowy", "牛肉汉堡", "ビーフバーガー"],
-            ["تشيز برجر", "Cheeseburger", "Чизбургер", "Чизбургер", "Cheeseburger", "Cheeseburger", "Cheeseburger", "芝士汉堡", "チーズバーガー"],
-            ["دبل برجر", "Double burger", "Двойной бургер", "Подвійний бургер", "Doppio hamburger", "Doppel-Burger", "Podwójny burger", "双层汉堡", "ダブルバーガー"],
-            ["برجر مشروم", "Mushroom burger", "Бургер с грибами", "Бургер із грибами", "Hamburger ai funghi", "Pilz-Burger", "Burger z pieczarkami", "蘑菇汉堡", "マッシュルームバーガー"],
-            ["برجر فراخ", "Chicken burger", "Куриный бургер", "Курячий бургер", "Hamburger di pollo", "Hähnchen-Burger", "Burger z kurczakiem", "鸡肉汉堡", "チキンバーガー"],
-            ["برجر فراخ كرسبي", "Crispy chicken burger", "Бургер с хрустящей курицей", "Бургер із хрусткою куркою", "Hamburger di pollo croccante", "Crispy-Chicken-Burger", "Burger z chrupiącym kurczakiem", "香脆鸡肉汉堡", "クリスピーチキンバーガー"]
+            ["برجر لحم", "Beef burger", "Бургер с говядиной", "Бургер із яловичиною", "Hamburger di manzo", "Rindfleisch-Burger", "Burger wołowy", "牛肉汉堡", "ビーフバーガー", "Hamburguesa de ternera"],
+            ["تشيز برجر", "Cheeseburger", "Чизбургер", "Чизбургер", "Cheeseburger", "Cheeseburger", "Cheeseburger", "芝士汉堡", "チーズバーガー", "Hamburguesa con queso"],
+            ["دبل برجر", "Double burger", "Двойной бургер", "Подвійний бургер", "Doppio hamburger", "Doppel-Burger", "Podwójny burger", "双层汉堡", "ダブルバーガー", "Hamburguesa doble"],
+            ["برجر مشروم", "Mushroom burger", "Бургер с грибами", "Бургер із грибами", "Hamburger ai funghi", "Pilz-Burger", "Burger z pieczarkami", "蘑菇汉堡", "マッシュルームバーガー", "Hamburguesa con champiñones"],
+            ["برجر فراخ", "Chicken burger", "Куриный бургер", "Курячий бургер", "Hamburger di pollo", "Hähnchen-Burger", "Burger z kurczakiem", "鸡肉汉堡", "チキンバーガー", "Hamburguesa de pollo"],
+            ["برجر فراخ كرسبي", "Crispy chicken burger", "Бургер с хрустящей курицей", "Бургер із хрусткою куркою", "Hamburger di pollo croccante", "Crispy-Chicken-Burger", "Burger z chrupiącym kurczakiem", "香脆鸡肉汉堡", "クリスピーチキンバーガー", "Hamburguesa de pollo crujiente"]
           ]
         },
         {
           "code": "fried_chicken",
-          "name": ["فراخ مقلية", "Fried chicken", "Жареная курица", "Смажена курка", "Pollo fritto", "Frittiertes Hähnchen", "Smażony kurczak", "炸鸡", "フライドチキン"],
+          "name": ["فراخ مقلية", "Fried chicken", "Жареная курица", "Смажена курка", "Pollo fritto", "Frittiertes Hähnchen", "Smażony kurczak", "炸鸡", "フライドチキン", "Pollo frito"],
           "items": [
-            ["بروستد قطعتين", "Fried chicken, 2 pieces", "Жареная курица, 2 куска", "Смажена курка, 2 шматки", "Pollo fritto, 2 pezzi", "Frittiertes Hähnchen, 2 Stück", "Smażony kurczak, 2 kawałki", "炸鸡（2块）", "フライドチキン（2ピース）"],
-            ["بروستد 4 قطع", "Fried chicken, 4 pieces", "Жареная курица, 4 куска", "Смажена курка, 4 шматки", "Pollo fritto, 4 pezzi", "Frittiertes Hähnchen, 4 Stück", "Smażony kurczak, 4 kawałki", "炸鸡（4块）", "フライドチキン（4ピース）"],
-            ["ستربس فراخ", "Chicken strips", "Куриные стрипсы", "Курячі стрипси", "Straccetti di pollo fritti", "Chicken Strips", "Stripsy z kurczaka", "鸡柳", "チキンストリップ"],
-            ["ناجتس فراخ", "Chicken nuggets", "Куриные наггетсы", "Курячі нагетси", "Nuggets di pollo", "Chicken Nuggets", "Nuggetsy z kurczaka", "鸡块", "チキンナゲット"],
-            ["أجنحة فراخ", "Chicken wings", "Куриные крылышки", "Курячі крильця", "Alette di pollo", "Chicken Wings", "Skrzydełka z kurczaka", "鸡翅", "チキンウィング"],
-            ["وجبة كرسبي بالبطاطس", "Crispy chicken meal with fries", "Хрустящая курица с картофелем фри", "Хрустка курка з картоплею фрі", "Menu pollo croccante con patatine", "Crispy-Chicken-Menü mit Pommes", "Zestaw z chrupiącym kurczakiem i frytkami", "香脆炸鸡套餐配薯条", "クリスピーチキンセット（ポテト付き）"]
+            ["بروستد قطعتين", "Fried chicken, 2 pieces", "Жареная курица, 2 куска", "Смажена курка, 2 шматки", "Pollo fritto, 2 pezzi", "Frittiertes Hähnchen, 2 Stück", "Smażony kurczak, 2 kawałki", "炸鸡（2块）", "フライドチキン（2ピース）", "Pollo frito, 2 piezas"],
+            ["بروستد 4 قطع", "Fried chicken, 4 pieces", "Жареная курица, 4 куска", "Смажена курка, 4 шматки", "Pollo fritto, 4 pezzi", "Frittiertes Hähnchen, 4 Stück", "Smażony kurczak, 4 kawałki", "炸鸡（4块）", "フライドチキン（4ピース）", "Pollo frito, 4 piezas"],
+            ["ستربس فراخ", "Chicken strips", "Куриные стрипсы", "Курячі стрипси", "Straccetti di pollo fritti", "Chicken Strips", "Stripsy z kurczaka", "鸡柳", "チキンストリップ", "Tiras de pollo"],
+            ["ناجتس فراخ", "Chicken nuggets", "Куриные наггетсы", "Курячі нагетси", "Nuggets di pollo", "Chicken Nuggets", "Nuggetsy z kurczaka", "鸡块", "チキンナゲット", "Nuggets de pollo"],
+            ["أجنحة فراخ", "Chicken wings", "Куриные крылышки", "Курячі крильця", "Alette di pollo", "Chicken Wings", "Skrzydełka z kurczaka", "鸡翅", "チキンウィング", "Alitas de pollo"],
+            ["وجبة كرسبي بالبطاطس", "Crispy chicken meal with fries", "Хрустящая курица с картофелем фри", "Хрустка курка з картоплею фрі", "Menu pollo croccante con patatine", "Crispy-Chicken-Menü mit Pommes", "Zestaw z chrupiącym kurczakiem i frytkami", "香脆炸鸡套餐配薯条", "クリスピーチキンセット（ポテト付き）", "Menú de pollo crujiente con patatas fritas"]
           ]
         },
         {
           "code": "sandwiches",
-          "name": ["سندوتشات وشاورما", "Sandwiches and shawarma", "Сэндвичи и шаурма", "Сендвічі та шаурма", "Panini e shawarma", "Sandwiches und Shawarma", "Kanapki i shawarma", "三明治和沙威玛", "サンドイッチ・シャワルマ"],
+          "name": ["سندوتشات وشاورما", "Sandwiches and shawarma", "Сэндвичи и шаурма", "Сендвічі та шаурма", "Panini e shawarma", "Sandwiches und Shawarma", "Kanapki i shawarma", "三明治和沙威玛", "サンドイッチ・シャワルマ", "Sándwiches y shawarma"],
           "items": [
-            ["شاورما فراخ", "Chicken shawarma", "Шаурма с курицей", "Шаурма з куркою", "Shawarma di pollo", "Hähnchen-Shawarma", "Shawarma z kurczakiem", "鸡肉沙威玛", "チキンシャワルマ"],
-            ["شاورما لحمة", "Beef shawarma", "Шаурма с говядиной", "Шаурма з яловичиною", "Shawarma di manzo", "Rindfleisch-Shawarma", "Shawarma wołowa", "牛肉沙威玛", "ビーフシャワルマ"],
-            ["وجبة شاورما عربي", "Arabic shawarma plate with fries", "Шаурма по-арабски с картофелем фри", "Шаурма по-арабськи з картоплею фрі", "Piatto shawarma all'araba con patatine", "Arabischer Shawarma-Teller mit Pommes", "Shawarma po arabsku z frytkami", "阿拉伯式沙威玛配薯条", "アラビア風シャワルマプレート（ポテト付き）"],
-            ["هوت دوج", "Beef hot dog", "Хот-дог с говяжьей сосиской", "Хот-дог із яловичою сосискою", "Hot dog di manzo", "Rindfleisch-Hotdog", "Hot dog wołowy", "牛肉热狗", "ビーフホットドッグ"],
-            ["زنجر", "Zinger (spicy chicken) sandwich", "Сэндвич «Зингер» с острой курицей", "Сендвіч «Зінгер» із гострою куркою", "Panino zinger (pollo piccante)", "Zinger-Sandwich (scharfes Hähnchen)", "Kanapka zinger (pikantny kurczak)", "香辣鸡腿堡", "ジンガーサンド（スパイシーチキン）"],
-            ["فاهيتا فراخ", "Chicken fajita sandwich", "Сэндвич с куриной фахитой", "Сендвіч із курячою фахітою", "Panino fajita di pollo", "Hähnchen-Fajita-Sandwich", "Kanapka z fajitą z kurczaka", "鸡肉法士达三明治", "チキンファヒータサンド"],
-            ["ساندوتش فراخ بانيه", "Breaded chicken sandwich", "Сэндвич с куриным шницелем", "Сендвіч із курячим шніцелем", "Panino con cotoletta di pollo", "Hähnchenschnitzel-Sandwich", "Kanapka z kotletem z kurczaka", "炸鸡排三明治", "チキンカツサンド"],
-            ["كريب فراخ", "Chicken crepe", "Блинчик с курицей", "Млинець із куркою", "Crêpe al pollo", "Hähnchen-Crêpe", "Naleśnik z kurczakiem", "鸡肉可丽饼", "チキンクレープ"]
+            ["شاورما فراخ", "Chicken shawarma", "Шаурма с курицей", "Шаурма з куркою", "Shawarma di pollo", "Hähnchen-Shawarma", "Shawarma z kurczakiem", "鸡肉沙威玛", "チキンシャワルマ", "Shawarma de pollo"],
+            ["شاورما لحمة", "Beef shawarma", "Шаурма с говядиной", "Шаурма з яловичиною", "Shawarma di manzo", "Rindfleisch-Shawarma", "Shawarma wołowa", "牛肉沙威玛", "ビーフシャワルマ", "Shawarma de ternera"],
+            ["وجبة شاورما عربي", "Arabic shawarma plate with fries", "Шаурма по-арабски с картофелем фри", "Шаурма по-арабськи з картоплею фрі", "Piatto shawarma all'araba con patatine", "Arabischer Shawarma-Teller mit Pommes", "Shawarma po arabsku z frytkami", "阿拉伯式沙威玛配薯条", "アラビア風シャワルマプレート（ポテト付き）", "Plato de shawarma árabe con patatas fritas"],
+            ["هوت دوج", "Beef hot dog", "Хот-дог с говяжьей сосиской", "Хот-дог із яловичою сосискою", "Hot dog di manzo", "Rindfleisch-Hotdog", "Hot dog wołowy", "牛肉热狗", "ビーフホットドッグ", "Perrito caliente de ternera"],
+            ["زنجر", "Zinger (spicy chicken) sandwich", "Сэндвич «Зингер» с острой курицей", "Сендвіч «Зінгер» із гострою куркою", "Panino zinger (pollo piccante)", "Zinger-Sandwich (scharfes Hähnchen)", "Kanapka zinger (pikantny kurczak)", "香辣鸡腿堡", "ジンガーサンド（スパイシーチキン）", "Sándwich zinger (pollo picante)"],
+            ["فاهيتا فراخ", "Chicken fajita sandwich", "Сэндвич с куриной фахитой", "Сендвіч із курячою фахітою", "Panino fajita di pollo", "Hähnchen-Fajita-Sandwich", "Kanapka z fajitą z kurczaka", "鸡肉法士达三明治", "チキンファヒータサンド", "Sándwich de fajita de pollo"],
+            ["ساندوتش فراخ بانيه", "Breaded chicken sandwich", "Сэндвич с куриным шницелем", "Сендвіч із курячим шніцелем", "Panino con cotoletta di pollo", "Hähnchenschnitzel-Sandwich", "Kanapka z kotletem z kurczaka", "炸鸡排三明治", "チキンカツサンド", "Sándwich de pollo empanado"],
+            ["كريب فراخ", "Chicken crepe", "Блинчик с курицей", "Млинець із куркою", "Crêpe al pollo", "Hähnchen-Crêpe", "Naleśnik z kurczakiem", "鸡肉可丽饼", "チキンクレープ", "Crepe de pollo"]
           ]
         },
         {
           "code": "pizza",
-          "name": ["بيتزا", "Pizza", "Пицца", "Піца", "Pizza", "Pizza", "Pizza", "披萨", "ピザ"],
+          "name": ["بيتزا", "Pizza", "Пицца", "Піца", "Pizza", "Pizza", "Pizza", "披萨", "ピザ", "Pizza"],
           "items": [
-            ["بيتزا مارجريتا", "Margherita pizza", "Пицца «Маргарита»", "Піца «Маргарита»", "Pizza Margherita", "Pizza Margherita", "Pizza Margherita", "玛格丽特披萨", "マルゲリータ"],
-            ["بيتزا خضار", "Vegetable pizza", "Овощная пицца", "Овочева піца", "Pizza alle verdure", "Gemüsepizza", "Pizza warzywna", "蔬菜披萨", "ベジタブルピザ"],
-            ["بيتزا بيبروني", "Beef pepperoni pizza", "Пицца с говяжьей пепперони", "Піца з яловичою пепероні", "Pizza al salame di manzo", "Pizza mit Rinder-Peperoni", "Pizza z wołowym pepperoni", "牛肉意式香肠披萨", "ビーフペパロニピザ"],
-            ["بيتزا فراخ باربكيو", "BBQ chicken pizza", "Пицца с курицей барбекю", "Піца з куркою барбекю", "Pizza al pollo BBQ", "BBQ-Hähnchen-Pizza", "Pizza z kurczakiem BBQ", "烧烤鸡肉披萨", "BBQチキンピザ"],
-            ["بيتزا مشكل جبن", "Four cheese pizza", "Пицца «Четыре сыра»", "Піца «Чотири сири»", "Pizza ai quattro formaggi", "Pizza Vier Käse", "Pizza cztery sery", "四种芝士披萨", "4種チーズのピザ"],
-            ["بيتزا سي فود", "Seafood pizza", "Пицца с морепродуктами", "Піца з морепродуктами", "Pizza ai frutti di mare", "Pizza mit Meeresfrüchten", "Pizza z owocami morza", "海鲜披萨", "シーフードピザ"],
-            ["بيتزا تونة", "Tuna pizza", "Пицца с тунцом", "Піца з тунцем", "Pizza al tonno", "Thunfischpizza", "Pizza z tuńczykiem", "金枪鱼披萨", "ツナピザ"]
+            ["بيتزا مارجريتا", "Margherita pizza", "Пицца «Маргарита»", "Піца «Маргарита»", "Pizza Margherita", "Pizza Margherita", "Pizza Margherita", "玛格丽特披萨", "マルゲリータ", "Pizza margarita"],
+            ["بيتزا خضار", "Vegetable pizza", "Овощная пицца", "Овочева піца", "Pizza alle verdure", "Gemüsepizza", "Pizza warzywna", "蔬菜披萨", "ベジタブルピザ", "Pizza de verduras"],
+            ["بيتزا بيبروني", "Beef pepperoni pizza", "Пицца с говяжьей пепперони", "Піца з яловичою пепероні", "Pizza al salame di manzo", "Pizza mit Rinder-Peperoni", "Pizza z wołowym pepperoni", "牛肉意式香肠披萨", "ビーフペパロニピザ", "Pizza de pepperoni de ternera"],
+            ["بيتزا فراخ باربكيو", "BBQ chicken pizza", "Пицца с курицей барбекю", "Піца з куркою барбекю", "Pizza al pollo BBQ", "BBQ-Hähnchen-Pizza", "Pizza z kurczakiem BBQ", "烧烤鸡肉披萨", "BBQチキンピザ", "Pizza de pollo barbacoa"],
+            ["بيتزا مشكل جبن", "Four cheese pizza", "Пицца «Четыре сыра»", "Піца «Чотири сири»", "Pizza ai quattro formaggi", "Pizza Vier Käse", "Pizza cztery sery", "四种芝士披萨", "4種チーズのピザ", "Pizza cuatro quesos"],
+            ["بيتزا سي فود", "Seafood pizza", "Пицца с морепродуктами", "Піца з морепродуктами", "Pizza ai frutti di mare", "Pizza mit Meeresfrüchten", "Pizza z owocami morza", "海鲜披萨", "シーフードピザ", "Pizza de marisco"],
+            ["بيتزا تونة", "Tuna pizza", "Пицца с тунцом", "Піца з тунцем", "Pizza al tonno", "Thunfischpizza", "Pizza z tuńczykiem", "金枪鱼披萨", "ツナピザ", "Pizza de atún"]
           ]
         },
         {
           "code": "pasta",
-          "name": ["مكرونة", "Pasta", "Паста", "Паста", "Pasta", "Pasta", "Makarony", "意面", "パスタ"],
+          "name": ["مكرونة", "Pasta", "Паста", "Паста", "Pasta", "Pasta", "Makarony", "意面", "パスタ", "Pasta"],
           "items": [
-            ["مكرونة نجرسكو", "Negresco pasta (chicken in white sauce, baked)", "Паста «Негреско» (курица в белом соусе, запечённая)", "Паста «Негреско» (курка в білому соусі, запечена)", "Pasta negresco (pollo e besciamella al forno)", "Negresco-Pasta (Hähnchen in weißer Sauce, überbacken)", "Makaron negresco (kurczak w białym sosie, zapiekany)", "白酱鸡肉焗意面", "ネグレスコパスタ（チキンのホワイトソース焼き）"],
-            ["مكرونة بولونيز", "Spaghetti bolognese", "Спагетти болоньезе", "Спагеті болоньєзе", "Spaghetti alla bolognese", "Spaghetti Bolognese", "Spaghetti bolognese", "肉酱意面", "ボロネーゼ"],
-            ["مكرونة ألفريدو فراخ", "Chicken Alfredo pasta", "Паста Альфредо с курицей", "Паста Альфредо з куркою", "Pasta Alfredo con pollo", "Pasta Alfredo mit Hähnchen", "Makaron Alfredo z kurczakiem", "奶油鸡肉意面", "チキンアルフレッドパスタ"],
-            ["مكرونة أرابياتا", "Penne arrabbiata", "Пенне арабьята", "Пенне арраб'ята", "Penne all'arrabbiata", "Penne Arrabbiata", "Penne arrabbiata", "香辣番茄笔管面", "ペンネ・アラビアータ"],
-            ["مكرونة بالصلصة الحمراء", "Pasta with tomato sauce", "Паста с томатным соусом", "Паста з томатним соусом", "Pasta al pomodoro", "Pasta mit Tomatensauce", "Makaron z sosem pomidorowym", "番茄酱意面", "トマトソースパスタ"]
+            ["مكرونة نجرسكو", "Negresco pasta (chicken in white sauce, baked)", "Паста «Негреско» (курица в белом соусе, запечённая)", "Паста «Негреско» (курка в білому соусі, запечена)", "Pasta negresco (pollo e besciamella al forno)", "Negresco-Pasta (Hähnchen in weißer Sauce, überbacken)", "Makaron negresco (kurczak w białym sosie, zapiekany)", "白酱鸡肉焗意面", "ネグレスコパスタ（チキンのホワイトソース焼き）", "Pasta negresco (pollo en salsa blanca, al horno)"],
+            ["مكرونة بولونيز", "Spaghetti bolognese", "Спагетти болоньезе", "Спагеті болоньєзе", "Spaghetti alla bolognese", "Spaghetti Bolognese", "Spaghetti bolognese", "肉酱意面", "ボロネーゼ", "Espaguetis a la boloñesa"],
+            ["مكرونة ألفريدو فراخ", "Chicken Alfredo pasta", "Паста Альфредо с курицей", "Паста Альфредо з куркою", "Pasta Alfredo con pollo", "Pasta Alfredo mit Hähnchen", "Makaron Alfredo z kurczakiem", "奶油鸡肉意面", "チキンアルフレッドパスタ", "Pasta Alfredo con pollo"],
+            ["مكرونة أرابياتا", "Penne arrabbiata", "Пенне арабьята", "Пенне арраб'ята", "Penne all'arrabbiata", "Penne Arrabbiata", "Penne arrabbiata", "香辣番茄笔管面", "ペンネ・アラビアータ", "Penne all'arrabbiata"],
+            ["مكرونة بالصلصة الحمراء", "Pasta with tomato sauce", "Паста с томатным соусом", "Паста з томатним соусом", "Pasta al pomodoro", "Pasta mit Tomatensauce", "Makaron z sosem pomidorowym", "番茄酱意面", "トマトソースパスタ", "Pasta con salsa de tomate"]
           ]
         }
       ]
     },
     {
-      "code": "oriental", "name": "أكل شرقي", "base": 100,
+      "code": "oriental",
+      "name": "أكل شرقي",
+      "base": 100,
       "sections": [
         {
           "code": "breakfast",
-          "name": ["فطار مصري", "Egyptian breakfast", "Египетский завтрак", "Єгипетський сніданок", "Colazione egiziana", "Ägyptisches Frühstück", "Śniadanie egipskie", "埃及早餐", "エジプトの朝食"],
+          "name": ["فطار مصري", "Egyptian breakfast", "Египетский завтрак", "Єгипетський сніданок", "Colazione egiziana", "Ägyptisches Frühstück", "Śniadanie egipskie", "埃及早餐", "エジプトの朝食", "Desayuno egipcio"],
           "items": [
-            ["فول", "Ful medames (stewed fava beans)", "Фуль (тушёные бобы)", "Фуль (тушковані боби)", "Ful medames (fave stufate)", "Ful Medames (geschmorte Favabohnen)", "Ful medames (duszony bób)", "炖蚕豆（Ful）", "フール（そら豆の煮込み）"],
-            ["طعمية", "Taameya (Egyptian falafel)", "Таамея (египетский фалафель)", "Таамея (єгипетський фалафель)", "Taameya (falafel egiziani)", "Taameya (ägyptische Falafel)", "Taameya (egipski falafel)", "埃及炸豆饼（Taameya）", "ターメイヤ（エジプト風ファラフェル）"],
-            ["ساندوتش فول", "Ful sandwich", "Сэндвич с фулем", "Сендвіч із фулем", "Panino con ful", "Ful-Sandwich", "Kanapka z fulem", "蚕豆三明治", "フールのサンドイッチ"],
-            ["ساندوتش طعمية", "Taameya sandwich", "Сэндвич с таамеей", "Сендвіч із таамеєю", "Panino con taameya", "Taameya-Sandwich", "Kanapka z taameyą", "炸豆饼三明治", "ターメイヤのサンドイッチ"],
-            ["بيض أومليت", "Omelette", "Омлет", "Омлет", "Omelette", "Omelett", "Omlet", "煎蛋卷", "オムレツ"],
-            ["بيض بالبسطرمة", "Eggs with pastirma (cured beef)", "Яичница с бастурмой", "Яєчня з бастурмою", "Uova con pastirma (manzo essiccato)", "Eier mit Pastirma (luftgetrocknetes Rindfleisch)", "Jajka z pastirmą (suszona wołowina)", "风干牛肉煎蛋", "パストゥルマ（干し牛肉）入り卵焼き"],
-            ["شكشوكة", "Shakshuka", "Шакшука", "Шакшука", "Shakshuka", "Shakshuka", "Szakszuka", "北非蛋（Shakshuka）", "シャクシュカ"],
-            ["جبنة بالطماطم", "White cheese with tomato", "Белый сыр с помидорами", "Білий сир із помідорами", "Formaggio bianco con pomodoro", "Weißkäse mit Tomaten", "Biały ser z pomidorami", "番茄白奶酪", "白チーズとトマト"],
-            ["ساندوتش بطاطس", "Fries sandwich", "Сэндвич с картофелем фри", "Сендвіч із картоплею фрі", "Panino con patatine", "Pommes-Sandwich", "Kanapka z frytkami", "薯条三明治", "フライドポテトのサンドイッチ"]
+            ["فول", "Ful medames (stewed fava beans)", "Фуль (тушёные бобы)", "Фуль (тушковані боби)", "Ful medames (fave stufate)", "Ful Medames (geschmorte Favabohnen)", "Ful medames (duszony bób)", "炖蚕豆（Ful）", "フール（そら豆の煮込み）", "Ful medames (habas guisadas)"],
+            ["طعمية", "Taameya (Egyptian falafel)", "Таамея (египетский фалафель)", "Таамея (єгипетський фалафель)", "Taameya (falafel egiziani)", "Taameya (ägyptische Falafel)", "Taameya (egipski falafel)", "埃及炸豆饼（Taameya）", "ターメイヤ（エジプト風ファラフェル）", "Taameya (falafel egipcio)"],
+            ["ساندوتش فول", "Ful sandwich", "Сэндвич с фулем", "Сендвіч із фулем", "Panino con ful", "Ful-Sandwich", "Kanapka z fulem", "蚕豆三明治", "フールのサンドイッチ", "Sándwich de ful"],
+            ["ساندوتش طعمية", "Taameya sandwich", "Сэндвич с таамеей", "Сендвіч із таамеєю", "Panino con taameya", "Taameya-Sandwich", "Kanapka z taameyą", "炸豆饼三明治", "ターメイヤのサンドイッチ", "Sándwich de taameya"],
+            ["بيض أومليت", "Omelette", "Омлет", "Омлет", "Omelette", "Omelett", "Omlet", "煎蛋卷", "オムレツ", "Tortilla francesa"],
+            ["بيض بالبسطرمة", "Eggs with pastirma (cured beef)", "Яичница с бастурмой", "Яєчня з бастурмою", "Uova con pastirma (manzo essiccato)", "Eier mit Pastirma (luftgetrocknetes Rindfleisch)", "Jajka z pastirmą (suszona wołowina)", "风干牛肉煎蛋", "パストゥルマ（干し牛肉）入り卵焼き", "Huevos con pastirma (ternera curada)"],
+            ["شكشوكة", "Shakshuka", "Шакшука", "Шакшука", "Shakshuka", "Shakshuka", "Szakszuka", "北非蛋（Shakshuka）", "シャクシュカ", "Shakshuka"],
+            ["جبنة بالطماطم", "White cheese with tomato", "Белый сыр с помидорами", "Білий сир із помідорами", "Formaggio bianco con pomodoro", "Weißkäse mit Tomaten", "Biały ser z pomidorami", "番茄白奶酪", "白チーズとトマト", "Queso blanco con tomate"],
+            ["ساندوتش بطاطس", "Fries sandwich", "Сэндвич с картофелем фри", "Сендвіч із картоплею фрі", "Panino con patatine", "Pommes-Sandwich", "Kanapka z frytkami", "薯条三明治", "フライドポテトのサンドイッチ", "Sándwich de patatas fritas"]
           ]
         },
         {
           "code": "koshari",
-          "name": ["كشري", "Koshari", "Кошари", "Кошарі", "Koshari", "Koshari", "Koshari", "库莎丽（Koshari）", "コシャリ"],
+          "name": ["كشري", "Koshari", "Кошари", "Кошарі", "Koshari", "Koshari", "Koshari", "库莎丽（Koshari）", "コシャリ", "Koshari"],
           "items": [
-            ["كشري صغير", "Koshari, small", "Кошари, маленькая порция", "Кошарі, мала порція", "Koshari piccolo", "Koshari, klein", "Koshari, mała porcja", "库莎丽（小份）", "コシャリ（小）"],
-            ["كشري وسط", "Koshari, medium", "Кошари, средняя порция", "Кошарі, середня порція", "Koshari medio", "Koshari, mittel", "Koshari, średnia porcja", "库莎丽（中份）", "コシャリ（中）"],
-            ["كشري كبير", "Koshari, large", "Кошари, большая порция", "Кошарі, велика порція", "Koshari grande", "Koshari, groß", "Koshari, duża porcja", "库莎丽（大份）", "コシャリ（大）"]
+            ["كشري صغير", "Koshari, small", "Кошари, маленькая порция", "Кошарі, мала порція", "Koshari piccolo", "Koshari, klein", "Koshari, mała porcja", "库莎丽（小份）", "コシャリ（小）", "Koshari pequeño"],
+            ["كشري وسط", "Koshari, medium", "Кошари, средняя порция", "Кошарі, середня порція", "Koshari medio", "Koshari, mittel", "Koshari, średnia porcja", "库莎丽（中份）", "コシャリ（中）", "Koshari mediano"],
+            ["كشري كبير", "Koshari, large", "Кошари, большая порция", "Кошарі, велика порція", "Koshari grande", "Koshari, groß", "Koshari, duża porcja", "库莎丽（大份）", "コシャリ（大）", "Koshari grande"]
           ]
         },
         {
           "code": "egyptian_mains",
-          "name": ["أطباق شرقية", "Egyptian dishes", "Египетские блюда", "Єгипетські страви", "Piatti egiziani", "Ägyptische Gerichte", "Dania egipskie", "埃及菜", "エジプト料理"],
+          "name": ["أطباق شرقية", "Egyptian dishes", "Египетские блюда", "Єгипетські страви", "Piatti egiziani", "Ägyptische Gerichte", "Dania egipskie", "埃及菜", "エジプト料理", "Platos egipcios"],
           "items": [
-            ["ملوخية", "Molokhia (green jute-leaf soup)", "Мулухия (суп из зелени джута)", "Мулухія (суп із зелені джуту)", "Molokhia (zuppa di foglie di juta)", "Molokhia (Suppe aus Juteblättern)", "Molokhia (zupa z liści juty)", "埃及国王菜汤（Molokhia）", "モロヘイヤスープ"],
-            ["محشي مشكل", "Mixed stuffed vegetables (mahshi)", "Ассорти фаршированных овощей (махши)", "Асорті фаршированих овочів (махші)", "Verdure ripiene miste (mahshi)", "Gemischtes gefülltes Gemüse (Mahshi)", "Mieszane faszerowane warzywa (mahshi)", "什锦酿蔬菜（Mahshi）", "野菜の詰め物盛り合わせ（マハシ）"],
-            ["فتة باللحمة", "Fattah with beef (rice, bread and garlic sauce)", "Фатта с говядиной (рис, хлеб, чесночный соус)", "Фатта з яловичиною (рис, хліб, часниковий соус)", "Fattah con manzo (riso, pane e salsa all'aglio)", "Fattah mit Rindfleisch (Reis, Brot, Knoblauchsauce)", "Fattah z wołowiną (ryż, chleb, sos czosnkowy)", "牛肉法塔（米饭、面包、蒜汁）", "牛肉のファッタ（ライス・パン・ガーリックソース）"],
-            ["طاجن بامية باللحمة", "Okra and beef tagine", "Тажин с бамией и говядиной", "Таджин із бамією та яловичиною", "Tajine di okra e manzo", "Okra-Tajine mit Rindfleisch", "Tadżin z okrą i wołowiną", "秋葵牛肉塔吉锅", "オクラと牛肉のタジン"],
-            ["طاجن بطاطس باللحمة", "Potato and beef tagine", "Тажин с картофелем и говядиной", "Таджин із картоплею та яловичиною", "Tajine di patate e manzo", "Kartoffel-Tajine mit Rindfleisch", "Tadżin z ziemniakami i wołowiną", "土豆牛肉塔吉锅", "じゃがいもと牛肉のタジン"],
-            ["رز معمر", "Baked creamy rice (roz meammar)", "Запечённый сливочный рис", "Запечений вершковий рис", "Riso al forno con panna", "Cremiger Ofenreis", "Zapiekany ryż ze śmietanką", "奶油焗饭", "クリームライスのオーブン焼き"],
-            ["حمام محشي", "Stuffed pigeon", "Фаршированный голубь", "Фарширований голуб", "Piccione ripieno", "Gefüllte Taube", "Faszerowany gołąb", "酿鸽子", "鳩の詰め物"],
-            ["كبدة إسكندراني", "Alexandrian-style beef liver", "Говяжья печень по-александрийски", "Яловича печінка по-александрійськи", "Fegato di manzo all'alessandrina", "Rinderleber nach Alexandria-Art", "Wątróbka wołowa po aleksandryjsku", "亚历山大式炒牛肝", "アレキサンドリア風牛レバー"],
-            ["سجق إسكندراني", "Alexandrian-style beef sausage", "Говяжьи колбаски по-александрийски", "Яловичі ковбаски по-александрійськи", "Salsiccia di manzo all'alessandrina", "Rinderwürstchen nach Alexandria-Art", "Kiełbaski wołowe po aleksandryjsku", "亚历山大式牛肉香肠", "アレキサンドリア風ビーフソーセージ"],
-            ["مسقعة", "Egyptian moussaka (aubergine in tomato sauce)", "Египетская мусака (баклажаны в томатном соусе)", "Єгипетська мусака (баклажани в томатному соусі)", "Moussaka egiziana (melanzane al pomodoro)", "Ägyptische Moussaka (Auberginen in Tomatensauce)", "Egipska musaka (bakłażan w sosie pomidorowym)", "埃及茄子煲", "エジプト風ムサカ（なすのトマト煮）"],
-            ["مكرونة بالبشاميل", "Baked pasta with béchamel and minced beef", "Запечённая паста с бешамелем и фаршем", "Запечена паста з бешамелем і фаршем", "Pasta al forno con besciamella e carne", "Nudelauflauf mit Béchamel und Hackfleisch", "Makaron zapiekany z beszamelem i mięsem", "白酱肉末焗意面", "ベシャメルとひき肉のパスタグラタン"],
-            ["فراخ بانيه", "Breaded chicken fillet", "Куриный шницель", "Курячий шніцель", "Cotoletta di pollo", "Hähnchenschnitzel", "Kotlet z kurczaka", "炸鸡排", "チキンカツ"]
+            ["ملوخية", "Molokhia (green jute-leaf soup)", "Мулухия (суп из зелени джута)", "Мулухія (суп із зелені джуту)", "Molokhia (zuppa di foglie di juta)", "Molokhia (Suppe aus Juteblättern)", "Molokhia (zupa z liści juty)", "埃及国王菜汤（Molokhia）", "モロヘイヤスープ", "Molokhia (sopa de hojas de yute)"],
+            ["محشي مشكل", "Mixed stuffed vegetables (mahshi)", "Ассорти фаршированных овощей (махши)", "Асорті фаршированих овочів (махші)", "Verdure ripiene miste (mahshi)", "Gemischtes gefülltes Gemüse (Mahshi)", "Mieszane faszerowane warzywa (mahshi)", "什锦酿蔬菜（Mahshi）", "野菜の詰め物盛り合わせ（マハシ）", "Verduras rellenas variadas (mahshi)"],
+            ["فتة باللحمة", "Fattah with beef (rice, bread and garlic sauce)", "Фатта с говядиной (рис, хлеб, чесночный соус)", "Фатта з яловичиною (рис, хліб, часниковий соус)", "Fattah con manzo (riso, pane e salsa all'aglio)", "Fattah mit Rindfleisch (Reis, Brot, Knoblauchsauce)", "Fattah z wołowiną (ryż, chleb, sos czosnkowy)", "牛肉法塔（米饭、面包、蒜汁）", "牛肉のファッタ（ライス・パン・ガーリックソース）", "Fattah con ternera (arroz, pan y salsa de ajo)"],
+            ["طاجن بامية باللحمة", "Okra and beef tagine", "Тажин с бамией и говядиной", "Таджин із бамією та яловичиною", "Tajine di okra e manzo", "Okra-Tajine mit Rindfleisch", "Tadżin z okrą i wołowiną", "秋葵牛肉塔吉锅", "オクラと牛肉のタジン", "Tajín de okra con ternera"],
+            ["طاجن بطاطس باللحمة", "Potato and beef tagine", "Тажин с картофелем и говядиной", "Таджин із картоплею та яловичиною", "Tajine di patate e manzo", "Kartoffel-Tajine mit Rindfleisch", "Tadżin z ziemniakami i wołowiną", "土豆牛肉塔吉锅", "じゃがいもと牛肉のタジン", "Tajín de patatas con ternera"],
+            ["رز معمر", "Baked creamy rice (roz meammar)", "Запечённый сливочный рис", "Запечений вершковий рис", "Riso al forno con panna", "Cremiger Ofenreis", "Zapiekany ryż ze śmietanką", "奶油焗饭", "クリームライスのオーブン焼き", "Arroz cremoso al horno"],
+            ["حمام محشي", "Stuffed pigeon", "Фаршированный голубь", "Фарширований голуб", "Piccione ripieno", "Gefüllte Taube", "Faszerowany gołąb", "酿鸽子", "鳩の詰め物", "Pichón relleno"],
+            ["كبدة إسكندراني", "Alexandrian-style beef liver", "Говяжья печень по-александрийски", "Яловича печінка по-александрійськи", "Fegato di manzo all'alessandrina", "Rinderleber nach Alexandria-Art", "Wątróbka wołowa po aleksandryjsku", "亚历山大式炒牛肝", "アレキサンドリア風牛レバー", "Hígado de ternera a la alejandrina"],
+            ["سجق إسكندراني", "Alexandrian-style beef sausage", "Говяжьи колбаски по-александрийски", "Яловичі ковбаски по-александрійськи", "Salsiccia di manzo all'alessandrina", "Rinderwürstchen nach Alexandria-Art", "Kiełbaski wołowe po aleksandryjsku", "亚历山大式牛肉香肠", "アレキサンドリア風ビーフソーセージ", "Salchichas de ternera a la alejandrina"],
+            ["مسقعة", "Egyptian moussaka (aubergine in tomato sauce)", "Египетская мусака (баклажаны в томатном соусе)", "Єгипетська мусака (баклажани в томатному соусі)", "Moussaka egiziana (melanzane al pomodoro)", "Ägyptische Moussaka (Auberginen in Tomatensauce)", "Egipska musaka (bakłażan w sosie pomidorowym)", "埃及茄子煲", "エジプト風ムサカ（なすのトマト煮）", "Musaka egipcia (berenjena en salsa de tomate)"],
+            ["مكرونة بالبشاميل", "Baked pasta with béchamel and minced beef", "Запечённая паста с бешамелем и фаршем", "Запечена паста з бешамелем і фаршем", "Pasta al forno con besciamella e carne", "Nudelauflauf mit Béchamel und Hackfleisch", "Makaron zapiekany z beszamelem i mięsem", "白酱肉末焗意面", "ベシャメルとひき肉のパスタグラタン", "Pasta al horno con bechamel y carne picada"],
+            ["فراخ بانيه", "Breaded chicken fillet", "Куриный шницель", "Курячий шніцель", "Cotoletta di pollo", "Hähnchenschnitzel", "Kotlet z kurczaka", "炸鸡排", "チキンカツ", "Filete de pollo empanado"]
           ]
         },
         {
           "code": "hawawshi_feteer",
-          "name": ["حواوشي وفطير", "Hawawshi and feteer", "Хавауши и фытыр", "Хавауші та фитир", "Hawawshi e feteer", "Hawawshi und Feteer", "Hawawshi i feteer", "肉馅饼和千层酥饼", "ハワウシとフィティール"],
+          "name": ["حواوشي وفطير", "Hawawshi and feteer", "Хавауши и фытыр", "Хавауші та фитир", "Hawawshi e feteer", "Hawawshi und Feteer", "Hawawshi i feteer", "肉馅饼和千层酥饼", "ハワウシとフィティール", "Hawawshi y feteer"],
           "items": [
-            ["حواوشي", "Hawawshi (bread stuffed with spiced minced beef)", "Хавауши (лепёшка с пряным фаршем)", "Хавауші (коржик із пряним фаршем)", "Hawawshi (pane ripieno di carne speziata)", "Hawawshi (Brot mit würzigem Hackfleisch)", "Hawawshi (chlebek z przyprawionym mięsem)", "埃及肉馅饼（Hawawshi）", "ハワウシ（スパイスひき肉入りパン）"],
-            ["حواوشي بالجبنة", "Hawawshi with cheese", "Хавауши с сыром", "Хавауші із сиром", "Hawawshi al formaggio", "Hawawshi mit Käse", "Hawawshi z serem", "芝士肉馅饼", "チーズ入りハワウシ"],
-            ["فطير مشلتت", "Feteer meshaltet (layered butter pastry)", "Фытыр мешальтет (слоёная лепёшка)", "Фитир мешальтет (листковий коржик)", "Feteer meshaltet (sfoglia al burro)", "Feteer Meshaltet (Butter-Blätterteigfladen)", "Feteer meshaltet (placek z ciasta listkowego)", "埃及千层酥饼", "フィティール（バターの層状パイ）"],
-            ["فطير بالجبنة", "Feteer with cheese", "Фытыр с сыром", "Фитир із сиром", "Feteer al formaggio", "Feteer mit Käse", "Feteer z serem", "芝士千层酥饼", "チーズのフィティール"],
-            ["فطير باللحمة المفرومة", "Feteer with minced beef", "Фытыр с говяжьим фаршем", "Фитир із яловичим фаршем", "Feteer con carne macinata", "Feteer mit Hackfleisch", "Feteer z mięsem mielonym", "牛肉末千层酥饼", "ひき肉のフィティール"],
-            ["فطير حلو بالعسل والقشطة", "Sweet feteer with honey and cream", "Сладкий фытыр с мёдом и сливками", "Солодкий фитир із медом і вершками", "Feteer dolce con miele e panna", "Süßer Feteer mit Honig und Sahne", "Słodki feteer z miodem i śmietanką", "蜂蜜奶油甜酥饼", "はちみつとクリームの甘いフィティール"]
+            ["حواوشي", "Hawawshi (bread stuffed with spiced minced beef)", "Хавауши (лепёшка с пряным фаршем)", "Хавауші (коржик із пряним фаршем)", "Hawawshi (pane ripieno di carne speziata)", "Hawawshi (Brot mit würzigem Hackfleisch)", "Hawawshi (chlebek z przyprawionym mięsem)", "埃及肉馅饼（Hawawshi）", "ハワウシ（スパイスひき肉入りパン）", "Hawawshi (pan relleno de carne picada especiada)"],
+            ["حواوشي بالجبنة", "Hawawshi with cheese", "Хавауши с сыром", "Хавауші із сиром", "Hawawshi al formaggio", "Hawawshi mit Käse", "Hawawshi z serem", "芝士肉馅饼", "チーズ入りハワウシ", "Hawawshi con queso"],
+            ["فطير مشلتت", "Feteer meshaltet (layered butter pastry)", "Фытыр мешальтет (слоёная лепёшка)", "Фитир мешальтет (листковий коржик)", "Feteer meshaltet (sfoglia al burro)", "Feteer Meshaltet (Butter-Blätterteigfladen)", "Feteer meshaltet (placek z ciasta listkowego)", "埃及千层酥饼", "フィティール（バターの層状パイ）", "Feteer meshaltet (hojaldre de mantequilla)"],
+            ["فطير بالجبنة", "Feteer with cheese", "Фытыр с сыром", "Фитир із сиром", "Feteer al formaggio", "Feteer mit Käse", "Feteer z serem", "芝士千层酥饼", "チーズのフィティール", "Feteer con queso"],
+            ["فطير باللحمة المفرومة", "Feteer with minced beef", "Фытыр с говяжьим фаршем", "Фитир із яловичим фаршем", "Feteer con carne macinata", "Feteer mit Hackfleisch", "Feteer z mięsem mielonym", "牛肉末千层酥饼", "ひき肉のフィティール", "Feteer con carne picada"],
+            ["فطير حلو بالعسل والقشطة", "Sweet feteer with honey and cream", "Сладкий фытыр с мёдом и сливками", "Солодкий фитир із медом і вершками", "Feteer dolce con miele e panna", "Süßer Feteer mit Honig und Sahne", "Słodki feteer z miodem i śmietanką", "蜂蜜奶油甜酥饼", "はちみつとクリームの甘いフィティール", "Feteer dulce con miel y nata"]
           ]
         },
         {
-          "code": "oriental_dessert", "sort": 900,
-          "name": ["حلويات شرقية", "Egyptian desserts", "Восточные сладости", "Східні солодощі", "Dolci orientali", "Orientalische Desserts", "Desery orientalne", "东方甜点", "オリエンタルスイーツ"],
+          "code": "oriental_dessert",
+          "sort": 900,
+          "name": ["حلويات شرقية", "Egyptian desserts", "Восточные сладости", "Східні солодощі", "Dolci orientali", "Orientalische Desserts", "Desery orientalne", "东方甜点", "オリエンタルスイーツ", "Dulces orientales"],
           "items": [
-            ["أم علي", "Om Ali (warm bread pudding with nuts)", "Ом Али (тёплый молочный десерт с орехами)", "Ом Алі (теплий молочний десерт із горіхами)", "Om Ali (budino caldo con frutta secca)", "Om Ali (warmer Brotpudding mit Nüssen)", "Om Ali (ciepły pudding z orzechami)", "埃及面包布丁（Om Ali）", "オム・アリ（ナッツ入り温かいプディング）"],
-            ["رز بلبن", "Rice pudding", "Рисовый пудинг", "Рисовий пудинг", "Budino di riso", "Milchreis", "Pudding ryżowy", "米布丁", "ライスプディング"],
-            ["مهلبية", "Mahalabia (milk pudding)", "Мухаллебия (молочный пудинг)", "Мухаллебія (молочний пудинг)", "Mahalabia (budino al latte)", "Mahalabia (Milchpudding)", "Mahalabia (budyń mleczny)", "牛奶布丁（Mahalabia）", "マハラビア（ミルクプリン）"],
-            ["كنافة", "Kunafa", "Кунафа", "Кунафа", "Kunafa", "Kunafa", "Kunafa", "库纳法", "クナーファ"],
-            ["بسبوسة", "Basbousa (semolina cake)", "Басбуса (манный пирог)", "Басбуса (манний пиріг)", "Basbousa (dolce di semolino)", "Basbousa (Grießkuchen)", "Basbousa (ciasto z kaszy manny)", "粗麦蛋糕（Basbousa）", "バスブーサ（セモリナケーキ）"],
-            ["بلح الشام", "Balah el sham (fried dough in syrup)", "Балах эш-шам (жареное тесто в сиропе)", "Балах еш-шам (смажене тісто в сиропі)", "Balah el sham (frittelle allo sciroppo)", "Balah El Sham (frittiertes Gebäck in Sirup)", "Balah el sham (smażone ciastka w syropie)", "糖浆炸面点", "バラハ・エル・シャーム（シロップ漬け揚げ菓子）"]
+            ["أم علي", "Om Ali (warm bread pudding with nuts)", "Ом Али (тёплый молочный десерт с орехами)", "Ом Алі (теплий молочний десерт із горіхами)", "Om Ali (budino caldo con frutta secca)", "Om Ali (warmer Brotpudding mit Nüssen)", "Om Ali (ciepły pudding z orzechami)", "埃及面包布丁（Om Ali）", "オム・アリ（ナッツ入り温かいプディング）", "Om Ali (pudin caliente de pan con frutos secos)"],
+            ["رز بلبن", "Rice pudding", "Рисовый пудинг", "Рисовий пудинг", "Budino di riso", "Milchreis", "Pudding ryżowy", "米布丁", "ライスプディング", "Arroz con leche"],
+            ["مهلبية", "Mahalabia (milk pudding)", "Мухаллебия (молочный пудинг)", "Мухаллебія (молочний пудинг)", "Mahalabia (budino al latte)", "Mahalabia (Milchpudding)", "Mahalabia (budyń mleczny)", "牛奶布丁（Mahalabia）", "マハラビア（ミルクプリン）", "Mahalabia (pudin de leche)"],
+            ["كنافة", "Kunafa", "Кунафа", "Кунафа", "Kunafa", "Kunafa", "Kunafa", "库纳法", "クナーファ", "Kunafa"],
+            ["بسبوسة", "Basbousa (semolina cake)", "Басбуса (манный пирог)", "Басбуса (манний пиріг)", "Basbousa (dolce di semolino)", "Basbousa (Grießkuchen)", "Basbousa (ciasto z kaszy manny)", "粗麦蛋糕（Basbousa）", "バスブーサ（セモリナケーキ）", "Basbousa (bizcocho de sémola)"],
+            ["بلح الشام", "Balah el sham (fried dough in syrup)", "Балах эш-шам (жареное тесто в сиропе)", "Балах еш-шам (смажене тісто в сиропі)", "Balah el sham (frittelle allo sciroppo)", "Balah El Sham (frittiertes Gebäck in Sirup)", "Balah el sham (smażone ciastka w syropie)", "糖浆炸面点", "バラハ・エル・シャーム（シロップ漬け揚げ菓子）", "Balah el sham (masa frita en almíbar)"]
           ]
         }
       ]
     },
     {
-      "code": "grills", "name": "مشويات", "base": 200,
+      "code": "grills",
+      "name": "مشويات",
+      "base": 200,
       "sections": [
         {
           "code": "charcoal",
-          "name": ["مشويات على الفحم", "Charcoal grills", "Блюда на углях", "Страви на вугіллі", "Grigliate alla brace", "Vom Holzkohlegrill", "Dania z grilla węglowego", "炭烤", "炭火焼き"],
+          "name": ["مشويات على الفحم", "Charcoal grills", "Блюда на углях", "Страви на вугіллі", "Grigliate alla brace", "Vom Holzkohlegrill", "Dania z grilla węglowego", "炭烤", "炭火焼き", "Parrilla al carbón"],
           "items": [
-            ["كفتة مشوية", "Grilled beef kofta", "Кофта из говядины на гриле", "Кофта з яловичини на грилі", "Kofta di manzo alla griglia", "Gegrillte Rinder-Kofta", "Grillowana kofta wołowa", "烤牛肉丸串", "牛肉コフタのグリル"],
-            ["كباب", "Lamb kebab", "Кебаб из баранины", "Кебаб із баранини", "Kebab di agnello", "Lamm-Kebab", "Kebab jagnięcy", "烤羊肉串", "ラムケバブ"],
-            ["طرب", "Tarb (kofta wrapped in lamb fat)", "Тарб (кофта в бараньем жире)", "Тарб (кофта в баранячому жирі)", "Tarb (kofta avvolta nel grasso d'agnello)", "Tarb (Kofta in Lammfett gewickelt)", "Tarb (kofta w tłuszczu jagnięcym)", "羊网油包肉串", "タルブ（羊脂包みコフタ）"],
-            ["ريش ضاني", "Lamb chops", "Бараньи рёбрышки", "Баранячі реберця", "Costolette di agnello", "Lammkoteletts", "Kotlety jagnięce", "烤羊排", "ラムチョップ"],
-            ["شيش طاووق", "Shish tawook (chicken skewers)", "Шиш таук (куриный шашлык)", "Шиш таук (курячий шашлик)", "Shish tawook (spiedini di pollo)", "Shish Tawook (Hähnchenspieße)", "Shish tawook (szaszłyki z kurczaka)", "烤鸡肉串", "シシタウック（チキン串焼き）"],
-            ["مشكل مشويات", "Mixed grill", "Ассорти гриль", "Асорті гриль", "Grigliata mista", "Gemischte Grillplatte", "Mix grill", "烤肉拼盘", "ミックスグリル"],
-            ["نص فرخة مشوية", "Half grilled chicken", "Половина курицы на гриле", "Половина курки на грилі", "Mezzo pollo alla griglia", "Halbes Grillhähnchen", "Pół kurczaka z grilla", "烤半鸡", "グリルチキン（半羽）"],
-            ["فرخة مشوية", "Whole grilled chicken", "Целая курица на гриле", "Ціла курка на грилі", "Pollo intero alla griglia", "Ganzes Grillhähnchen", "Cały kurczak z grilla", "烤全鸡", "グリルチキン（一羽）"],
-            ["فرخة شواية", "Rotisserie chicken", "Курица-гриль на вертеле", "Курка-гриль на рожні", "Pollo allo spiedo", "Hähnchen vom Drehspieß", "Kurczak z rożna", "旋转烤鸡", "ロティサリーチキン"],
-            ["حمام مشوي", "Grilled pigeon", "Голубь на гриле", "Голуб на грилі", "Piccione alla griglia", "Gegrillte Taube", "Gołąb z grilla", "烤鸽子", "鳩のグリル"],
-            ["سجق مشوي", "Grilled beef sausage", "Говяжьи колбаски на гриле", "Яловичі ковбаски на грилі", "Salsiccia di manzo alla griglia", "Gegrillte Rinderwürstchen", "Grillowane kiełbaski wołowe", "烤牛肉香肠", "ビーフソーセージのグリル"],
-            ["كبدة مشوية", "Grilled liver", "Печень на гриле", "Печінка на грилі", "Fegato alla griglia", "Gegrillte Leber", "Wątróbka z grilla", "烤肝", "レバーのグリル"],
-            ["استيك مشوي", "Grilled beef steak", "Говяжий стейк на гриле", "Яловичий стейк на грилі", "Bistecca di manzo alla griglia", "Gegrilltes Rindersteak", "Stek wołowy z grilla", "烤牛排", "ビーフステーキ"]
+            ["كفتة مشوية", "Grilled beef kofta", "Кофта из говядины на гриле", "Кофта з яловичини на грилі", "Kofta di manzo alla griglia", "Gegrillte Rinder-Kofta", "Grillowana kofta wołowa", "烤牛肉丸串", "牛肉コフタのグリル", "Kofta de ternera a la parrilla"],
+            ["كباب", "Lamb kebab", "Кебаб из баранины", "Кебаб із баранини", "Kebab di agnello", "Lamm-Kebab", "Kebab jagnięcy", "烤羊肉串", "ラムケバブ", "Kebab de cordero"],
+            ["طرب", "Tarb (kofta wrapped in lamb fat)", "Тарб (кофта в бараньем жире)", "Тарб (кофта в баранячому жирі)", "Tarb (kofta avvolta nel grasso d'agnello)", "Tarb (Kofta in Lammfett gewickelt)", "Tarb (kofta w tłuszczu jagnięcym)", "羊网油包肉串", "タルブ（羊脂包みコフタ）", "Tarb (kofta envuelta en grasa de cordero)"],
+            ["ريش ضاني", "Lamb chops", "Бараньи рёбрышки", "Баранячі реберця", "Costolette di agnello", "Lammkoteletts", "Kotlety jagnięce", "烤羊排", "ラムチョップ", "Chuletas de cordero"],
+            ["شيش طاووق", "Shish tawook (chicken skewers)", "Шиш таук (куриный шашлык)", "Шиш таук (курячий шашлик)", "Shish tawook (spiedini di pollo)", "Shish Tawook (Hähnchenspieße)", "Shish tawook (szaszłyki z kurczaka)", "烤鸡肉串", "シシタウック（チキン串焼き）", "Shish tawook (brochetas de pollo)"],
+            ["مشكل مشويات", "Mixed grill", "Ассорти гриль", "Асорті гриль", "Grigliata mista", "Gemischte Grillplatte", "Mix grill", "烤肉拼盘", "ミックスグリル", "Parrillada mixta"],
+            ["نص فرخة مشوية", "Half grilled chicken", "Половина курицы на гриле", "Половина курки на грилі", "Mezzo pollo alla griglia", "Halbes Grillhähnchen", "Pół kurczaka z grilla", "烤半鸡", "グリルチキン（半羽）", "Medio pollo a la parrilla"],
+            ["فرخة مشوية", "Whole grilled chicken", "Целая курица на гриле", "Ціла курка на грилі", "Pollo intero alla griglia", "Ganzes Grillhähnchen", "Cały kurczak z grilla", "烤全鸡", "グリルチキン（一羽）", "Pollo entero a la parrilla"],
+            ["فرخة شواية", "Rotisserie chicken", "Курица-гриль на вертеле", "Курка-гриль на рожні", "Pollo allo spiedo", "Hähnchen vom Drehspieß", "Kurczak z rożna", "旋转烤鸡", "ロティサリーチキン", "Pollo asado"],
+            ["حمام مشوي", "Grilled pigeon", "Голубь на гриле", "Голуб на грилі", "Piccione alla griglia", "Gegrillte Taube", "Gołąb z grilla", "烤鸽子", "鳩のグリル", "Pichón a la parrilla"],
+            ["سجق مشوي", "Grilled beef sausage", "Говяжьи колбаски на гриле", "Яловичі ковбаски на грилі", "Salsiccia di manzo alla griglia", "Gegrillte Rinderwürstchen", "Grillowane kiełbaski wołowe", "烤牛肉香肠", "ビーフソーセージのグリル", "Salchichas de ternera a la parrilla"],
+            ["كبدة مشوية", "Grilled liver", "Печень на гриле", "Печінка на грилі", "Fegato alla griglia", "Gegrillte Leber", "Wątróbka z grilla", "烤肝", "レバーのグリル", "Hígado a la parrilla"],
+            ["استيك مشوي", "Grilled beef steak", "Говяжий стейк на гриле", "Яловичий стейк на грилі", "Bistecca di manzo alla griglia", "Gegrilltes Rindersteak", "Stek wołowy z grilla", "烤牛排", "ビーフステーキ", "Filete de ternera a la parrilla"]
           ]
         },
         {
           "code": "grill_sandwiches",
-          "name": ["سندوتشات مشويات", "Grill sandwiches", "Сэндвичи с грилем", "Сендвічі з грилем", "Panini alla griglia", "Grill-Sandwiches", "Kanapki z grilla", "烤肉三明治", "グリルサンド"],
+          "name": ["سندوتشات مشويات", "Grill sandwiches", "Сэндвичи с грилем", "Сендвічі з грилем", "Panini alla griglia", "Grill-Sandwiches", "Kanapki z grilla", "烤肉三明治", "グリルサンド", "Sándwiches de parrilla"],
           "items": [
-            ["ساندوتش كفتة", "Kofta sandwich", "Сэндвич с кофтой", "Сендвіч із кофтою", "Panino con kofta", "Kofta-Sandwich", "Kanapka z koftą", "肉丸三明治", "コフタサンド"],
-            ["ساندوتش شيش طاووق", "Shish tawook sandwich", "Сэндвич с шиш тауком", "Сендвіч із шиш тауком", "Panino con shish tawook", "Shish-Tawook-Sandwich", "Kanapka z shish tawook", "鸡肉串三明治", "シシタウックサンド"],
-            ["ساندوتش كبدة", "Beef liver sandwich", "Сэндвич с говяжьей печенью", "Сендвіч із яловичою печінкою", "Panino con fegato di manzo", "Rinderleber-Sandwich", "Kanapka z wątróbką wołową", "牛肝三明治", "牛レバーサンド"],
-            ["ساندوتش سجق", "Beef sausage sandwich", "Сэндвич с говяжьими колбасками", "Сендвіч із яловичими ковбасками", "Panino con salsiccia di manzo", "Rinderwurst-Sandwich", "Kanapka z kiełbaską wołową", "牛肉香肠三明治", "ビーフソーセージサンド"]
+            ["ساندوتش كفتة", "Kofta sandwich", "Сэндвич с кофтой", "Сендвіч із кофтою", "Panino con kofta", "Kofta-Sandwich", "Kanapka z koftą", "肉丸三明治", "コフタサンド", "Sándwich de kofta"],
+            ["ساندوتش شيش طاووق", "Shish tawook sandwich", "Сэндвич с шиш тауком", "Сендвіч із шиш тауком", "Panino con shish tawook", "Shish-Tawook-Sandwich", "Kanapka z shish tawook", "鸡肉串三明治", "シシタウックサンド", "Sándwich de shish tawook"],
+            ["ساندوتش كبدة", "Beef liver sandwich", "Сэндвич с говяжьей печенью", "Сендвіч із яловичою печінкою", "Panino con fegato di manzo", "Rinderleber-Sandwich", "Kanapka z wątróbką wołową", "牛肝三明治", "牛レバーサンド", "Sándwich de hígado de ternera"],
+            ["ساندوتش سجق", "Beef sausage sandwich", "Сэндвич с говяжьими колбасками", "Сендвіч із яловичими ковбасками", "Panino con salsiccia di manzo", "Rinderwurst-Sandwich", "Kanapka z kiełbaską wołową", "牛肉香肠三明治", "ビーフソーセージサンド", "Sándwich de salchicha de ternera"]
           ]
         }
       ]
     },
     {
-      "code": "seafood", "name": "أسماك", "base": 300,
+      "code": "seafood",
+      "name": "أسماك",
+      "base": 300,
       "sections": [
         {
           "code": "fish",
-          "name": ["سمك", "Fish", "Рыба", "Риба", "Pesce", "Fisch", "Ryby", "鱼", "魚料理"],
+          "name": ["سمك", "Fish", "Рыба", "Риба", "Pesce", "Fisch", "Ryby", "鱼", "魚料理", "Pescado"],
           "items": [
-            ["بوري مشوي", "Grilled grey mullet", "Кефаль на гриле", "Кефаль на грилі", "Cefalo alla griglia", "Gegrillte Meeräsche", "Cefal z grilla", "烤鲻鱼", "ボラのグリル"],
-            ["بلطي مشوي", "Grilled tilapia", "Тилапия на гриле", "Тилапія на грилі", "Tilapia alla griglia", "Gegrillter Tilapia", "Tilapia z grilla", "烤罗非鱼", "ティラピアのグリル"],
-            ["بلطي مقلي", "Fried tilapia", "Жареная тилапия", "Смажена тилапія", "Tilapia fritta", "Frittierter Tilapia", "Smażona tilapia", "炸罗非鱼", "ティラピアのフライ"],
-            ["دنيس مشوي", "Grilled sea bream", "Дорадо на гриле", "Дорадо на грилі", "Orata alla griglia", "Gegrillte Dorade", "Dorada z grilla", "烤鲷鱼", "鯛のグリル"],
-            ["قاروص مشوي", "Grilled sea bass", "Сибас на гриле", "Сибас на грилі", "Branzino alla griglia", "Gegrillter Wolfsbarsch", "Okoń morski z grilla", "烤海鲈鱼", "スズキのグリル"],
-            ["ناجل مشوي", "Grilled coral grouper (nagil)", "Коралловый групер на гриле", "Кораловий групер на грилі", "Cernia corallina alla griglia", "Gegrillter Korallenbarsch", "Granik koralowy z grilla", "烤东星斑", "スジアラのグリル"],
-            ["سمك فيليه مقلي", "Fried fish fillet", "Жареное рыбное филе", "Смажене рибне філе", "Filetto di pesce fritto", "Frittiertes Fischfilet", "Smażony filet rybny", "炸鱼柳", "白身魚フィレのフライ"],
-            ["سمك سنجاري", "Singari fish (oven-baked with vegetables)", "Рыба «сингари» (запечённая с овощами)", "Риба «сінгарі» (запечена з овочами)", "Pesce singari (al forno con verdure)", "Singari-Fisch (im Ofen mit Gemüse)", "Ryba singari (pieczona z warzywami)", "蔬菜烤鱼（Singari）", "魚のシンガリ風（野菜とオーブン焼き）"],
-            ["باربوني مقلي", "Fried red mullet", "Жареная барабулька", "Смажена барабулька", "Triglie fritte", "Frittierte Rotbarben", "Smażona barwena", "炸红鲻鱼", "ヒメジのフライ"],
-            ["طاجن سمك", "Fish tagine", "Рыбный тажин", "Рибний таджин", "Tajine di pesce", "Fisch-Tajine", "Tadżin rybny", "鱼塔吉锅", "魚のタジン"]
+            ["بوري مشوي", "Grilled grey mullet", "Кефаль на гриле", "Кефаль на грилі", "Cefalo alla griglia", "Gegrillte Meeräsche", "Cefal z grilla", "烤鲻鱼", "ボラのグリル", "Mújol a la parrilla"],
+            ["بلطي مشوي", "Grilled tilapia", "Тилапия на гриле", "Тилапія на грилі", "Tilapia alla griglia", "Gegrillter Tilapia", "Tilapia z grilla", "烤罗非鱼", "ティラピアのグリル", "Tilapia a la parrilla"],
+            ["بلطي مقلي", "Fried tilapia", "Жареная тилапия", "Смажена тилапія", "Tilapia fritta", "Frittierter Tilapia", "Smażona tilapia", "炸罗非鱼", "ティラピアのフライ", "Tilapia frita"],
+            ["دنيس مشوي", "Grilled sea bream", "Дорадо на гриле", "Дорадо на грилі", "Orata alla griglia", "Gegrillte Dorade", "Dorada z grilla", "烤鲷鱼", "鯛のグリル", "Dorada a la parrilla"],
+            ["قاروص مشوي", "Grilled sea bass", "Сибас на гриле", "Сибас на грилі", "Branzino alla griglia", "Gegrillter Wolfsbarsch", "Okoń morski z grilla", "烤海鲈鱼", "スズキのグリル", "Lubina a la parrilla"],
+            ["ناجل مشوي", "Grilled coral grouper (nagil)", "Коралловый групер на гриле", "Кораловий групер на грилі", "Cernia corallina alla griglia", "Gegrillter Korallenbarsch", "Granik koralowy z grilla", "烤东星斑", "スジアラのグリル", "Mero de coral a la parrilla (nagil)"],
+            ["سمك فيليه مقلي", "Fried fish fillet", "Жареное рыбное филе", "Смажене рибне філе", "Filetto di pesce fritto", "Frittiertes Fischfilet", "Smażony filet rybny", "炸鱼柳", "白身魚フィレのフライ", "Filete de pescado frito"],
+            ["سمك سنجاري", "Singari fish (oven-baked with vegetables)", "Рыба «сингари» (запечённая с овощами)", "Риба «сінгарі» (запечена з овочами)", "Pesce singari (al forno con verdure)", "Singari-Fisch (im Ofen mit Gemüse)", "Ryba singari (pieczona z warzywami)", "蔬菜烤鱼（Singari）", "魚のシンガリ風（野菜とオーブン焼き）", "Pescado singari (al horno con verduras)"],
+            ["باربوني مقلي", "Fried red mullet", "Жареная барабулька", "Смажена барабулька", "Triglie fritte", "Frittierte Rotbarben", "Smażona barwena", "炸红鲻鱼", "ヒメジのフライ", "Salmonetes fritos"],
+            ["طاجن سمك", "Fish tagine", "Рыбный тажин", "Рибний таджин", "Tajine di pesce", "Fisch-Tajine", "Tadżin rybny", "鱼塔吉锅", "魚のタジン", "Tajín de pescado"]
           ]
         },
         {
           "code": "shellfish",
-          "name": ["جمبري وكاليماري", "Shrimp and calamari", "Креветки и кальмары", "Креветки та кальмари", "Gamberi e calamari", "Garnelen und Calamari", "Krewetki i kalmary", "虾和鱿鱼", "エビ・イカ"],
+          "name": ["جمبري وكاليماري", "Shrimp and calamari", "Креветки и кальмары", "Креветки та кальмари", "Gamberi e calamari", "Garnelen und Calamari", "Krewetki i kalmary", "虾和鱿鱼", "エビ・イカ", "Gambas y calamares"],
           "items": [
-            ["جمبري مشوي", "Grilled shrimp", "Креветки на гриле", "Креветки на грилі", "Gamberi alla griglia", "Gegrillte Garnelen", "Krewetki z grilla", "烤虾", "エビのグリル"],
-            ["جمبري مقلي", "Fried shrimp", "Жареные креветки", "Смажені креветки", "Gamberi fritti", "Frittierte Garnelen", "Smażone krewetki", "炸虾", "エビフライ"],
-            ["جمبري بترفلاي", "Butterfly shrimp", "Креветки «баттерфляй»", "Креветки «батерфляй»", "Gamberi a farfalla", "Butterfly-Garnelen", "Krewetki butterfly", "蝴蝶虾", "バタフライシュリンプ"],
-            ["كاليماري مقلي", "Fried calamari", "Жареные кальмары", "Смажені кальмари", "Calamari fritti", "Frittierte Calamari", "Smażone kalmary", "炸鱿鱼圈", "イカのフライ"],
-            ["كاليماري مشوي", "Grilled calamari", "Кальмары на гриле", "Кальмари на грилі", "Calamari alla griglia", "Gegrillte Calamari", "Kalmary z grilla", "烤鱿鱼", "イカのグリル"],
-            ["استاكوزا", "Lobster", "Лобстер", "Лобстер", "Aragosta", "Hummer", "Homar", "龙虾", "ロブスター"],
-            ["كابوريا", "Crab", "Краб", "Краб", "Granchio", "Krabbe", "Krab", "螃蟹", "カニ"],
-            ["جندوفلي", "Clams", "Моллюски (вонголе)", "Молюски (вонголе)", "Vongole", "Venusmuscheln", "Małże (vongole)", "蛤蜊", "アサリ"],
-            ["طاجن جمبري", "Shrimp tagine", "Тажин с креветками", "Таджин із креветками", "Tajine di gamberi", "Garnelen-Tajine", "Tadżin z krewetkami", "虾塔吉锅", "エビのタジン"],
-            ["طاجن سي فود", "Seafood tagine", "Тажин с морепродуктами", "Таджин із морепродуктами", "Tajine di frutti di mare", "Meeresfrüchte-Tajine", "Tadżin z owocami morza", "海鲜塔吉锅", "シーフードタジン"],
-            ["مشكل سي فود", "Mixed seafood platter", "Ассорти из морепродуктов", "Асорті з морепродуктів", "Misto di frutti di mare", "Gemischte Meeresfrüchteplatte", "Półmisek owoców morza", "海鲜拼盘", "シーフード盛り合わせ"]
+            ["جمبري مشوي", "Grilled shrimp", "Креветки на гриле", "Креветки на грилі", "Gamberi alla griglia", "Gegrillte Garnelen", "Krewetki z grilla", "烤虾", "エビのグリル", "Gambas a la parrilla"],
+            ["جمبري مقلي", "Fried shrimp", "Жареные креветки", "Смажені креветки", "Gamberi fritti", "Frittierte Garnelen", "Smażone krewetki", "炸虾", "エビフライ", "Gambas fritas"],
+            ["جمبري بترفلاي", "Butterfly shrimp", "Креветки «баттерфляй»", "Креветки «батерфляй»", "Gamberi a farfalla", "Butterfly-Garnelen", "Krewetki butterfly", "蝴蝶虾", "バタフライシュリンプ", "Gambas mariposa"],
+            ["كاليماري مقلي", "Fried calamari", "Жареные кальмары", "Смажені кальмари", "Calamari fritti", "Frittierte Calamari", "Smażone kalmary", "炸鱿鱼圈", "イカのフライ", "Calamares fritos"],
+            ["كاليماري مشوي", "Grilled calamari", "Кальмары на гриле", "Кальмари на грилі", "Calamari alla griglia", "Gegrillte Calamari", "Kalmary z grilla", "烤鱿鱼", "イカのグリル", "Calamares a la parrilla"],
+            ["استاكوزا", "Lobster", "Лобстер", "Лобстер", "Aragosta", "Hummer", "Homar", "龙虾", "ロブスター", "Langosta"],
+            ["كابوريا", "Crab", "Краб", "Краб", "Granchio", "Krabbe", "Krab", "螃蟹", "カニ", "Cangrejo"],
+            ["جندوفلي", "Clams", "Моллюски (вонголе)", "Молюски (вонголе)", "Vongole", "Venusmuscheln", "Małże (vongole)", "蛤蜊", "アサリ", "Almejas"],
+            ["طاجن جمبري", "Shrimp tagine", "Тажин с креветками", "Таджин із креветками", "Tajine di gamberi", "Garnelen-Tajine", "Tadżin z krewetkami", "虾塔吉锅", "エビのタジン", "Tajín de gambas"],
+            ["طاجن سي فود", "Seafood tagine", "Тажин с морепродуктами", "Таджин із морепродуктами", "Tajine di frutti di mare", "Meeresfrüchte-Tajine", "Tadżin z owocami morza", "海鲜塔吉锅", "シーフードタジン", "Tajín de marisco"],
+            ["مشكل سي فود", "Mixed seafood platter", "Ассорти из морепродуктов", "Асорті з морепродуктів", "Misto di frutti di mare", "Gemischte Meeresfrüchteplatte", "Półmisek owoców morza", "海鲜拼盘", "シーフード盛り合わせ", "Mariscada variada"]
           ]
         },
         {
           "code": "seafood_rice",
-          "name": ["أرز وشوربة سي فود", "Seafood rice and soup", "Рис и суп с морепродуктами", "Рис і суп із морепродуктами", "Riso e zuppa di mare", "Reis und Suppe mit Meeresfrüchten", "Ryż i zupa z owocami morza", "海鲜饭和汤", "シーフードライス・スープ"],
+          "name": ["أرز وشوربة سي فود", "Seafood rice and soup", "Рис и суп с морепродуктами", "Рис і суп із морепродуктами", "Riso e zuppa di mare", "Reis und Suppe mit Meeresfrüchten", "Ryż i zupa z owocami morza", "海鲜饭和汤", "シーフードライス・スープ", "Arroz y sopa de marisco"],
           "items": [
-            ["رز صيادية", "Sayadeya rice (fisherman's brown rice)", "Рис «саядея» (рис к рыбе)", "Рис «саядея» (рис до риби)", "Riso sayadeya (riso del pescatore)", "Sayadeya-Reis (Fischerreis)", "Ryż sayadeya (ryż rybacki)", "渔夫饭（Sayadeya）", "サヤデヤライス（漁師風ライス）"],
-            ["رز بالجمبري", "Rice with shrimp", "Рис с креветками", "Рис із креветками", "Riso con gamberi", "Reis mit Garnelen", "Ryż z krewetkami", "虾仁饭", "エビライス"],
-            ["رز سي فود", "Seafood rice", "Рис с морепродуктами", "Рис із морепродуктами", "Riso ai frutti di mare", "Reis mit Meeresfrüchten", "Ryż z owocami morza", "海鲜饭", "シーフードライス"],
-            ["شوربة سي فود", "Seafood soup", "Суп из морепродуктов", "Суп із морепродуктів", "Zuppa di mare", "Meeresfrüchtesuppe", "Zupa z owoców morza", "海鲜汤", "シーフードスープ"],
-            ["شوربة سي فود كريمي", "Creamy seafood soup", "Сливочный суп из морепродуктов", "Вершковий суп із морепродуктів", "Crema di frutti di mare", "Meeresfrüchte-Cremesuppe", "Kremowa zupa z owoców morza", "奶油海鲜汤", "シーフードクリームスープ"],
-            ["مكرونة سي فود", "Seafood pasta", "Паста с морепродуктами", "Паста з морепродуктами", "Pasta ai frutti di mare", "Pasta mit Meeresfrüchten", "Makaron z owocami morza", "海鲜意面", "シーフードパスタ"]
+            ["رز صيادية", "Sayadeya rice (fisherman's brown rice)", "Рис «саядея» (рис к рыбе)", "Рис «саядея» (рис до риби)", "Riso sayadeya (riso del pescatore)", "Sayadeya-Reis (Fischerreis)", "Ryż sayadeya (ryż rybacki)", "渔夫饭（Sayadeya）", "サヤデヤライス（漁師風ライス）", "Arroz sayadeya (arroz del pescador)"],
+            ["رز بالجمبري", "Rice with shrimp", "Рис с креветками", "Рис із креветками", "Riso con gamberi", "Reis mit Garnelen", "Ryż z krewetkami", "虾仁饭", "エビライス", "Arroz con gambas"],
+            ["رز سي فود", "Seafood rice", "Рис с морепродуктами", "Рис із морепродуктами", "Riso ai frutti di mare", "Reis mit Meeresfrüchten", "Ryż z owocami morza", "海鲜饭", "シーフードライス", "Arroz con marisco"],
+            ["شوربة سي فود", "Seafood soup", "Суп из морепродуктов", "Суп із морепродуктів", "Zuppa di mare", "Meeresfrüchtesuppe", "Zupa z owoców morza", "海鲜汤", "シーフードスープ", "Sopa de marisco"],
+            ["شوربة سي فود كريمي", "Creamy seafood soup", "Сливочный суп из морепродуктов", "Вершковий суп із морепродуктів", "Crema di frutti di mare", "Meeresfrüchte-Cremesuppe", "Kremowa zupa z owoców morza", "奶油海鲜汤", "シーフードクリームスープ", "Crema de marisco"],
+            ["مكرونة سي فود", "Seafood pasta", "Паста с морепродуктами", "Паста з морепродуктами", "Pasta ai frutti di mare", "Pasta mit Meeresfrüchten", "Makaron z owocami morza", "海鲜意面", "シーフードパスタ", "Pasta con marisco"]
           ]
         }
       ]
     },
     {
-      "code": "starters", "name": "مقبلات وسلطات", "base": 0,
+      "code": "starters",
+      "name": "مقبلات وسلطات",
+      "base": 0,
       "sections": [
         {
           "code": "soups",
-          "name": ["شوربة", "Soups", "Супы", "Супи", "Zuppe", "Suppen", "Zupy", "汤", "スープ"],
+          "name": ["شوربة", "Soups", "Супы", "Супи", "Zuppe", "Suppen", "Zupy", "汤", "スープ", "Sopas"],
           "items": [
-            ["شوربة عدس", "Lentil soup", "Чечевичный суп", "Сочевичний суп", "Zuppa di lenticchie", "Linsensuppe", "Zupa z soczewicy", "扁豆汤", "レンズ豆のスープ"],
-            ["شوربة لسان عصفور", "Orzo soup", "Суп с пастой орзо", "Суп із пастою орзо", "Zuppa di risoni", "Suppe mit Orzo-Nudeln", "Zupa z makaronem orzo", "米粒面汤", "オルゾースープ"],
-            ["شوربة كريمة فراخ", "Cream of chicken soup", "Куриный крем-суп", "Курячий крем-суп", "Crema di pollo", "Hühnercremesuppe", "Zupa krem z kurczaka", "奶油鸡汤", "チキンクリームスープ"],
-            ["شوربة كريمة مشروم", "Cream of mushroom soup", "Грибной крем-суп", "Грибний крем-суп", "Crema di funghi", "Pilzcremesuppe", "Zupa krem z pieczarek", "奶油蘑菇汤", "マッシュルームクリームスープ"],
-            ["شوربة طماطم", "Tomato soup", "Томатный суп", "Томатний суп", "Zuppa di pomodoro", "Tomatensuppe", "Zupa pomidorowa", "番茄汤", "トマトスープ"],
-            ["شوربة خضار", "Vegetable soup", "Овощной суп", "Овочевий суп", "Zuppa di verdure", "Gemüsesuppe", "Zupa jarzynowa", "蔬菜汤", "野菜スープ"]
+            ["شوربة عدس", "Lentil soup", "Чечевичный суп", "Сочевичний суп", "Zuppa di lenticchie", "Linsensuppe", "Zupa z soczewicy", "扁豆汤", "レンズ豆のスープ", "Sopa de lentejas"],
+            ["شوربة لسان عصفور", "Orzo soup", "Суп с пастой орзо", "Суп із пастою орзо", "Zuppa di risoni", "Suppe mit Orzo-Nudeln", "Zupa z makaronem orzo", "米粒面汤", "オルゾースープ", "Sopa de orzo"],
+            ["شوربة كريمة فراخ", "Cream of chicken soup", "Куриный крем-суп", "Курячий крем-суп", "Crema di pollo", "Hühnercremesuppe", "Zupa krem z kurczaka", "奶油鸡汤", "チキンクリームスープ", "Crema de pollo"],
+            ["شوربة كريمة مشروم", "Cream of mushroom soup", "Грибной крем-суп", "Грибний крем-суп", "Crema di funghi", "Pilzcremesuppe", "Zupa krem z pieczarek", "奶油蘑菇汤", "マッシュルームクリームスープ", "Crema de champiñones"],
+            ["شوربة طماطم", "Tomato soup", "Томатный суп", "Томатний суп", "Zuppa di pomodoro", "Tomatensuppe", "Zupa pomidorowa", "番茄汤", "トマトスープ", "Sopa de tomate"],
+            ["شوربة خضار", "Vegetable soup", "Овощной суп", "Овочевий суп", "Zuppa di verdure", "Gemüsesuppe", "Zupa jarzynowa", "蔬菜汤", "野菜スープ", "Sopa de verduras"]
           ]
         },
         {
           "code": "salads",
-          "name": ["سلطات", "Salads", "Салаты", "Салати", "Insalate", "Salate", "Sałatki", "沙拉", "サラダ"],
+          "name": ["سلطات", "Salads", "Салаты", "Салати", "Insalate", "Salate", "Sałatki", "沙拉", "サラダ", "Ensaladas"],
           "items": [
-            ["سلطة خضراء", "Green salad", "Зелёный салат", "Зелений салат", "Insalata verde", "Grüner Salat", "Zielona sałatka", "蔬菜沙拉", "グリーンサラダ"],
-            ["طحينة", "Tahini dip", "Тахини", "Тахіні", "Salsa tahina", "Tahini-Dip", "Tahini", "芝麻酱", "タヒーニ"],
-            ["بابا غنوج", "Baba ghanoush", "Баба гануш", "Баба гануш", "Baba ganoush", "Baba Ghanoush", "Baba ghanoush", "茄子泥", "ババガヌーシュ"],
-            ["حمص", "Hummus", "Хумус", "Хумус", "Hummus", "Hummus", "Hummus", "鹰嘴豆泥", "フムス"],
-            ["تومية", "Garlic dip (toum)", "Чесночный соус", "Часниковий соус", "Salsa all'aglio", "Knoblauch-Dip", "Sos czosnkowy", "蒜泥酱", "ガーリックディップ"],
-            ["سلطة زبادي", "Yogurt and cucumber salad", "Салат с йогуртом и огурцом", "Салат з йогуртом та огірком", "Insalata di yogurt e cetrioli", "Joghurt-Gurken-Salat", "Sałatka jogurtowa z ogórkiem", "酸奶黄瓜沙拉", "ヨーグルトときゅうりのサラダ"],
-            ["مخلل", "Pickles", "Соленья", "Соління", "Sottaceti", "Eingelegtes Gemüse", "Pikle", "腌菜", "ピクルス"],
-            ["سلطة يوناني", "Greek salad", "Греческий салат", "Грецький салат", "Insalata greca", "Griechischer Salat", "Sałatka grecka", "希腊沙拉", "グリークサラダ"],
-            ["سلطة سيزر", "Caesar salad", "Салат «Цезарь»", "Салат «Цезар»", "Insalata Caesar", "Caesar Salad", "Sałatka Cezar", "凯撒沙拉", "シーザーサラダ"],
-            ["تبولة", "Tabbouleh", "Табуле", "Табуле", "Tabbouleh", "Taboulé", "Tabbouleh", "塔布勒沙拉", "タブレ"],
-            ["فتوش", "Fattoush", "Фаттуш", "Фаттуш", "Fattoush", "Fattoush", "Fattoush", "法图什沙拉", "ファットゥーシュ"]
+            ["سلطة خضراء", "Green salad", "Зелёный салат", "Зелений салат", "Insalata verde", "Grüner Salat", "Zielona sałatka", "蔬菜沙拉", "グリーンサラダ", "Ensalada verde"],
+            ["طحينة", "Tahini dip", "Тахини", "Тахіні", "Salsa tahina", "Tahini-Dip", "Tahini", "芝麻酱", "タヒーニ", "Salsa tahini"],
+            ["بابا غنوج", "Baba ghanoush", "Баба гануш", "Баба гануш", "Baba ganoush", "Baba Ghanoush", "Baba ghanoush", "茄子泥", "ババガヌーシュ", "Baba ganoush"],
+            ["حمص", "Hummus", "Хумус", "Хумус", "Hummus", "Hummus", "Hummus", "鹰嘴豆泥", "フムス", "Hummus"],
+            ["تومية", "Garlic dip (toum)", "Чесночный соус", "Часниковий соус", "Salsa all'aglio", "Knoblauch-Dip", "Sos czosnkowy", "蒜泥酱", "ガーリックディップ", "Salsa de ajo (toum)"],
+            ["سلطة زبادي", "Yogurt and cucumber salad", "Салат с йогуртом и огурцом", "Салат з йогуртом та огірком", "Insalata di yogurt e cetrioli", "Joghurt-Gurken-Salat", "Sałatka jogurtowa z ogórkiem", "酸奶黄瓜沙拉", "ヨーグルトときゅうりのサラダ", "Ensalada de yogur y pepino"],
+            ["مخلل", "Pickles", "Соленья", "Соління", "Sottaceti", "Eingelegtes Gemüse", "Pikle", "腌菜", "ピクルス", "Encurtidos"],
+            ["سلطة يوناني", "Greek salad", "Греческий салат", "Грецький салат", "Insalata greca", "Griechischer Salat", "Sałatka grecka", "希腊沙拉", "グリークサラダ", "Ensalada griega"],
+            ["سلطة سيزر", "Caesar salad", "Салат «Цезарь»", "Салат «Цезар»", "Insalata Caesar", "Caesar Salad", "Sałatka Cezar", "凯撒沙拉", "シーザーサラダ", "Ensalada César"],
+            ["تبولة", "Tabbouleh", "Табуле", "Табуле", "Tabbouleh", "Taboulé", "Tabbouleh", "塔布勒沙拉", "タブレ", "Tabulé"],
+            ["فتوش", "Fattoush", "Фаттуш", "Фаттуш", "Fattoush", "Fattoush", "Fattoush", "法图什沙拉", "ファットゥーシュ", "Fattoush"]
           ]
         },
         {
           "code": "appetizers",
-          "name": ["مقبلات", "Starters", "Закуски", "Закуски", "Antipasti", "Vorspeisen", "Przystawki", "开胃菜", "前菜"],
+          "name": ["مقبلات", "Starters", "Закуски", "Закуски", "Antipasti", "Vorspeisen", "Przystawki", "开胃菜", "前菜", "Entrantes"],
           "items": [
-            ["سمبوسك جبنة", "Cheese sambousek", "Самбусек с сыром", "Самбусек із сиром", "Sambousek al formaggio", "Sambousek mit Käse", "Sambousek z serem", "奶酪炸饺", "チーズのサンブーセク"],
-            ["سمبوسك لحمة", "Meat sambousek", "Самбусек с мясом", "Самбусек з м'ясом", "Sambousek di carne", "Sambousek mit Fleisch", "Sambousek z mięsem", "肉馅炸饺", "肉のサンブーセク"],
-            ["كبيبة", "Kibbeh", "Киббе", "Кіббе", "Kibbeh", "Kibbeh", "Kibbeh", "炸肉丸（Kibbeh）", "キッベ"],
-            ["سبرنج رولز", "Spring rolls", "Спринг-роллы", "Спринг-роли", "Involtini primavera", "Frühlingsrollen", "Sajgonki", "春卷", "春巻き"],
-            ["أصابع موتزاريلا", "Mozzarella sticks", "Сырные палочки моцарелла", "Сирні палички моцарела", "Bastoncini di mozzarella", "Mozzarella-Sticks", "Paluszki mozzarella", "马苏里拉芝士条", "モッツァレラスティック"],
-            ["ورق عنب", "Stuffed vine leaves", "Долма в виноградных листьях", "Долма у виноградному листі", "Foglie di vite ripiene", "Gefüllte Weinblätter", "Gołąbki w liściach winogron", "葡萄叶卷饭", "ぶどうの葉の詰め物"]
+            ["سمبوسك جبنة", "Cheese sambousek", "Самбусек с сыром", "Самбусек із сиром", "Sambousek al formaggio", "Sambousek mit Käse", "Sambousek z serem", "奶酪炸饺", "チーズのサンブーセク", "Sambousek de queso"],
+            ["سمبوسك لحمة", "Meat sambousek", "Самбусек с мясом", "Самбусек з м'ясом", "Sambousek di carne", "Sambousek mit Fleisch", "Sambousek z mięsem", "肉馅炸饺", "肉のサンブーセク", "Sambousek de carne"],
+            ["كبيبة", "Kibbeh", "Киббе", "Кіббе", "Kibbeh", "Kibbeh", "Kibbeh", "炸肉丸（Kibbeh）", "キッベ", "Kibbeh"],
+            ["سبرنج رولز", "Spring rolls", "Спринг-роллы", "Спринг-роли", "Involtini primavera", "Frühlingsrollen", "Sajgonki", "春卷", "春巻き", "Rollitos de primavera"],
+            ["أصابع موتزاريلا", "Mozzarella sticks", "Сырные палочки моцарелла", "Сирні палички моцарела", "Bastoncini di mozzarella", "Mozzarella-Sticks", "Paluszki mozzarella", "马苏里拉芝士条", "モッツァレラスティック", "Palitos de mozzarella"],
+            ["ورق عنب", "Stuffed vine leaves", "Долма в виноградных листьях", "Долма у виноградному листі", "Foglie di vite ripiene", "Gefüllte Weinblätter", "Gołąbki w liściach winogron", "葡萄叶卷饭", "ぶどうの葉の詰め物", "Hojas de parra rellenas"]
           ]
         },
         {
-          "code": "sides", "sort": 800,
-          "name": ["أطباق جانبية", "Sides", "Гарниры", "Гарніри", "Contorni", "Beilagen", "Dodatki", "配菜", "サイドメニュー"],
+          "code": "sides",
+          "sort": 800,
+          "name": ["أطباق جانبية", "Sides", "Гарниры", "Гарніри", "Contorni", "Beilagen", "Dodatki", "配菜", "サイドメニュー", "Guarniciones"],
           "items": [
-            ["بطاطس محمرة", "French fries", "Картофель фри", "Картопля фрі", "Patatine fritte", "Pommes frites", "Frytki", "炸薯条", "フライドポテト"],
-            ["بطاطس بالجبنة", "Cheese fries", "Картофель фри с сыром", "Картопля фрі з сиром", "Patatine al formaggio", "Pommes mit Käse", "Frytki z serem", "芝士薯条", "チーズフライドポテト"],
-            ["حلقات بصل", "Onion rings", "Луковые кольца", "Цибулеві кільця", "Anelli di cipolla", "Zwiebelringe", "Krążki cebulowe", "洋葱圈", "オニオンリング"],
-            ["كول سلو", "Coleslaw", "Коул слоу", "Коул слоу", "Coleslaw", "Coleslaw", "Coleslaw", "卷心菜沙拉", "コールスロー"],
-            ["رز أبيض", "White rice", "Белый рис", "Білий рис", "Riso bianco", "Weißer Reis", "Biały ryż", "白米饭", "白ごはん"],
-            ["رز بالشعرية", "Rice with vermicelli", "Рис с вермишелью", "Рис із вермішеллю", "Riso con vermicelli", "Reis mit Fadennudeln", "Ryż z makaronem nitki", "细面米饭", "バーミセリ入りライス"],
-            ["عيش بلدي", "Egyptian flatbread", "Египетская лепёшка", "Єгипетський коржик", "Pane egiziano (baladi)", "Ägyptisches Fladenbrot", "Egipski chlebek (baladi)", "埃及大饼", "エジプト風平焼きパン"],
-            ["خضار سوتيه", "Sautéed vegetables", "Овощи соте", "Овочі соте", "Verdure saltate", "Sautiertes Gemüse", "Warzywa sauté", "清炒蔬菜", "野菜のソテー"]
+            ["بطاطس محمرة", "French fries", "Картофель фри", "Картопля фрі", "Patatine fritte", "Pommes frites", "Frytki", "炸薯条", "フライドポテト", "Patatas fritas"],
+            ["بطاطس بالجبنة", "Cheese fries", "Картофель фри с сыром", "Картопля фрі з сиром", "Patatine al formaggio", "Pommes mit Käse", "Frytki z serem", "芝士薯条", "チーズフライドポテト", "Patatas fritas con queso"],
+            ["حلقات بصل", "Onion rings", "Луковые кольца", "Цибулеві кільця", "Anelli di cipolla", "Zwiebelringe", "Krążki cebulowe", "洋葱圈", "オニオンリング", "Aros de cebolla"],
+            ["كول سلو", "Coleslaw", "Коул слоу", "Коул слоу", "Coleslaw", "Coleslaw", "Coleslaw", "卷心菜沙拉", "コールスロー", "Ensalada de col"],
+            ["رز أبيض", "White rice", "Белый рис", "Білий рис", "Riso bianco", "Weißer Reis", "Biały ryż", "白米饭", "白ごはん", "Arroz blanco"],
+            ["رز بالشعرية", "Rice with vermicelli", "Рис с вермишелью", "Рис із вермішеллю", "Riso con vermicelli", "Reis mit Fadennudeln", "Ryż z makaronem nitki", "细面米饭", "バーミセリ入りライス", "Arroz con fideos"],
+            ["عيش بلدي", "Egyptian flatbread", "Египетская лепёшка", "Єгипетський коржик", "Pane egiziano (baladi)", "Ägyptisches Fladenbrot", "Egipski chlebek (baladi)", "埃及大饼", "エジプト風平焼きパン", "Pan egipcio (baladi)"],
+            ["خضار سوتيه", "Sautéed vegetables", "Овощи соте", "Овочі соте", "Verdure saltate", "Sautiertes Gemüse", "Warzywa sauté", "清炒蔬菜", "野菜のソテー", "Verduras salteadas"]
           ]
         }
       ]
