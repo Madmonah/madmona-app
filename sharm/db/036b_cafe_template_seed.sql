@@ -7,7 +7,8 @@ insert into sharm.menu_sections (code, name, sort) values
 ('juice', '{"ar":"عصائر فريش","en":"Fresh juices","ru":"Свежевыжатые соки","uk":"Свіжі соки","it":"Succhi freschi","de":"Frische Säfte","pl":"Świeże soki","zh":"鲜榨果汁","ja":"フレッシュジュース"}'::jsonb, 50),
 ('shakes', '{"ar":"ميلك شيك وسموذي","en":"Milkshakes and smoothies","ru":"Милкшейки и смузи","uk":"Мілкшейки та смузі","it":"Frappè e smoothie","de":"Milchshakes und Smoothies","pl":"Shaki i smoothie","zh":"奶昔和冰沙","ja":"ミルクシェイク・スムージー"}'::jsonb, 60),
 ('dessert', '{"ar":"حلويات","en":"Desserts","ru":"Десерты","uk":"Десерти","it":"Dolci","de":"Desserts","pl":"Desery","zh":"甜点","ja":"デザート"}'::jsonb, 70),
-('snacks', '{"ar":"سناكس وسندوتشات","en":"Snacks and sandwiches","ru":"Закуски и сэндвичи","uk":"Закуски та сендвічі","it":"Snack e panini","de":"Snacks und Sandwiches","pl":"Przekąski i kanapki","zh":"小食和三明治","ja":"スナック・サンドイッチ"}'::jsonb, 80)
+('snacks', '{"ar":"سناكس وسندوتشات","en":"Snacks and sandwiches","ru":"Закуски и сэндвичи","uk":"Закуски та сендвічі","it":"Snack e panini","de":"Snacks und Sandwiches","pl":"Przekąski i kanapki","zh":"小食和三明治","ja":"スナック・サンドイッチ"}'::jsonb, 80),
+('shisha', '{"ar":"شيشة (للكبار +18)","en":"Shisha (adults 18+)","ru":"Кальян (18+)","uk":"Кальян (18+)","it":"Narghilè (18+)","de":"Shisha (ab 18)","pl":"Szisza (18+)","zh":"水烟（18岁以上）","ja":"シーシャ（18歳以上）"}'::jsonb, 90)
 on conflict (code) do update set name = excluded.name, sort = excluded.sort;
 insert into sharm.menu_templates (section_code, name, sort) values
 ('coffee', '{"ar":"إسبريسو","en":"Espresso","ru":"Эспрессо","uk":"Еспресо","it":"Espresso","de":"Espresso","pl":"Espresso","zh":"意式浓缩","ja":"エスプレッソ"}'::jsonb, 10),
@@ -71,5 +72,16 @@ insert into sharm.menu_templates (section_code, name, sort) values
 ('snacks', '{"ar":"ساندوتش جبنة","en":"Cheese sandwich","ru":"Сэндвич с сыром","uk":"Сендвіч із сиром","it":"Panino al formaggio","de":"Käsesandwich","pl":"Kanapka z serem","zh":"芝士三明治","ja":"チーズサンドイッチ"}'::jsonb, 20),
 ('snacks', '{"ar":"ساندوتش تونة","en":"Tuna sandwich","ru":"Сэндвич с тунцом","uk":"Сендвіч із тунцем","it":"Panino al tonno","de":"Thunfischsandwich","pl":"Kanapka z tuńczykiem","zh":"金枪鱼三明治","ja":"ツナサンドイッチ"}'::jsonb, 30),
 ('snacks', '{"ar":"توست جبنة مشوي","en":"Grilled cheese toast","ru":"Горячий тост с сыром","uk":"Гарячий тост із сиром","it":"Toast al formaggio","de":"Käsetoast","pl":"Tost z serem","zh":"烤芝士吐司","ja":"グリルドチーズトースト"}'::jsonb, 40),
-('snacks', '{"ar":"بطاطس محمرة","en":"French fries","ru":"Картофель фри","uk":"Картопля фрі","it":"Patatine fritte","de":"Pommes frites","pl":"Frytki","zh":"薯条","ja":"フライドポテト"}'::jsonb, 50)
+('snacks', '{"ar":"بطاطس محمرة","en":"French fries","ru":"Картофель фри","uk":"Картопля фрі","it":"Patatine fritte","de":"Pommes frites","pl":"Frytki","zh":"薯条","ja":"フライドポテト"}'::jsonb, 50),
+('shisha', '{"ar":"شيشة تفاح","en":"Apple shisha","ru":"Кальян яблоко","uk":"Кальян яблуко","it":"Narghilè alla mela","de":"Shisha Apfel","pl":"Szisza jabłkowa","zh":"苹果味水烟","ja":"シーシャ アップル"}'::jsonb, 10),
+('shisha', '{"ar":"شيشة تفاحتين","en":"Double apple shisha","ru":"Кальян двойное яблоко","uk":"Кальян подвійне яблуко","it":"Narghilè doppia mela","de":"Shisha Doppelapfel","pl":"Szisza podwójne jabłko","zh":"双苹果味水烟","ja":"シーシャ ダブルアップル"}'::jsonb, 20),
+('shisha', '{"ar":"شيشة نعناع","en":"Mint shisha","ru":"Кальян мята","uk":"Кальян м''ята","it":"Narghilè alla menta","de":"Shisha Minze","pl":"Szisza miętowa","zh":"薄荷味水烟","ja":"シーシャ ミント"}'::jsonb, 30),
+('shisha', '{"ar":"شيشة عنب","en":"Grape shisha","ru":"Кальян виноград","uk":"Кальян виноград","it":"Narghilè all''uva","de":"Shisha Traube","pl":"Szisza winogronowa","zh":"葡萄味水烟","ja":"シーシャ グレープ"}'::jsonb, 40),
+('shisha', '{"ar":"شيشة عنب بالنعناع","en":"Grape and mint shisha","ru":"Кальян виноград с мятой","uk":"Кальян виноград з м''ятою","it":"Narghilè uva e menta","de":"Shisha Traube-Minze","pl":"Szisza winogrono z miętą","zh":"葡萄薄荷味水烟","ja":"シーシャ グレープミント"}'::jsonb, 50),
+('shisha', '{"ar":"شيشة ليمون بالنعناع","en":"Lemon and mint shisha","ru":"Кальян лимон с мятой","uk":"Кальян лимон з м''ятою","it":"Narghilè limone e menta","de":"Shisha Zitrone-Minze","pl":"Szisza cytryna z miętą","zh":"柠檬薄荷味水烟","ja":"シーシャ レモンミント"}'::jsonb, 60),
+('shisha', '{"ar":"شيشة بطيخ","en":"Watermelon shisha","ru":"Кальян арбуз","uk":"Кальян кавун","it":"Narghilè all''anguria","de":"Shisha Wassermelone","pl":"Szisza arbuzowa","zh":"西瓜味水烟","ja":"シーシャ スイカ"}'::jsonb, 70),
+('shisha', '{"ar":"شيشة خوخ","en":"Peach shisha","ru":"Кальян персик","uk":"Кальян персик","it":"Narghilè alla pesca","de":"Shisha Pfirsich","pl":"Szisza brzoskwiniowa","zh":"桃子味水烟","ja":"シーシャ ピーチ"}'::jsonb, 80),
+('shisha', '{"ar":"شيشة مستكة","en":"Gum mastic shisha","ru":"Кальян мастика","uk":"Кальян мастика","it":"Narghilè al mastice","de":"Shisha Mastix","pl":"Szisza mastyksowa","zh":"乳香味水烟","ja":"シーシャ マスティック"}'::jsonb, 90),
+('shisha', '{"ar":"شيشة سلوم","en":"Traditional tobacco shisha (Salloum)","ru":"Кальян классический табак (Саллум)","uk":"Кальян класичний тютюн (Саллум)","it":"Narghilè tabacco tradizionale (Salloum)","de":"Shisha traditioneller Tabak (Salloum)","pl":"Szisza tradycyjny tytoń (Salloum)","zh":"传统烟草水烟（Salloum）","ja":"シーシャ 伝統タバコ（サルーム）"}'::jsonb, 100),
+('shisha', '{"ar":"تغيير حجر","en":"Extra head refill","ru":"Замена чаши","uk":"Заміна чаші","it":"Cambio braciere","de":"Neuer Kopf","pl":"Wymiana główki","zh":"更换烟锅","ja":"ヘッド交換"}'::jsonb, 110)
 on conflict (section_code, sort) do update set name = excluded.name;
