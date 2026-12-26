@@ -142,7 +142,7 @@ try {
   await call(api, 'sharm_rental_set_status', { p_provider: cars.data, p_id: carBook.data?.id, p_status: 'accepted' })
   const c1 = await admin.rpc('sharm_push_claim_customer', { p_kind: 'rental', p_id: carBook.data?.id })
   const c2 = await admin.rpc('sharm_push_claim_customer', { p_kind: 'rental', p_id: carBook.data?.id })
-  ok('the customer is notified once, in his own language, when his booking is confirmed', c1.data?.subs?.length === 1 && c1.data.subs[0].body === 'Подтверждено' && c1.data.url === '/cars' && c2.data === null, JSON.stringify(c1.data || c1.error?.message))
+  ok('the customer is notified once, in his own language, when his booking is confirmed', c1.data?.subs?.length === 1 && c1.data.subs[0].body === 'Подтверждено' && c1.data.url === '/orders' && c2.data === null, JSON.stringify(c1.data || c1.error?.message))
   const c3 = await call(guest, 'sharm_push_claim_customer', { p_kind: 'rental', p_id: carBook.data?.id })
   ok('a visitor cannot trigger or read customer notifications', !!c3.err, c3.err || 'ALLOWED')
   ok('owner dashboard shows the notifications card with a bell test button', await page.locator('[data-alerts]').count() === 1 && await page.getByRole('button', { name: 'جرّب الجرس' }).count() === 1)
