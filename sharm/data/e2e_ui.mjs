@@ -106,6 +106,14 @@ try {
   await page.waitForTimeout(1500)
   await page.screenshot({ path: SHOTS + '4b-driver-map-route.png' })
   await page.screenshot({ path: SHOTS + '4-driver-dashboard.png', fullPage: true })
+  // the real-life case: the driver has a job but is switched to "not available"; the customer must still see him move
+  const off = page.getByRole('button', { name: /متاح دلوقتي/ })
+  if (await off.count()) { await off.click(); await page.getByText('مش متاح').first().waitFor({ timeout: 15000 }).catch(() => {}) }
+  await page.waitForTimeout(16000)
+  await ctx.setGeolocation({ latitude: 27.925, longitude: 34.345 })
+  let follows = false
+  for (let i = 0; i < 16 && !follows; i++) { await page.waitForTimeout(1500); const rv = (await guest.rpc('sharm_ride', { p_id: asked.data.id })).data; follows = Math.abs(Number(rv?.driver?.lat) - 27.925) < 0.0005 }
+  ok('a driver on a job keeps sending his position even when switched to not available', follows)
   await ctx.close()
 
   // ── visitor pages ──

@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { sharmAuth as db } from '@/lib/sharmAuth'
 
-export default function DriverLocation({ id, on, onPos }: { id: string; on: boolean; onPos?: (p: { lat: number; lng: number }) => void }) {
+export default function DriverLocation({ id, on, job, onPos }: { id: string; on: boolean; job?: boolean; onPos?: (p: { lat: number; lng: number }) => void }) {
   const [state, setState] = useState<'idle' | 'ok' | 'denied' | 'unsupported'>('idle')
   const [awake, setAwake] = useState(false)
   const sentAt = useRef(0)
@@ -33,6 +33,12 @@ export default function DriverLocation({ id, on, onPos }: { id: string; on: bool
   useEffect(() => {
     if (!on) { setAwake(false); return }
     sentAt.current = 0
+    // ما نستناش لحد ما يتحرك: نبعت مكانه دلوقتي
+    if (id) navigator.geolocation?.getCurrentPosition((p) => {
+      sentAt.current = Date.now(); setState('ok')
+      onPos?.({ lat: p.coords.latitude, lng: p.coords.longitude })
+      db.rpc('sharm_driver_ping', { p_driver: id, p_lat: p.coords.latitude, p_lng: p.coords.longitude }).then(() => {})
+    }, () => {}, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 })
     let lock: any = null
     const hold = async () => {
       try { if (document.visibilityState === 'visible') { lock = await (navigator as any).wakeLock?.request('screen'); setAwake(!!lock) } } catch { setAwake(false) }
@@ -40,9 +46,11 @@ export default function DriverLocation({ id, on, onPos }: { id: string; on: bool
     hold()
     document.addEventListener('visibilitychange', hold)
     return () => { document.removeEventListener('visibilitychange', hold); try { lock?.release() } catch {} }
-  }, [on])
+  }, [on, id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (state === 'denied' || state === 'unsupported') return <p className="rounded-xl bg-[#FDE7D3] px-4 py-2 text-xs font-bold leading-5 text-[#7A3A05]">{state === 'denied' ? 'اسمح للموقع يعرف مكانك من إعدادات المتصفح، عشان تظهر على الخريطة والزبون يتابعك.' : 'المتصفح ده مش بيدعم تحديد الموقع.'}</p>
+  // معاه شغل والموقع لسه ما وصلش: الزبون مش شايفه على الخريطة
+  if (job && state === 'idle') return <p data-loc="waiting" className="rounded-xl bg-[#FDE7D3] px-4 py-2 text-xs font-bold leading-5 text-[#7A3A05]">الزبون لسه مش شايفك على الخريطة. وافق على طلب تحديد الموقع اللي ظهرلك، وشغّل الـGPS.</p>
   if (!on || state !== 'ok') return null
   return <p className="rounded-xl bg-[#E7EEE2] px-4 py-2 text-xs font-bold leading-5 text-[#2B4521]">موقعك ظاهر على الخريطة للزباين. {awake ? 'الشاشة هتفضل منوّرة، وخط سيرك على الخريطة هنا، فمش محتاج تخرج من الصفحة.' : 'سيب الصفحة دي مفتوحة وإنت شغال.'}</p>
 }

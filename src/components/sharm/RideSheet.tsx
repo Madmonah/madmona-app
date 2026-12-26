@@ -27,6 +27,8 @@ export default function RideSheet({ boot, lang, t, place, usdRate, minUsd, onClo
 
   useEffect(() => {
     try { const s = JSON.parse(localStorage.getItem(SAVED) || 'null'); if (s) setForm((f) => ({ ...f, name: s.name || '', phone: s.phone || '', hotel: s.hotel || '' })) } catch {}
+    // مكان الزبون هو نقطة الركوب: بنطلبه أول ما الشاشة تفتح عشان السواق يوصله والزبون يشوف المسافة والوقت
+    navigator.geolocation?.getCurrentPosition((p) => setLoc({ lat: p.coords.latitude, lng: p.coords.longitude }), () => {}, { enableHighAccuracy: true, timeout: 15000 })
   }, [])
 
   useEffect(() => {

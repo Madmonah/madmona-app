@@ -54,6 +54,8 @@ try {
 
   browser = await chromium.launch({ channel: 'chrome' })
   const ctx = await browser.newContext(phone)
+  // real drivers are registered now: test requests must not ring their phones
+  await ctx.route('**/api/push', (r) => r.request().method() === 'POST' ? r.fulfill({ status: 200, contentType: 'application/json', body: '{"sent":0}' }) : r.continue())
   const page = await ctx.newPage()
   page.on('pageerror', (e) => errors.push('customer: ' + e.message))
 
@@ -123,6 +125,7 @@ try {
   // ── another phone: find the order by its code and phone number ──
   const code = (await call(guest, 'sharm_order', { p_id: oid })).data.code
   const ctx2 = await browser.newContext({ ...phone, geolocation: { latitude: 27.93, longitude: 34.35 }, permissions: ['geolocation'] })
+  await ctx2.route('**/api/push', (r) => r.request().method() === 'POST' ? r.fulfill({ status: 200, contentType: 'application/json', body: '{"sent":0}' }) : r.continue())
   const other = await ctx2.newPage()
   other.on('pageerror', (e) => errors.push('other phone: ' + e.message))
   await other.goto(BASE + '/orders', { waitUntil: 'networkidle' })
@@ -143,8 +146,7 @@ try {
   await dlg.locator('input[autocomplete="name"]').fill('Иван Тест')
   await dlg.locator('input[autocomplete="tel"]').fill(PHONE2)
   await dlg.locator('input').nth(2).fill('Test Hotel')
-  await dlg.locator('div.flex.gap-2 > button').click() // share my location, so the driver's distance can be shown
-  await other.waitForTimeout(1500)
+  await other.waitForTimeout(1500) // the sheet asks for the location by itself
   await dlg.locator('button.h-14').click()
   const asked = await seen(other, '[role="dialog"] [data-ride]')
   const rid = asked ? await dlg.locator('[data-ride]').getAttribute('data-ride') : null

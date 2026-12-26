@@ -114,7 +114,8 @@ export default function DriverClient() {
       <CommissionDue id={did} />
       <Link href="/share" className="flex h-12 items-center justify-center rounded-2xl border border-[#2B4521] bg-white text-sm font-bold text-[#2B4521]">شير واكسب: هات سواقين ومحلات وزباين وخد نصيبك</Link>
       <Alerts id={did} count={board.open.length} />
-      <DriverLocation id={did} on={!!me?.is_available} onPos={setPos} />
+      {/* الموقع بيتبعت وهو «متاح»، وكمان طول ما معاه مشوار أو توصيلة حتى لو مش متاح، عشان الزبون يتابعه */}
+      <DriverLocation id={did} on={!!me?.is_available || board.mine.length > 0} job={board.mine.length > 0} onPos={setPos} />
       <AvatarPicker id={did} name={pick(me?.name, 'ar')} path={me?.avatar_path} onChange={loadMe} />
 
       {me?.status !== 'active' ? (
