@@ -9,6 +9,7 @@ import { sharmAuth as db } from '@/lib/sharmAuth'
 import PlaceEditor from './PlaceEditor'
 import CommissionPanel from './CommissionPanel'
 import ReferralPanel from './ReferralPanel'
+import AdminActivity from './AdminActivity'
 
 const KINDS: Record<string, string> = { supermarket: 'سوبرماركت', pharmacy: 'صيدلية', restaurant: 'مطعم', cafe: 'كافيه', driver: 'سواق', trip_operator: 'منظم رحلات' }
 const STATUSES: Record<string, string> = { pending: 'منتظر التفعيل', active: 'شغال', paused: 'موقوف مؤقتاً', blocked: 'محظور' }
@@ -126,6 +127,8 @@ export default function AdminClient() {
 
   return shell(
     <>
+      <AdminActivity />
+
       <section>
         <h2 className="mb-2 text-sm font-bold text-[#3F4A43]">نظرة عامة</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

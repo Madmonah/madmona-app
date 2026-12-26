@@ -112,6 +112,7 @@ export default function HostClient() {
           specs: head ? {} : car ? { seats: Number(f.seats) || undefined, gear: f.gear, driver: f.driver || undefined } : { guests: Number(f.guests) || undefined, bedrooms: Number(f.bedrooms) || undefined } } })
     setBusy(false)
     if (error) { setMsg(say(error.message)); return }
+    fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'admin' }) }).catch(() => {})
     setF(null); setHq(''); setTab('items'); load()
   }
 

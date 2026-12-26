@@ -17,4 +17,5 @@ update sharm.providers set referred_by = null, referred_at = null where referred
 update sharm.users set referred_by = null, referred_at = null where referred_by in (select id from sharm.referrers where phone like '+7900555%');
 delete from sharm.referral_earnings where referrer_id in (select id from sharm.referrers where phone like '+7900555%');
 delete from sharm.referrers where phone like '+7900555%';
+delete from sharm.visits where device like 'e2e-test-%';
 commit;

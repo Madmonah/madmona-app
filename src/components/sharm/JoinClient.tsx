@@ -72,6 +72,7 @@ export default function JoinClient({ boot }: { boot: Boot }) {
       setErr(m.includes('missing_fields') || m.includes('name_required') ? t('fill_required') : m.includes('phone_invalid') ? t('err_phone') : t('err_generic'))
       return
     }
+    fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'admin' }) }).catch(() => {})
     setEditing(false)
     await loadApps()
   }

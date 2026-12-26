@@ -49,6 +49,7 @@ export default function ShareClient({ boot, percent, days }: { boot: Boot; perce
     setBusy(false)
     if (error) { setErr(error.message.includes('phone_invalid') ? t('err_phone') : t('fill_required')); return }
     const mine = { code: (data as any).code, phone: form.phone }
+    fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'admin' }) }).catch(() => {})
     try { localStorage.setItem(SAVED, JSON.stringify(mine)) } catch {}
     setMe(mine)
   }
