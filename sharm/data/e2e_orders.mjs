@@ -27,6 +27,8 @@ const account = async (label) => {
   if (s.error) throw new Error('sign in: ' + s.error.message)
   return c
 }
+const SHOT = process.env.SHOT === '1' // keep pictures of the tracking screens in sharm/data/_shots (git-ignored)
+const shot = async (page, name) => { if (SHOT) await page.screenshot({ path: `E:/madmona-app/sharm/data/_shots/orders-${name}.png`, fullPage: true }) }
 const seen = async (page, sel, ms = 25000) => { try { await page.waitForSelector(sel, { timeout: ms, state: 'visible' }); return true } catch { return false } }
 const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'ar-EG' }
 
@@ -98,6 +100,7 @@ try {
   ok('the driver is on the map, with the road to the store drawn', await seen(page, '[data-order] [data-track="live"]') && await seen(page, '[data-order] .leaflet-overlay-pane path') && await page.locator('[data-order] .leaflet-marker-icon').count() >= 2)
   ok('the customer is told the driver is going to the store first', (await page.locator('[data-order] [data-track]').innerText()).includes('رايح المحل'))
 
+  await page.waitForTimeout(SHOT ? 2500 : 0); await shot(page, 'delivery')
   // ── the driver moves: his marker follows ──
   const at = async () => page.locator('[data-order] .leaflet-marker-icon').last().evaluate((n) => n.style.transform)
   const before = await at()
@@ -155,6 +158,8 @@ try {
   for (let i = 0; i < 12 && !/\d/.test(etaText); i++) { await other.waitForTimeout(1500); etaText = await other.locator(`[data-ride="${rid}"] [data-track] p`).innerText().catch(() => '') }
   ok('the customer reads how far the driver is', /\d/.test(etaText) && etaText.includes('كم'), etaText)
 
+  await shot(other, 'ride')
+  await other.goto(BASE + '/', { waitUntil: 'networkidle' }); await other.waitForTimeout(SHOT ? 2500 : 0); await shot(other, 'home-strip')
   // ── privacy ──
   const leak = (await call(guest, 'sharm_my_activity', { p_orders: [crypto.randomUUID()], p_rides: [rideId], p_rentals: [] })).data
   ok('guessing ids returns nothing, and a delivery ride is not listed on its own', leak?.orders?.length === 0 && leak?.rides?.length === 0, JSON.stringify(leak))
