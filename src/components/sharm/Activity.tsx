@@ -132,7 +132,7 @@ export function OrderCard({ o, t, lang, fx, onChange, open: forced }: Common & {
         <div className="flex flex-col gap-3 border-t border-[#EEF0EC] p-4 pt-1">
           {o.status in ORDER_STEP && <Steps labels={[t('stp_sent'), t('stp_prep'), t('stp_way'), t('stp_done')]} at={ORDER_STEP[o.status]} />}
           {o.ride && o.ride.status !== 'cancelled' && <RideBlock ride={o.ride} t={t} lang={lang} onChange={onChange} step={10} />}
-          {byStore && <TrackMap driver={null} from={o.store_at} to={o.delivery} t={t} note={t('trk_store_delivers')} />}
+          {byStore && <TrackMap driver={o.courier} from={o.store_at} to={o.delivery} status={o.courier ? 'started' : undefined} t={t} note={o.courier && o.delivery?.lat != null ? undefined : t('trk_store_delivers')} etaKey="trk_courier" icon="🛵" />}
           {o.items?.length > 0 && (
             <div>
               <div className="text-xs font-bold text-[#3F4A43]">{t('order_items')}</div>

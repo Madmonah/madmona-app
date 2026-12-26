@@ -4,12 +4,14 @@
 // الدخول بحساب جوجل المسجل على المحل من لوحة الأدمن.
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { pick } from '@/lib/sharm'
+import { haversine, pick } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
 import CommissionDue from './CommissionDue'
 import Alerts from './Alerts'
 import MenuEditor from './MenuEditor'
 import VoucherDesk from './VoucherDesk'
+import TrackMap from './TrackMap'
+import StoreCourier from './StoreCourier'
 
 const ST: Record<string, string> = { new: 'جديد', accepted: 'بيتجهّز', on_the_way: 'في الطريق', delivered: 'اتسلّم', rejected: 'مرفوض', cancelled: 'ملغي', returning: 'راجع مع السواق', returned: 'رجع للمحل' }
 const CARD = 'rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]'
@@ -189,6 +191,8 @@ export default function StoreClient() {
 
       {err && <p role="alert" className="rounded-xl bg-[#FBE3E3] px-4 py-2 text-sm font-semibold text-[#8A1C1C]">{err}</p>}
 
+      <StoreCourier id={sid} on={orders.some((o) => o.status === 'on_the_way' && o.delivery_mode !== 'madmona')} />
+
       {tab === 'orders' && (
         <>
           {orders.length === 0 && <p className={`${CARD} text-center text-sm text-[#55605A]`}>لسه مفيش طلبات. أول ما طلب يوصل هيظهر هنا.</p>}
@@ -199,7 +203,16 @@ export default function StoreClient() {
                 <span className="text-xs text-[#55605A]" dir="ltr">#{o.code} · {new Date(o.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}</span>
               </div>
               <div className="text-sm font-bold">{o.customer_name} · <a href={`tel:${o.customer_phone}`} dir="ltr" className="text-[#2B4521] underline">{o.customer_phone}</a></div>
-              {(o.delivery?.hotel || o.delivery?.room) && <div className="text-sm">التوصيل إلى: {o.delivery?.hotel}{o.delivery?.room ? ` · أوضة ${o.delivery.room}` : ''}</div>}
+              {(o.delivery?.hotel || o.delivery?.room) && <div data-customer-address className="text-sm font-semibold">التوصيل إلى: {o.delivery?.hotel}{o.delivery?.room ? ` · أوضة ${o.delivery.room}` : ''}</div>}
+              {o.delivery?.lat != null ? (
+                <div data-customer-at className="flex flex-wrap items-center gap-2 text-sm">
+                  <span>{store?.lat != null ? `مكان الزبون على بعد ${haversine(store.lat, store.lng, o.delivery.lat, o.delivery.lng).toFixed(1)} كم منك` : 'الزبون حدّد مكانه على الخريطة'}</span>
+                  <a href={`https://www.google.com/maps/dir/?api=1&destination=${o.delivery.lat},${o.delivery.lng}`} target="_blank" rel="noreferrer" className="rounded-full bg-[#E7EEE2] px-3 text-xs font-bold leading-7 text-[#2B4521]">افتح الطريق لمكانه</a>
+                </div>
+              ) : ['new', 'accepted', 'on_the_way'].includes(o.status) && (
+                <div className="rounded-lg bg-[#FDE7D3] px-3 py-1.5 text-xs font-bold leading-5 text-[#7A3A05]">الزبون ما حدّدش مكانه على الخريطة{o.delivery?.hotel ? '' : ' ولا كتب عنوان'}. كلّمه على رقمه قبل ما تخرج بالطلب.</div>
+              )}
+              {o.delivery?.lat != null && ['new', 'accepted', 'on_the_way'].includes(o.status) && <TrackMap driver={null} from={store?.lat != null ? { lat: store.lat, lng: store.lng } : null} to={o.delivery} t={() => ''} />}
               {o.notes && <div className="text-sm text-[#55605A]">ملاحظة: {o.notes}</div>}
               <ul className="rounded-xl bg-[#F6F5F0] p-3 text-sm leading-7">
                 {o.items.map((i: any, k: number) => <li key={k} className="flex justify-between gap-3"><span>{`${pick(i.title?.brand, 'ar')} ${pick(i.title?.name, 'ar')}`.trim()} {i.title?.size} × {i.qty}</span><span className="whitespace-nowrap">{money(i.qty * i.unit_price)}</span></li>)}

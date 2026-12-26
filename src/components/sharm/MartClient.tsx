@@ -67,12 +67,15 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
   const km = loc && info?.lat != null && info?.lng != null ? haversine(loc.lat, loc.lng, info.lat, info.lng) : null
   const ref = km != null && fares.taxi_flag_egp ? Math.round(fares.taxi_flag_egp + (fares.taxi_per_km_egp || 0) * km) : null
   const locate = () => navigator.geolocation?.getCurrentPosition((p) => setLoc({ lat: p.coords.latitude, lng: p.coords.longitude }), () => {}, { enableHighAccuracy: true, timeout: 15000 })
+  // أول ما الزبون يوصل لصفحة التأكيد بنطلب موقعه لوحدنا: من غيره صاحب المكان مش عارف يوصّل فين
+  useEffect(() => { if (step === 'checkout' && !loc) locate() }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
   const setQty = (id: string, q: number) => setCart((c) => { const n = { ...c }; if (q <= 0) delete n[id]; else n[id] = Math.min(q, 50); return n })
   const label = (p: { brand?: I18n; name: I18n }) => `${pick(p.brand, lang)} ${pick(p.name, lang)}`.trim()
   const money = (n: number) => `${Number(n).toFixed(2).replace(/\.00$/, '')} ${t('egp')}`
 
   const place = async () => {
     if (!store) return
+    if (!form.hotel.trim() && !loc) { setErr(t('addr_required')); locate(); return }
     setBusy(true); setErr('')
     const { data, error } = await sharmDb.rpc('sharm_place_order', {
       p_provider: store.id, p_items: lines.map((l) => ({ id: l.p.id, qty: l.qty })),
@@ -83,7 +86,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
     setBusy(false)
     if (error) {
       const m = error.message || ''
-      setErr(m.includes('too_many_orders') ? t('err_too_many') : m.includes('phone_invalid') ? t('err_phone') : m.includes('delivery_offer_required') ? t('err_offer_low') : m.includes('store_closed') ? t('closed_now') : m.includes('voucher_not_valid') ? t('voucher_bad') : t('err_generic'))
+      setErr(m.includes('address_required') ? t('addr_required') : m.includes('too_many_orders') ? t('err_too_many') : m.includes('phone_invalid') ? t('err_phone') : m.includes('delivery_offer_required') ? t('err_offer_low') : m.includes('store_closed') ? t('closed_now') : m.includes('voucher_not_valid') ? t('voucher_bad') : t('err_generic'))
       return
     }
     try { localStorage.setItem(SAVED, JSON.stringify({ name: form.name, phone: form.phone, hotel: form.hotel, room: form.room })) } catch {}
@@ -237,6 +240,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
               <input value={form.hotel} onChange={(e) => setForm({ ...form, hotel: e.target.value })} placeholder={t('hotel')} aria-label={t('hotel')} className={`${INPUT} col-span-2`} />
               <input value={form.room} onChange={(e) => setForm({ ...form, room: e.target.value })} placeholder={t('room')} aria-label={t('room')} className={INPUT} />
             </div>
+            <button type="button" data-locate={loc ? 'set' : 'none'} onClick={locate} className={`h-11 rounded-xl text-[13px] font-bold ${loc ? 'bg-[#E7EEE2] text-[#2B4521]' : 'bg-[#FDE7D3] text-[#7A3A05]'}`}>{loc ? t('location_set') : t('use_location')}</button>
             <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t('notes')} aria-label={t('notes')} className={INPUT} />
           </section>
           <section className="flex items-center gap-3 rounded-2xl border-2 border-[#2B4521] bg-[#F1F5EE] p-3.5">

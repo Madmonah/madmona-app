@@ -55,7 +55,7 @@ try {
 
   browser = await chromium.launch({ channel: 'chrome' })
   // ── the owner's dashboard ──
-  const octx = await browser.newContext(phone); await mute(octx)
+  const octx = await browser.newContext({ ...phone, geolocation: { latitude: 27.9115, longitude: 34.3312 }, permissions: ['geolocation'] }); await mute(octx)
   await octx.addInitScript(([s]) => { try { localStorage.setItem('sharm-admin-auth', s) } catch {} }, [JSON.stringify(owner.session)])
   const dash = await octx.newPage()
   dash.on('pageerror', (e) => errors.push('owner: ' + e.message))
@@ -102,7 +102,7 @@ try {
   ok('the dashboard links to table bookings', await dash.getByRole('link', { name: 'حجز الترابيزات والعروض' }).count() === 1)
 
   // ── the customer ──
-  const ctx = await browser.newContext(phone); await mute(ctx)
+  const ctx = await browser.newContext({ ...phone, geolocation: { latitude: 27.9205, longitude: 34.3401 }, permissions: ['geolocation'] }); await mute(ctx)
   const page = await ctx.newPage()
   page.on('pageerror', (e) => errors.push('customer: ' + e.message))
   await page.goto(BASE + '/food', { waitUntil: 'networkidle' })
@@ -130,6 +130,25 @@ try {
   ok('the order shows on the cafe dashboard with an accept button', await seen(dash, 'text=Иван Тест') && await dash.getByRole('button', { name: 'اقبل', exact: true }).count() === 1)
   await dash.getByRole('button', { name: 'اقبل', exact: true }).click()
   ok('the cafe accepts and the customer sees it without refreshing', await seen(page, '[data-order] [data-status="accepted"]'))
+
+  // ── address, customer location and tracking of the cafe's own delivery ──
+  const noAddr = await call(guest, 'sharm_place_order', { p_provider: cafeId, p_items: [{ id: cake.data, qty: 1 }], p_name: 'Иван Тест', p_phone: '+79005550005', p_hotel: ' ', p_room: '', p_notes: null, p_lang: 'ru' })
+  ok('an order with no address and no location is refused', /address_required/.test(noAddr.err || ''), noAddr.err || 'accepted!')
+  const got = (await call(guest, 'sharm_order', { p_id: oid })).data
+  ok('the order carries the address and the customer location taken at checkout', got?.delivery?.hotel === 'Test Hotel' && Math.abs(Number(got?.delivery?.lat) - 27.9205) < 0.001, JSON.stringify(got?.delivery))
+  const card = dash.locator('main > div', { hasText: 'Иван Тест' }).first()
+  ok('the cafe sees the address, the distance to the customer, a route link and a map', await seen(dash, '[data-customer-at]') && (await card.innerText()).includes('Test Hotel') && /على بعد 1\.\d كم/.test(await card.innerText()) && await card.locator('a[href*="destination=27.9205"]').count() === 1 && await seen(dash, '[data-track]'), (await card.innerText()).slice(0, 160))
+  ok('before the order leaves, the customer sees the cafe and his own place on a map', await seen(page, '[data-order] [data-track="route"]'))
+  await card.getByRole('button', { name: 'خرج للتوصيل', exact: true }).click()
+  ok('once the order is out, the dashboard phone shares its position', await seen(dash, '[data-courier="on"]', 20000))
+  await dash.waitForTimeout(2500)
+  const out = (await call(guest, 'sharm_order', { p_id: oid })).data
+  ok('the customer order now carries the live position of the delivery', out?.status === 'on_the_way' && Math.abs(Number(out?.courier?.lat) - 27.9115) < 0.001, JSON.stringify(out?.courier))
+  ok('the customer sees the delivery moving on the map with distance and time, without refreshing', await seen(page, '[data-order] [data-track="live"]', 30000) && /كم/.test(await page.locator('[data-order] [data-track="live"]').innerText().catch(() => '')), await page.locator('[data-order] [data-track]').innerText().catch(() => ''))
+  const pingOther = await call(stranger.c, 'sharm_store_ping', { p_provider: cafeId, p_lat: 1, p_lng: 1 })
+  await call(owner.c, 'sharm_store_set_order_status', { p_order: oid, p_status: 'delivered' })
+  const fin = (await call(guest, 'sharm_order', { p_id: oid })).data
+  ok('nobody else can move the marker, and the position is hidden again after delivery', !!pingOther.err && fin?.status === 'delivered' && !fin?.courier, pingOther.err + ' / ' + JSON.stringify(fin?.courier))
 
   // ── vouchers: the cafe offers one, the customer asks for it, the cafe activates it, the customer pays with it in the app ──
   await dash.getByRole('button', { name: 'الفوتشرات', exact: true }).click()

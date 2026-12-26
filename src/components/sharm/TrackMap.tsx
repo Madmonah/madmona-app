@@ -15,8 +15,10 @@ type Pt = { lat?: number; lng?: number; avatar?: string; seen_sec?: number } | n
 const dot = (bg: string, label: string) =>
   `<div style="width:26px;height:26px;border-radius:50%;background:${bg};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;font:700 12px sans-serif">${label}</div>`
 
-export default function TrackMap({ driver, from, to, status, t, note, toStore }: {
+export default function TrackMap({ driver, from, to, status, t, note, toStore, etaKey, icon }: {
   driver: Pt; from?: Pt; to?: Pt; status?: string; t: (k: string) => string; note?: string
+  /** نص المسافة والوقت لما اللي بيتحرك مش سواق مشوار (توصيل المكان نفسه)، وأيقونته */
+  etaKey?: string; icon?: string
   /** توصيل طلب: بعد القبول السواق رايح المحل الأول مش للزبون */
   toStore?: boolean
 }) {
@@ -63,7 +65,7 @@ export default function TrackMap({ driver, from, to, status, t, note, toStore }:
       }
       if (d) {
         if (car.current) car.current.setLatLng([d.lat, d.lng])
-        else car.current = L.marker([d.lat, d.lng], { interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: '', html: avatarPin(null, (d as any).avatar, '#FA8125', 40, '🚕'), iconSize: [40, 40], iconAnchor: [20, 20] }) }).addTo(m)
+        else car.current = L.marker([d.lat, d.lng], { interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: '', html: avatarPin(null, (d as any).avatar, '#FA8125', 40, icon || '🚕'), iconSize: [40, 40], iconAnchor: [20, 20] }) }).addTo(m)
       } else if (car.current) { car.current.remove(); car.current = null }
 
       if (!legFrom || !legTo) { line.current?.remove(); line.current = null; setEta(null); return }
@@ -88,7 +90,7 @@ export default function TrackMap({ driver, from, to, status, t, note, toStore }:
     || (status === 'searching' ? t('trk_wait_driver')
       : live && !d ? t('trk_no_loc')
       : status === 'accepted' && toStore ? t('trk_to_store')
-      : live && eta ? fill(status === 'started' ? 'trk_to_dest' : 'trk_driver_to_you')
+      : live && eta ? fill(status === 'started' ? (etaKey || 'trk_to_dest') : 'trk_driver_to_you')
       : '')
 
   if (!any && !msg) return null
