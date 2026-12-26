@@ -1,10 +1,10 @@
 {
   "id": "/",
-  "name": "مضمونة - شرم الشيخ",
-  "short_name": "مضمونة",
-  "description": "مشاوير، سوبرماركت، صيدلية وخريطة شرم الشيخ. افتتاح تجريبي.",
-  "lang": "ar",
-  "dir": "rtl",
+  "name": "Madmona - Sharm El Sheikh",
+  "short_name": "Madmona",
+  "description": "Madmona (مضمونة): rides, hotel rooms, car rental, trips, supermarket, pharmacy and the city map of Sharm El Sheikh. Soft opening.",
+  "lang": "en",
+  "dir": "auto",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -18,8 +18,8 @@
     { "src": "/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "خريطة المدينة", "url": "/map" },
-    { "name": "مارت", "url": "/mart" },
-    { "name": "شير واكسب", "url": "/share" }
+    { "name": "City map", "url": "/map" },
+    { "name": "My orders", "url": "/orders" },
+    { "name": "Tourist guide", "url": "/guide" }
   ]
 }

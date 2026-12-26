@@ -6,7 +6,7 @@ export default function NotFound() {
       <img src="/madmona-logo.png" alt="" width={64} height={64} className="rounded-2xl" />
       <h1 className="text-2xl font-bold">الصفحة دي مش موجودة</h1>
       <p className="text-[#DCE6D6]">This page does not exist.</p>
-      <Link href="/" className="rounded-2xl bg-[#FA8125] px-6 py-3 font-bold text-[#16201A]">مضمونة · شرم الشيخ</Link>
+      <Link href="/" className="rounded-2xl bg-[#FA8125] px-6 py-3 font-bold text-[#16201A]">Madmona · شرم الشيخ</Link>
     </main>
   )
 }

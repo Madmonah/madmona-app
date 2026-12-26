@@ -19,10 +19,13 @@ ok('no dashboard in the sitemap', !urls.some((u) => /\/(admin|store|driver|host)
 
 const home = await (await get(S + '/')).text()
 ok('home title is the Sharm one', /<title>[^<]*شرم الشيخ[^<]*<\/title>/.test(home))
-ok('home has description, canonical, og image', /name="description"/.test(home) && /rel="canonical" href="https:\/\/www\.madmonacairo\.com"/.test(home.replace(/com\/"/g, 'com"')) && /og-sharm\.png/.test(home))
+ok('home has description, canonical, og image', /name="description"/.test(home) && /rel="canonical" href="https:\/\/www\.madmonacairo\.com"/.test(home.replace(/com\/"/g, 'com"')) && /og-madmona\.png/.test(home))
+ok('the name is written Madmona in the title, site name and app name', /<title>Madmona /.test(home) && /property="og:site_name" content="Madmona"/.test(home) && /name="application-name" content="Madmona"/.test(home))
+const mf = await (await get(S + '/manifest.webmanifest')).json()
+ok('the installed app is called Madmona', mf.short_name === 'Madmona' && mf.name.startsWith('Madmona'), mf.name)
 ok('home has structured data', /application\/ld\+json/.test(home) && /SearchAction/.test(home))
 
-const img = await get(S + '/og-sharm.png')
+const img = await get(S + '/og-madmona.png')
 ok('share image is served', img.status === 200 && /image\/png/.test(img.headers.get('content-type') || ''), 'status ' + img.status)
 
 // three place pages: first, middle, last

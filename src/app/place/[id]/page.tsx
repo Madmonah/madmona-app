@@ -63,8 +63,8 @@ export default async function PlacePage({ params }: { params: { id: string } }) 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col bg-[#F6F5F0] text-[#16201A]">
       <header className="flex items-center gap-3 bg-[#2B4521] px-4 py-3 text-white">
-        <Link href="/" aria-label="مضمونة شرم الشيخ"><img src="/madmona-logo.png" alt="مضمونة" width={44} height={44} className="rounded-xl" /></Link>
-        <div className="min-w-0 flex-1 text-sm font-semibold leading-5">مضمونة شرم الشيخ<span className="block text-xs font-normal text-[#DCE6D6]">خريطة المدينة والخدمات</span></div>
+        <Link href="/" aria-label="Madmona"><img src="/madmona-logo.png" alt="Madmona" width={44} height={44} className="rounded-xl" /></Link>
+        <div className="min-w-0 flex-1 text-sm font-semibold leading-5">Madmona · مضمونة شرم الشيخ<span className="block text-xs font-normal text-[#DCE6D6]">خريطة المدينة والخدمات</span></div>
         <Link href="/map" className="flex h-10 items-center rounded-xl bg-white/15 px-3 text-xs font-bold">الخريطة</Link>
       </header>
       {photos[0] && <img src={photos[0].url} alt={ar} className="h-56 w-full object-cover" />}

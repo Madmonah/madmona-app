@@ -16,7 +16,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('push', (event) => {
   let d = {}
   try { d = event.data ? event.data.json() : {} } catch {}
-  event.waitUntil(self.registration.showNotification(d.title || 'مضمونة', {
+  event.waitUntil(self.registration.showNotification(d.title || 'Madmona', {
     body: d.body || '', icon: '/madmona-logo.png', badge: '/madmona-logo.png', dir: 'rtl', lang: 'ar',
     tag: d.url || 'madmona', renotify: true, requireInteraction: !!d.sticky, vibrate: d.sticky ? [300, 120, 300, 120, 500] : [200, 100, 200], data: { url: d.url || '/' },
   }))
