@@ -242,7 +242,7 @@ export default function StoreClient() {
         </>
       )}
 
-      {tab === 'catalog' && hasMenu && <MenuEditor sid={sid} />}
+      {tab === 'catalog' && hasMenu && <MenuEditor sid={sid} kind={store?.kind} />}
       {tab === 'vouchers' && hasMenu && <VoucherDesk sid={sid} />}
 
       {tab === 'catalog' && !hasMenu && (

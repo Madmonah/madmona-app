@@ -14,12 +14,13 @@ const photoUrl = (path: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/stor
 const EMPTY = { id: '', section: '', name: '', name_en: '', description: '', price: '', photo: '', available: true }
 const money = (n: any) => `${Number(n || 0).toFixed(2).replace(/\.00$/, '')} ج`
 
-export default function MenuEditor({ sid }: { sid: string }) {
+export default function MenuEditor({ sid, kind }: { sid: string; kind?: string }) {
   const [mode, setMode] = useState<'ready' | 'mine'>('mine')
   const [items, setItems] = useState<any[] | null>(null)
   const [ready, setReady] = useState<any[] | null>(null)
   const [prices, setPrices] = useState<Record<string, string>>({})
   const [q, setQ] = useState('')
+  const [grp, setGrp] = useState('')
   const [f, setF] = useState<typeof EMPTY | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
@@ -39,7 +40,7 @@ export default function MenuEditor({ sid }: { sid: string }) {
     // منيو فاضي: نبدأه من الأصناف الجاهزة
     if (first.current) { first.current = false; if (!list.length && secs.length) setMode('ready') }
   }, [sid])
-  useEffect(() => { first.current = true; setItems(null); setReady(null); setF(null); load() }, [load])
+  useEffect(() => { first.current = true; setItems(null); setReady(null); setF(null); setGrp(''); load() }, [load])
 
   const groups = useMemo(() => {
     const g: Record<string, any[]> = {}
@@ -47,11 +48,27 @@ export default function MenuEditor({ sid }: { sid: string }) {
     return Object.entries(g)
   }, [items])
   const known = useMemo(() => Array.from(new Set([...(items || []).map((i) => i.section).filter(Boolean), ...(ready || []).map((s) => s.name?.ar)])), [items, ready])
+  // أنواع المطابخ، وجنب كل نوع عدد الأصناف اللي صاحب المكان مسعّرها منه
+  const tplGroups = useMemo(() => {
+    const m = new Map<string, { code: string; name: string; n: number }>()
+    for (const s of ready || []) {
+      const g = m.get(s.group) || { code: s.group, name: s.group_name, n: 0 }
+      g.n += s.items.filter((x: any) => x.price != null && x.available).length
+      m.set(s.group, g)
+    }
+    return Array.from(m.values())
+  }, [ready])
+  // بنفتح على النوع اللي هو شغال منه فعلًا، ولو لسه: الكافيه على المشروبات والمطعم على أول مطبخ
+  useEffect(() => {
+    if (!tplGroups.length || tplGroups.some((g) => g.code === grp)) return
+    const used = [...tplGroups].sort((a, b) => b.n - a.n)[0]
+    setGrp(used.n > 0 ? used.code : (kind === 'cafe' ? tplGroups.find((g) => g.code === 'cafe') : tplGroups.find((g) => g.code !== 'cafe'))?.code || tplGroups[0].code)
+  }, [tplGroups, grp, kind])
   const shownReady = useMemo(() => {
     const w = q.trim().toLowerCase()
-    if (!w) return ready || []
+    if (!w) return (ready || []).filter((s) => s.group === grp)
     return (ready || []).map((s) => ({ ...s, items: s.items.filter((x: any) => `${x.name?.ar} ${x.name?.en}`.toLowerCase().includes(w)) })).filter((s) => s.items.length)
-  }, [ready, q])
+  }, [ready, q, grp])
   const picked = (ready || []).reduce((a, s) => a + s.items.filter((x: any) => x.price != null && x.available).length, 0)
 
   const setReadyPrice = async (it: any, raw: string, available: boolean) => {
@@ -98,9 +115,18 @@ export default function MenuEditor({ sid }: { sid: string }) {
 
       {mode === 'ready' && (
         <>
-          <div className="rounded-2xl bg-white px-4 py-3 text-sm leading-6">الأصناف المعروفة جاهزة ومترجمة للسياح. اكتب سعر الصنف اللي عندك بس، وهو يظهر للزبون. امسح السعر عشان تشيله. <b>اخترت {picked} صنف.</b> أي صنف تقدر تعدّل اسمه وتضيفله صورة من «المنيو بتاعي».</div>
+          <div className="rounded-2xl bg-white px-4 py-3 text-sm leading-6">الأصناف المعروفة جاهزة ومترجمة للسياح. اختار نوع الأكل، واكتب سعر الصنف اللي عندك بس، وهو يظهر للزبون. امسح السعر عشان تشيله. <b>اخترت {picked} صنف.</b> أي صنف تقدر تعدّل اسمه وتضيفله صورة من «المنيو بتاعي».</div>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر على صنف" aria-label="بحث" className="h-12 rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none" />
+          {!q.trim() && tplGroups.length > 1 && (
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+              {tplGroups.map((g) => (
+                <button key={g.code} type="button" data-ready-group={g.code} aria-pressed={g.code === grp} onClick={() => setGrp(g.code)}
+                  className={`h-11 shrink-0 rounded-full px-4 text-sm font-bold ${g.code === grp ? 'bg-[#2B4521] text-white' : 'bg-white text-[#2B4521]'}`}>{g.name}{g.n ? ` · ${g.n}` : ''}</button>
+              ))}
+            </div>
+          )}
           {ready === null && <div className="h-40 animate-pulse rounded-2xl bg-white" />}
+          {ready !== null && q.trim() && shownReady.length === 0 && <p className="rounded-2xl bg-white px-4 py-3 text-sm text-[#55605A]">مفيش صنف جاهز بالاسم ده. ضيفه من «المنيو بتاعي» بزرار «ضيف صنف من عندك».</p>}
           {shownReady.map((s: any) => (
             <section key={s.code}>
               <h2 className="mb-1.5 text-sm font-bold text-[#3F4A43]">{s.name?.ar} · {s.items.length}</h2>
