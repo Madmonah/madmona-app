@@ -35,7 +35,8 @@ export function ringBell() {
         o.start(now + at); o.stop(now + at + 1.35)
       })
     })
-    try { navigator.vibrate?.([300, 120, 300, 120, 500]) } catch {}
+    // الاهتزاز مسموح بعد أول لمسة للصفحة بس
+    try { if ((navigator as any).userActivation?.hasBeenActive) navigator.vibrate?.([300, 120, 300, 120, 500]) } catch {}
     return audio.state === 'running'
   } catch { return false }
 }
