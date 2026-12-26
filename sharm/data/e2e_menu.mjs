@@ -62,13 +62,43 @@ try {
   await dash.goto(BASE + '/store', { waitUntil: 'networkidle' })
   await dash.getByRole('button', { name: 'المنيو', exact: true }).click({ timeout: 25000 })
   ok('the dashboard shows the menu editor with the saved items, not the supermarket catalog', await seen(dash, '[data-menu-editor]') && await seen(dash, '[data-menu-item]') && await dash.locator('[data-menu-item]').count() === 3 && await dash.getByText('الأصناف جاهزة').count() === 0, (await dash.locator('[data-menu-item]').count()) + ' items')
-  await dash.getByRole('button', { name: 'ضيف صنف للمنيو' }).click()
+  await dash.getByRole('button', { name: 'ضيف صنف من عندك' }).click()
   await dash.locator('label', { hasText: 'القسم' }).locator('input').fill('قهوة')
   await dash.locator('label', { hasText: 'اسم الصنف' }).locator('input').fill('كابتشينو')
   await dash.locator('label', { hasText: 'الاسم بالإنجليزي' }).locator('input').fill('Cappuccino')
   await dash.locator('label', { hasText: 'السعر بالجنيه' }).locator('input').fill('65')
   await dash.getByRole('button', { name: 'احفظ الصنف' }).click()
   ok('the owner adds an item from the form and it appears in its section', await seen(dash, '[data-menu-item]:has-text("كابتشينو")', 15000) && await dash.locator('[data-menu-item]').count() === 4)
+  // ── the ready-made cafe list: write a price and the item is on the menu, translated ──
+  await dash.getByRole('button', { name: 'أصناف جاهزة', exact: true }).click()
+  await dash.waitForSelector('[data-ready-item]', { timeout: 20000 })
+  const readyCount = await dash.locator('[data-ready-item]').count()
+  const readyText = await dash.locator('[data-menu-editor]').innerText()
+  ok('the ready-made list offers the usual cafe items in sections', readyCount >= 55 && ['قهوة', 'مشروبات ساخنة', 'مشروبات باردة', 'عصائر فريش', 'حلويات'].every((x) => readyText.includes(x)) && readyText.includes('إسبريسو') && readyText.includes('Espresso'), readyCount + ' items')
+  const esp = dash.locator('[data-ready-item]', { hasText: 'دبل إسبريسو' }).locator('input[inputmode="decimal"]')
+  await esp.fill('60'); await esp.blur()
+  const mint = dash.locator('[data-ready-item]', { hasText: 'شاي بالنعناع' }).locator('input[inputmode="decimal"]')
+  await mint.fill('35'); await mint.blur()
+  await dash.waitForTimeout(2500)
+  const pubMenu = (await call(guest, 'sharm_store_menu', { p_provider: cafeId })).data
+  const coffee = pubMenu?.categories?.find((c) => c.name?.ru === 'Кофе'), hot = pubMenu?.categories?.find((c) => c.name?.en === 'Hot drinks')
+  ok('writing a price puts the item on the menu, with section and name in the tourist languages', coffee?.products?.some((x) => x.name?.ru === 'Двойной эспрессо' && Number(x.price) === 60) && hot?.products?.some((x) => x.name?.de === 'Tee mit Minze' && Number(x.price) === 35), JSON.stringify(pubMenu?.categories?.map((c) => c.name?.en || c.name?.ar)))
+  ok('the cafe own items in the same section sit under the translated section name', coffee?.products?.some((x) => x.name?.ar === 'لاتيه') && coffee?.products?.some((x) => x.name?.ar === 'كابتشينو'))
+  await dash.getByRole('button', { name: /^المنيو بتاعي/ }).click()
+  await dash.locator('[data-menu-item]', { hasText: 'دبل إسبريسو' }).getByRole('button', { name: 'عدّل' }).click()
+  await dash.locator('label', { hasText: 'الوصف' }).locator('input').fill('شوت دبل')
+  await dash.locator('label', { hasText: 'السعر بالجنيه' }).locator('input').fill('65')
+  await dash.getByRole('button', { name: 'احفظ الصنف' }).click()
+  await dash.waitForTimeout(2500)
+  const after = (await call(guest, 'sharm_store_menu', { p_provider: cafeId })).data?.categories?.flatMap((c) => c.products).find((x) => x.name?.ar === 'دبل إسبريسو')
+  ok('a ready-made item can be edited (price, description) and keeps its translations', Number(after?.price) === 65 && after?.desc?.ar === 'شوت دبل' && after?.name?.ja === 'ダブルエスプレッソ', JSON.stringify(after))
+  await dash.getByRole('button', { name: 'أصناف جاهزة', exact: true }).click()
+  const mint2 = dash.locator('[data-ready-item]', { hasText: 'شاي بالنعناع' }).locator('input[inputmode="decimal"]')
+  await mint2.fill(''); await mint2.blur()
+  await dash.waitForTimeout(2500)
+  const gone = (await call(guest, 'sharm_store_menu', { p_provider: cafeId })).data?.categories?.flatMap((c) => c.products).some((x) => x.name?.ar === 'شاي بالنعناع')
+  ok('clearing the price takes the item off the menu', gone === false)
+  await dash.getByRole('button', { name: /^المنيو بتاعي/ }).click()
   ok('the dashboard links to table bookings', await dash.getByRole('link', { name: 'حجز الترابيزات والعروض' }).count() === 1)
 
   // ── the customer ──
@@ -156,7 +186,7 @@ try {
   const mine = (await call(owner.c, 'sharm_menu_mine', { p_provider: cafeId })).data || []
   const pub = (await call(guest, 'sharm_store_menu', { p_provider: cafeId })).data
   const still = (await call(guest, 'sharm_order', { p_id: oid })).data
-  ok('deleting keeps past orders intact and takes the item off the menu', mine.length === 3 && mine.find((m) => m.id === latte.data)?.available === false && !JSON.stringify(pub).includes('لاتيه') && still?.items?.length === 2, `${mine.length} left`)
+  ok('deleting keeps past orders intact and takes the item off the menu', mine.length === 4 && mine.find((m) => m.id === latte.data)?.available === false && !JSON.stringify(pub).includes('لاتيه') && still?.items?.length === 2, `${mine.length} left`)
   ok('no script errors on any page', errors.length === 0, errors.join(' | ').slice(0, 300))
 } catch (e) {
   ok('script ran to the end', false, e.message.slice(0, 300))
