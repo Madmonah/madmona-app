@@ -2,7 +2,7 @@ import RentalsClient from '@/components/sharm/RentalsClient'
 import { getBoot } from '@/lib/sharm'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'إيجار عربيات — مضمونة شرم الشيخ' }
+export const metadata = { title: "إيجار عربيات في شرم الشيخ بالسعر اليومي", description: "عربيات للإيجار في شرم الشيخ من مكاتب التأجير مباشرة: اقتصادية، سيدان، SUV وفان، بسواق أو من غير. الدفع عند الاستلام. Car rental in Sharm El Sheikh.", alternates: { canonical: '/cars' } }
 
 export default async function Page() {
   const boot = await getBoot()

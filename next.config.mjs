@@ -67,76 +67,12 @@ const nextConfig = {
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   async redirects() {
-    const CATEGORY_SLUGS = [
-      'properties', 'vehicles', 'workspaces', 'equipment',
-      'media', 'weddings', 'tourism', 'recreation', 'marine',
-      'apartments', 'chalets', 'villas', 'cars', 'cameras', 'workspace',
-    ];
-    const redirects = [];
-
-    // The /add-listing/success page links to /signup?token=...&phone=... — this
-    // redirect makes that flow land on the real auth signup page (which
-    // accepts ?phone= to prefill, and MadmonaListingClaimer auto-claims the
-    // draft after account creation). Query params are preserved automatically.
-    redirects.push(
-      { source: '/signup', destination: '/auth/signup', permanent: false },
-    );
-
-    // Deprecated supplier-signup paths
-    // (old WhatsApp messages still contain these URLs)
-    // 🚪 (١٨/٩/٢٠٢٦) «سجّل نشاطك» كان بيودّي على **فورم إعلان** مش على إنشاء حساب —
-    //    اتكشف بفحص أبواب الدخول الحقيقية (scripts/qa/entry-points.cjs). صاحب البيزنس
-    //    اللي بيدوس «سجّل كمورد» من أي شاشة قديمة لازم يوصل لـ/start (الشاشة الوحيدة
-    //    اللي بتعمل الحساب والشركة). permanent:false عشان الـ308 القديم ماينفعش يتغيّر
-    //    في متصفح اتكاش عليه.
-    // NOTE: /auth/signup is NOT redirected here — صفحتها نفسها بتحوّل على /login.
-    // 📅 (٢١/٩/٢٠٢٦) محمد: «جرب /s/sa3dawy وجرب تحجز» — زرار «احجز» في كل فرع كان
-    //    بيودّي `/book/<code>` **وده مسار مش موجود** (404 مؤكد لايف). الصح `/at/<code>`.
-    //    الروابط اتصلحت في الكود، والتحويل ده للي اتبعت للعملاء قبل كده (بايو · واتساب · QR).
-    redirects.push(
-      { source: '/book/:code', destination: '/at/:code', permanent: false },
-      { source: '/supplier/register', destination: '/start', permanent: false },
-      { source: '/list-your-asset', destination: '/add-listing', permanent: true },
-    );
-
-    // 🧹 (٢٧ أغسطس ٢٠٢٦) محمد: «شيل فيكو الكوورك من ملفات الأبليكيشن — المشروع
-    //    مبقاش كووركينج». صفحات /coworking و /reserve/* كانت مجرد redirect
-    //    pages — اتشالت من src/app وبقت هنا عشان أي لينك قديم (واتساب/جوجل)
-    //    ما يرجّعش 404.
-    redirects.push(
-      { source: '/coworking', destination: '/', permanent: true },
-      { source: '/reserve/indoor-coworking', destination: '/marketplace?category=workspaces', permanent: true },
-      { source: '/reserve/meeting-room', destination: '/marketplace?category=workspaces-meeting', permanent: true },
-      { source: '/reserve/outdoor-garden', destination: '/marketplace?category=workspaces-outdoor', permanent: true },
-      { source: '/reserve/private-office', destination: '/marketplace?category=workspaces-office', permanent: true },
-    );
-
-    for (const slug of CATEGORY_SLUGS) {
-      // OLD: /categories/properties → /marketplace?category=properties
-      redirects.push({
-        source: `/categories/${slug}`,
-        destination: `/marketplace?category=${slug}`,
-        permanent: true,
-      });
-      // NEW: /marketplace/properties → /marketplace?category=properties
-      // (Earlier AI sent these as if they were category pages, but /marketplace/[slug]
-      //  is for individual listings, so we redirect them to the filtered marketplace.)
-      redirects.push({
-        source: `/marketplace/${slug}`,
-        destination: `/marketplace?category=${slug}`,
-        permanent: false, // some real listings may want these slugs eventually
-      });
-    }
-    return redirects;
-  },
-  async rewrites() {
+    // عناوين الماركتبليس القديم لسه في جوجل وفي رسايل قديمة: بتتحول للرئيسية الجديدة بدل 404
+    const OLD = ['marketplace', 'categories', 'add-listing', 'auth', 'supplier', 'reserve', 'borsa', 'bourse', 'at', 'book', 's', 'l', 'listing', 'listings', 'dashboard', 'chat', 'work', 'business', 'blog', 'areas', 'developers', 'projects']
+    const ONE = ['login', 'signup', 'start', 'coworking', 'list-your-asset', 'mahalak', 'about', 'contact', 'pricing', 'terms', 'privacy']
     return [
-      // حملة «اكتب اسم محلك» — الأداة صفحة ستاتيك مستقلة في public/ عشان
-      // تفضل خفيفة وتتحمّل في ثانية على موبايل ٣G (ده لينك بيتبعت في
-      // جروبات واتساب، فأي ميلي ثانية بتفرق). الـrewrite بيدي لينك نضيف
-      // /mahalak بدل /mahalak.html — واللينك ده هو اللي في كل الإعلانات
-      // والبوستر والـQR، فمتغيّروش.
-      { source: '/mahalak', destination: '/mahalak.html' },
+      ...OLD.flatMap((p) => [{ source: `/${p}`, destination: '/', permanent: true }, { source: `/${p}/:path*`, destination: '/', permanent: true }]),
+      ...ONE.map((p) => ({ source: `/${p}`, destination: '/', permanent: true })),
     ]
   },
   async headers() {

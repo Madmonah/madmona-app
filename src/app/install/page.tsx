@@ -2,7 +2,7 @@ import InstallClient from '@/components/sharm/InstallClient'
 import { getBoot } from '@/lib/sharm'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'نزّل التطبيق — مضمونة شرم الشيخ' }
+export const metadata = { title: "نزّل تطبيق مضمونة شرم الشيخ", description: "ثبّت تطبيق مضمونة على موبايلك من المتصفح مباشرة: مشاوير، غرف فندقية، عربيات، رحلات وخريطة شرم الشيخ بتسع لغات.", alternates: { canonical: '/install' } }
 
 export default async function InstallPage() {
   const boot = await getBoot()
