@@ -120,8 +120,8 @@ try {
   await v.getByText('أسعار العملات النهارده').scrollIntoViewIfNeeded().catch(() => {})
   await v.screenshot({ path: SHOTS + '5-home-rates.png' })
   // home after the design pass
-  const tabs = await v.locator('nav a').count()
-  ok('home has five working bottom tabs and no dead "soon" button', tabs === 5 && await v.locator('nav button').count() === 0, tabs + ' tabs')
+  const tabs = await v.locator('nav a[data-tab]').count()
+  ok('home has six working bottom tabs and no dead "soon" button', tabs === 6 && await v.locator('nav button').count() === 0, tabs + ' tabs')
   const cards = await v.locator('section a[href^="/map?p="]').count(), withPhoto = await v.locator('section a[href^="/map?p="] img').count()
   ok('every "most visited" card has a photo', cards >= 6 && cards === withPhoto, withPhoto + ' photos on ' + cards + ' cards')
   ok('home opens with a photo of Sharm behind the title and the search box', await v.locator('header img.object-cover').count() === 1 && await v.locator('form[role="search"] input').count() === 1)
@@ -159,7 +159,7 @@ try {
   // install tab
   await v.goto(BASE + '/install', { waitUntil: 'networkidle' })
   await v.waitForTimeout(1200)
-  ok('install page opens with its five tabs', await v.locator('nav a').count() === 5 && await v.locator('h1').count() >= 1)
+  ok('install page opens with its six tabs', await v.locator('nav a[data-tab]').count() === 6 && await v.locator('h1').count() >= 1)
   await v.screenshot({ path: SHOTS + '7-install.png', fullPage: true })
 
   await v.goto(BASE + '/join', { waitUntil: 'networkidle' })
@@ -194,7 +194,7 @@ try {
   await v.screenshot({ path: SHOTS + '8-map-place.png' })
   await box.fill('zzqqxx'); await v.waitForTimeout(500)
   ok('a search with no match says so', (await shownN()) <= 0 && await v.locator('ul li').count() === 0 && await v.getByText('مفيش نتيجة').count() === 1)
-  ok('map page has the five bottom tabs', await v.locator('nav a').count() === 5)
+  ok('map page has the six bottom tabs', await v.locator('nav a[data-tab]').count() === 6)
   // search from the home page
   await v.goto(BASE + '/', { waitUntil: 'networkidle' })
   await v.locator('form[role="search"] input').fill('soho')

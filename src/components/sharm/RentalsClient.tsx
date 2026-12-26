@@ -11,6 +11,7 @@ import { useMoney } from './useMoney'
 import PageShell from './PageShell'
 import { attachRef } from './ref'
 import NotifyMe from './NotifyMe'
+import { remember } from './my'
 
 export const listingPhoto = (path: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/listings/${path}`
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
@@ -88,6 +89,7 @@ export default function RentalsClient({ boot, type }: { boot: Boot; type: 'stay'
       localStorage.setItem(KEY, JSON.stringify([b.id, ...JSON.parse(localStorage.getItem(KEY) || '[]')].slice(0, 5)))
     } catch {}
     attachRef(form.phone)
+    remember('rental', b.id)
     fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'rental', id: b.id }) }).catch(() => {})
     close(); loadMine(); window.scrollTo({ top: 0 })
   }

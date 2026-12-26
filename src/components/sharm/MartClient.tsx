@@ -10,8 +10,8 @@ import { useLang } from './useLang'
 import { useMoney } from './useMoney'
 import { attachRef } from './ref'
 import NotifyMe from './NotifyMe'
-import TrackMap from './TrackMap'
-import { Avatar } from './Avatar'
+import { OrderCard } from './Activity'
+import { remember } from './my'
 
 type Product = { id: string; brand?: I18n; name: I18n; size?: string; rx?: boolean; price: number; img?: string }
 type Category = { id: string; name: I18n; products: Product[] }
@@ -80,6 +80,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
     try { localStorage.setItem(SAVED, JSON.stringify({ name: form.name, phone: form.phone, hotel: form.hotel, room: form.room })) } catch {}
     fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'order', id: (data as any).id }) }).catch(() => {})
     attachRef(form.phone)
+    remember('order', (data as any).id)
     setOrder({ ...(data as any), status: 'new' }); setCart({}); setStep('done')
   }
 
@@ -93,17 +94,6 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
   }, [step, order?.id])
 
   const refresh = async () => {
-    const { data } = await sharmDb.rpc('sharm_order', { p_id: order.id })
-    if (data) setOrder((o: any) => ({ ...o, ...(data as any) }))
-  }
-  const raise = async () => {
-    await sharmDb.rpc('sharm_ride_raise_offer', { p_ride: order.ride.id, p_fare: Number(order.ride.offered_fare) + 10 })
-    fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'ride', id: order.ride.id }) }).catch(() => {})
-    refresh()
-  }
-  const cancelOrder = async () => { await sharmDb.rpc('sharm_order_cancel', { p_id: order.id }); refresh() }
-  const acceptOffer = async (offerId: string) => {
-    await sharmDb.rpc('sharm_ride_accept_offer', { p_ride: order.ride.id, p_offer: offerId })
     const { data } = await sharmDb.rpc('sharm_order', { p_id: order.id })
     if (data) setOrder((o: any) => ({ ...o, ...(data as any) }))
   }
@@ -240,40 +230,8 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
             <div className="text-3xl font-bold tracking-widest" dir="ltr">{order.code}</div>
           </section>
           <NotifyMe t={t} lang={lang} phone={form.phone} />
-          <section className="rounded-2xl bg-white p-4">
-            <div className="text-xs text-[#55605A]">{t('order_status')}</div>
-            <div className="mt-1 text-base font-bold">{t(`st_${order.status}`)}</div>
-            <div className="mt-3 flex items-center justify-between border-t border-[#E4E7E2] pt-3 text-base font-bold"><span>{t('total')}</span><span>{money(order.total)}</span></div>
-            {fx.eq(order.total) && <div className="text-end text-xs text-[#55605A]">{fx.eq(order.total)}</div>}
-            <div className="mt-1 text-xs text-[#55605A]">{t('cod')}</div>
-            {order.ride && (
-              <div className="mt-3 border-t border-[#E4E7E2] pt-3">
-                <div className="text-xs text-[#55605A]">{t('delivery')}</div>
-                <div className="text-sm font-bold">{t(`rs_${order.ride.status}`)}</div>
-                {order.ride.status === 'searching' && (
-                  <div className="mt-2 flex flex-col gap-2">
-                    {order.ride.no_driver && <p className="rounded-xl bg-[#FDE7D3] px-3 py-2 text-xs font-bold leading-5 text-[#7A3A05]">{t('no_driver')}</p>}
-                    <button onClick={raise} className="h-11 rounded-xl border border-[#2B4521] text-sm font-bold text-[#2B4521]">{t('raise_offer')} · {money(Number(order.ride.offered_fare) + 10)}</button>
-                  </div>
-                )}
-                <TrackMap driver={order.ride.driver} from={order.ride.pickup} to={order.ride.dropoff} />
-                {order.ride.driver && <div className="mt-2"><Avatar name={pick(order.ride.driver.name, lang)} path={order.ride.driver.avatar} size={40} /></div>}
-                {order.ride.driver && <div className="mt-1 text-sm">{t('driver')}: {pick(order.ride.driver.name, lang)} · <a href={`tel:${order.ride.driver.phone}`} dir="ltr" className="font-bold text-[#2B4521] underline">{order.ride.driver.phone}</a></div>}
-                {order.ride.status === 'searching' && order.ride.offers?.length > 0 && (
-                  <div className="mt-2 flex flex-col gap-2">
-                    <div className="text-xs font-bold text-[#3F4A43]">{t('driver_offers')}</div>
-                    {order.ride.offers.map((f: any) => (
-                      <div key={f.id} className="flex items-center justify-between gap-2 rounded-xl bg-[#F6F5F0] p-2.5">
-                        <span className="text-sm">{pick(f.driver, lang)} · <b>{money(f.fare)}</b></span>
-                        <button onClick={() => acceptOffer(f.id)} className="h-10 rounded-xl bg-[#2B4521] px-4 text-sm font-bold text-white">{t('accept')}</button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-          {(order.status === 'new' || (order.status === 'accepted' && order.ride?.status === 'searching')) && <button onClick={cancelOrder} className="h-12 rounded-2xl border border-[#C9CFC6] text-sm font-bold text-[#8A1C1C]">{t('cancel_order')}</button>}
+          <OrderCard o={order} t={t} lang={lang} fx={fx} onChange={refresh} open />
+          <Link href="/orders" className="flex h-12 items-center justify-center rounded-2xl bg-[#2B4521] text-sm font-bold text-white">{t('all_orders')}</Link>
           <button onClick={() => { setOrder(null); setStep('stores'); setStore(null) }} className="h-12 rounded-2xl border border-[#2B4521] text-sm font-bold text-[#2B4521]">{t('new_order')}</button>
         </main>
       )}
