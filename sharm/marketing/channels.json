@@ -1,0 +1,12 @@
+{
+  "_note": "Which Madmona accounts the daily post goes to. Turn 'on' to true only after the account is signed in inside the automation Chrome (port 9223). Facebook is off by Mohamed's choice (26 Dec 2026).",
+  "channels": {
+    "telegram": { "on": true, "chat": "@madmona_cairo" },
+    "threads": { "on": true },
+    "pinterest": { "on": true },
+    "instagram": { "on": false, "why": "signed out in the automation Chrome on 26 Dec 2026 (saved profile madmona.cairo)" },
+    "twitter": { "on": false, "why": "signed out in the automation Chrome on 26 Dec 2026" },
+    "linkedin": { "on": false, "why": "signed out in the automation Chrome on 26 Dec 2026" },
+    "bluesky": { "on": false, "why": "signed out in the automation Chrome on 26 Dec 2026" }
+  }
+}

@@ -22,7 +22,7 @@ const PORT_B = process.env.CDP_URL_B || 'http://localhost:9223'   // Madmona: re
 const INTERVAL_MIN = Number(process.env.INTERVAL_MIN || 45)
 const SUPA = 'https://mjhflxpxunwycbiquoig.supabase.co'
 const KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaGZseHB4dW53eWNiaXF1b2lnIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NzMyODk5NiwiZXhwIjoyMDkyOTA0OTk2fQ.2hi_UCmFL9Cn4xvQKJRpna_JpWqqEVW8lJzhJ5h6ODw'
-const BOT = '8731129863:AAFGr152JDqX0_mtnMv3e9BtIlYouy5SRX4'
+const BOT = process.env.TELEGRAM_BOT_TOKEN || ''
 const TG_CHANNEL = '@madmona_cairo'
 const DIAG = path.join(__dirname, 'diag')
 
