@@ -101,13 +101,12 @@ language sql stable security definer set search_path = sharm as $$
     'store', jsonb_build_object('id', p.id, 'name', p.name, 'kind', p.kind, 'is_available', p.is_available,
                                 'delivery_mode', p.delivery_mode, 'delivery_fee', p.delivery_fee, 'lat', p.lat, 'lng', p.lng),
     'categories', case when p.kind in ('restaurant', 'cafe') then
-      (select coalesce(jsonb_agg(s.cat order by s.sec_sort, s.first_sort, s.sec), '[]'::jsonb) from (
-        select coalesce(m.section, '') as sec, min(m.sort) as first_sort,
-               coalesce((select ms.sort from menu_sections ms where ms.name ->> 'ar' = coalesce(m.section, '')), 500) as sec_sort,
-               jsonb_build_object('id', coalesce(m.section, ''),
-                 'name', coalesce((select ms.name from menu_sections ms where ms.name ->> 'ar' = coalesce(m.section, '')), jsonb_build_object('ar', coalesce(m.section, ''))),
-                 'products', jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', m.id, 'name', m.name, 'desc', m.description, 'price', m.price, 'photo', m.image_path)) order by m.sort, m.created_at)) as cat
-          from menu_items m where m.provider_id = p.id and m.is_available group by coalesce(m.section, '')) s)
+      (select coalesce(jsonb_agg(jsonb_build_object('id', g.sec, 'name', coalesce(ms.name, jsonb_build_object('ar', g.sec)), 'products', g.products)
+                                 order by coalesce(ms.sort, 500), g.first_sort, g.sec), '[]'::jsonb)
+         from (select coalesce(m.section, '') as sec, min(m.sort) as first_sort,
+                      jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', m.id, 'name', m.name, 'desc', m.description, 'price', m.price, 'photo', m.image_path)) order by m.sort, m.created_at) as products
+                 from menu_items m where m.provider_id = p.id and m.is_available group by coalesce(m.section, '')) g
+         left join menu_sections ms on ms.name ->> 'ar' = g.sec)
     else
       (select coalesce(jsonb_agg(s.cat order by (s.cat ->> 'sort')::int), '[]'::jsonb) from (
         select jsonb_build_object('id', c.id, 'name', c.name, 'sort', c.sort,
