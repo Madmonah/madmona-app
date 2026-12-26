@@ -150,6 +150,12 @@ export function OrderCard({ o, t, lang, fx, onChange, open: forced }: Common & {
             {Number(o.delivery_fee) > 0 && <div className="flex justify-between"><span>{t('delivery')}</span><span className="font-semibold">{money(o.delivery_fee)}</span></div>}
             <div className="flex justify-between text-base font-bold"><span>{t('total')}</span><span data-total>{money(o.total)}</span></div>
             {fx.eq(o.total) && <div className="text-end text-xs text-[#55605A]">{fx.eq(o.total)}</div>}
+            {Number(o.paid_voucher) > 0 && (
+              <>
+                <div className="flex justify-between text-[#2B4521]"><span>{t('paid_by_voucher')}</span><span className="font-semibold">− {money(o.paid_voucher)}</span></div>
+                <div className="flex justify-between text-base font-bold"><span>{t('cash_due')}</span><span data-cash-due>{money(o.cash_due)}</span></div>
+              </>
+            )}
             <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#3F4A43]"><Banknote size={15} aria-hidden />{t('cod')}</div>
           </div>
           {to && <div className="flex items-start gap-2 text-sm"><MapPin size={17} className="mt-0.5 shrink-0 text-[#2B4521]" aria-hidden /><span><span className="block text-xs text-[#55605A]">{t('deliver_to')}</span><b>{to}</b></span></div>}

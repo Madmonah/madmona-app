@@ -101,6 +101,55 @@ try {
   await dash.getByRole('button', { name: 'اقبل', exact: true }).click()
   ok('the cafe accepts and the customer sees it without refreshing', await seen(page, '[data-order] [data-status="accepted"]'))
 
+  // ── vouchers: the cafe offers one, the customer asks for it, the cafe activates it, the customer pays with it in the app ──
+  await dash.getByRole('button', { name: 'الفوتشرات', exact: true }).click()
+  await dash.waitForSelector('[data-voucher-desk]', { timeout: 20000 })
+  await dash.getByRole('button', { name: 'ضيف فوتشر' }).click()
+  await dash.locator('label', { hasText: 'الزبون يدفع' }).locator('input').fill('200')
+  await dash.locator('label', { hasText: 'ياخد رصيد' }).locator('input').fill('220')
+  await dash.getByRole('button', { name: 'احفظ الفوتشر' }).click()
+  ok('the cafe sets up a voucher: pay 200, get 220', await seen(dash, '[data-voucher-plan-row]', 15000) && (await dash.locator('[data-voucher-plan-row]').innerText()).includes('220'))
+
+  await page.goto(BASE + '/food', { waitUntil: 'networkidle' })
+  await page.locator('main > button', { hasText: 'كافيه تجربة' }).first().click()
+  ok('the customer sees the voucher offer on the cafe page', await seen(page, '[data-voucher-plan]') && (await page.locator('[data-voucher-plan]').innerText()).includes('200') && (await page.locator('[data-voucher-plan]').innerText()).includes('220'))
+  await page.locator('[data-voucher-plan] button').click()
+  await page.locator('[data-voucher-form] button').first().click()
+  const gotCode = await seen(page, '[data-voucher="pending"] [data-voucher-code]', 15000)
+  const vcode = gotCode ? (await page.locator('[data-voucher-code]').first().innerText()).trim() : ''
+  ok('asking for it gives a code and tells him to pay the cafe', gotCode && /^[A-Z0-9]{8}$/.test(vcode) && (await page.locator('[data-voucher="pending"]').innerText()).includes('كافيه تجربة'), vcode)
+  const early = await call(guest, 'sharm_place_order', { p_provider: cafeId, p_items: [{ id: cake.data, qty: 1 }], p_name: 'Иван Тест', p_phone: '+79005550005', p_hotel: 'Test Hotel', p_room: '', p_notes: null, p_lang: 'ru', p_voucher: vcode })
+  const thief = await call(stranger.c, 'sharm_voucher_set', { p_provider: cafeId, p_code: vcode, p_action: 'activate' })
+  ok('a voucher that is not paid yet cannot pay for an order, and only the cafe can activate it', (early.err || '').includes('voucher_not_valid') && !!thief.err, `${early.err} / ${thief.err}`)
+
+  await dash.reload({ waitUntil: 'networkidle' })
+  await dash.getByRole('button', { name: 'الفوتشرات', exact: true }).click()
+  ok('the request shows on the cafe dashboard with the code, the name and the price', await seen(dash, '[data-voucher-pending]', 15000) && (await dash.locator('[data-voucher-pending]').innerText()).includes(vcode))
+  await dash.locator('[data-voucher-pending] button').first().click()
+  ok('the cafe confirms the money and activates it', await seen(dash, '[data-voucher-row="active"]', 15000))
+  ok('the customer sees the voucher active with 220 without refreshing', await seen(page, '[data-voucher="active"]', 25000) && (await page.locator('[data-voucher="active"] [data-voucher-balance]').innerText()).includes('220'))
+
+  await page.locator('main section > div > div', { hasText: 'تشيز كيك' }).locator('button').first().click()
+  await page.locator('button.fixed').click()
+  const payRow = await seen(page, '[data-voucher-pay]', 10000)
+  const dueShown = payRow ? await page.locator('[data-cash-due]').innerText() : ''
+  ok('checkout offers to pay with the voucher: 95 + 15 delivery, nothing left in cash', payRow && /^0\b/.test(dueShown.trim()), dueShown)
+  await page.locator('input[aria-label="الفندق أو العنوان"]').fill('Test Hotel')
+  await page.locator('main > button.mt-auto').click()
+  const placed2 = await seen(page, '[data-order] [data-cash-due]')
+  ok('the order card shows it was paid with the voucher', placed2 && (await page.locator('[data-order]').innerText()).includes('مدفوع من الفوتشر') && /^0\b/.test((await page.locator('[data-order] [data-cash-due]').innerText()).trim()))
+  const left = (await call(guest, 'sharm_my_vouchers', { p_codes: [vcode] })).data?.[0]
+  ok('the voucher balance went down to 110', Number(left?.balance) === 110 && left?.status === 'active', JSON.stringify(left?.balance))
+  await dash.getByRole('button', { name: /^الطلبات/ }).click()
+  await dash.reload({ waitUntil: 'networkidle' })
+  ok('the cafe sees that order as paid by voucher, with no cash to collect', await seen(dash, '[data-store-cash]', 15000) && /^0\b/.test((await dash.locator('[data-store-cash]').first().innerText()).trim()) && (await dash.locator('main').innerText()).includes('مدفوع من فوتشر الزبون'))
+  const oid2 = await page.locator('[data-order]').getAttribute('data-order')
+  await call(owner.c, 'sharm_store_set_order_status', { p_order: oid2, p_status: 'rejected' })
+  const back = (await call(guest, 'sharm_my_vouchers', { p_codes: [vcode] })).data?.[0]
+  ok('if the cafe rejects the order, the money goes back to the voucher', Number(back?.balance) === 220, JSON.stringify(back?.balance))
+  await page.goto(BASE + '/orders', { waitUntil: 'networkidle' })
+  ok('"My orders" lists the voucher with its balance', await seen(page, '[data-voucher="active"]') && (await page.locator('[data-voucher="active"] [data-voucher-balance]').innerText()).includes('220'))
+
   // ── a menu item that was ordered is hidden, not destroyed; an unused one is removed ──
   await call(owner.c, 'sharm_menu_delete', { p_provider: cafeId, p_id: latte.data })
   await call(owner.c, 'sharm_menu_delete', { p_provider: cafeId, p_id: off.data })

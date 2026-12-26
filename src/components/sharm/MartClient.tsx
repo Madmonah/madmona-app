@@ -12,6 +12,7 @@ import { attachRef } from './ref'
 import NotifyMe from './NotifyMe'
 import { OrderCard } from './Activity'
 import { remember } from './my'
+import VoucherShelf, { type ActiveVoucher } from './Vouchers'
 
 type Product = { id: string; brand?: I18n; name: I18n; size?: string; rx?: boolean; price: number; img?: string; photo?: string; desc?: I18n }
 type Category = { id: string; name: I18n; products: Product[] }
@@ -38,6 +39,8 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
   const [info, setInfo] = useState<any>(null) // بيانات المحل ومنها طريقة التوصيل
   const [offer, setOffer] = useState('')
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null)
+  const [voucher, setVoucher] = useState<ActiveVoucher | null>(null) // فوتشر شغال عند المكان ده
+  const [useV, setUseV] = useState(true)
 
   useEffect(() => {
     sharmDb.rpc('sharm_stores', { p_kind: kind }).then(({ data }) => setStores((data as StoreRow[]) || []))
@@ -45,7 +48,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
   }, [kind])
 
   const openStore = async (s: StoreRow) => {
-    setStore(s); setMenu(null); setCart({}); setStep('menu')
+    setStore(s); setMenu(null); setCart({}); setStep('menu'); setVoucher(null); setUseV(true)
     const { data } = await sharmDb.rpc('sharm_store_menu', { p_provider: s.id })
     setMenu(((data as any)?.categories as Category[]) || [])
     setInfo((data as any)?.store || null)
@@ -58,6 +61,9 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
   const madmona = info?.delivery_mode === 'madmona'
   const fee = madmona ? Number(offer) || 0 : Number(info?.delivery_fee || 0)
   const grand = total + fee
+  // الفوتشر بيغطي الأصناف، وتوصيل المكان لو هو اللي بيوصّل. أجرة سواق مضمونة كاش.
+  const vpay = voucher && useV ? Math.min(voucher.balance, total + (madmona ? 0 : fee)) : 0
+  const due = grand - vpay
   const km = loc && info?.lat != null && info?.lng != null ? haversine(loc.lat, loc.lng, info.lat, info.lng) : null
   const ref = km != null && fares.taxi_flag_egp ? Math.round(fares.taxi_flag_egp + (fares.taxi_per_km_egp || 0) * km) : null
   const locate = () => navigator.geolocation?.getCurrentPosition((p) => setLoc({ lat: p.coords.latitude, lng: p.coords.longitude }), () => {}, { enableHighAccuracy: true, timeout: 15000 })
@@ -72,11 +78,12 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
       p_provider: store.id, p_items: lines.map((l) => ({ id: l.p.id, qty: l.qty })),
       p_name: form.name, p_phone: form.phone, p_hotel: form.hotel, p_room: form.room, p_notes: form.notes, p_lang: lang,
       p_delivery_offer: madmona ? fee : null, p_lat: loc?.lat ?? null, p_lng: loc?.lng ?? null,
+      p_voucher: vpay > 0 ? voucher!.code : null,
     })
     setBusy(false)
     if (error) {
       const m = error.message || ''
-      setErr(m.includes('too_many_orders') ? t('err_too_many') : m.includes('phone_invalid') ? t('err_phone') : m.includes('delivery_offer_required') ? t('err_offer_low') : m.includes('store_closed') ? t('closed_now') : t('err_generic'))
+      setErr(m.includes('too_many_orders') ? t('err_too_many') : m.includes('phone_invalid') ? t('err_phone') : m.includes('delivery_offer_required') ? t('err_offer_low') : m.includes('store_closed') ? t('closed_now') : m.includes('voucher_not_valid') ? t('voucher_bad') : t('err_generic'))
       return
     }
     try { localStorage.setItem(SAVED, JSON.stringify({ name: form.name, phone: form.phone, hotel: form.hotel, room: form.room })) } catch {}
@@ -146,6 +153,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
       {step === 'menu' && (
         <main className="flex flex-1 flex-col gap-4 p-4 pb-28">
           {store && !store.is_available && <p className="rounded-xl bg-[#FDE7D3] px-4 py-2 text-sm font-bold text-[#7A3A05]">{t('closed_now')}</p>}
+          {store && kind === 'food' && <VoucherShelf storeId={store.id} t={t} lang={lang} onActive={setVoucher} />}
           {menu === null && <div className="h-40 animate-pulse rounded-2xl bg-white" />}
           {menu?.map((c) => (
             <section key={c.id}>
@@ -198,6 +206,18 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
             <div className="mt-2 flex items-center justify-between border-t border-[#E4E7E2] pt-2 text-sm"><span>{madmona ? t('delivery') : t('delivery_store')}</span><span className="font-semibold">{fee > 0 ? money(fee) : '—'}</span></div>
             <div className="mt-1 flex items-center justify-between text-base font-bold"><span>{t('total')}</span><span>{money(grand)}</span></div>
             {fx.eq(grand) && <div className="text-end text-xs text-[#55605A]">{fx.eq(grand)}</div>}
+            {voucher && (
+              <label data-voucher-pay className="mt-2 flex min-h-[44px] items-center gap-2.5 border-t border-[#E4E7E2] pt-2 text-sm font-semibold">
+                <input type="checkbox" checked={useV} onChange={(e) => setUseV(e.target.checked)} className="h-6 w-6 accent-[#2B4521]" />
+                <span className="flex-1">{t('pay_with_voucher')} · {t('voucher_balance')} {money(voucher.balance)}</span>
+              </label>
+            )}
+            {vpay > 0 && (
+              <>
+                <div className="flex items-center justify-between text-sm text-[#2B4521]"><span>{t('paid_by_voucher')}</span><span className="font-semibold">− {money(vpay)}</span></div>
+                <div className="flex items-center justify-between text-base font-bold"><span>{t('cash_due')}</span><span data-cash-due>{money(due)}</span></div>
+              </>
+            )}
           </section>
           {madmona && (
             <section className="flex flex-col gap-2.5 rounded-2xl bg-white p-4">
@@ -225,7 +245,7 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
           </section>
           {err && <p role="alert" className="rounded-xl bg-[#FBE3E3] px-4 py-2 text-sm font-semibold text-[#8A1C1C]">{err}</p>}
           <button onClick={place} disabled={!canOrder} className="mt-auto h-14 rounded-2xl bg-[#FA8125] text-base font-bold text-[#16201A] disabled:bg-[#D8D9D2] disabled:text-[#3F4A43]">
-            {busy ? t('sending') : `${t('place_order')} · ${money(grand)}`}
+            {busy ? t('sending') : `${t('place_order')} · ${money(due)}`}
           </button>
         </main>
       )}

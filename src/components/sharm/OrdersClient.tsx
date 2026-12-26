@@ -11,6 +11,7 @@ import { useMoney } from './useMoney'
 import PageShell from './PageShell'
 import NotifyMe from './NotifyMe'
 import { OrderCard, RideCard, RentalCard } from './Activity'
+import { VoucherCard, loadVouchers } from './Vouchers'
 import { loadActivity, isActive, remember, type Activity, type MyKind } from './my'
 
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
@@ -23,8 +24,9 @@ export default function OrdersClient({ boot }: { boot: Boot }) {
   const [find, setFind] = useState({ code: '', phone: '' })
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [vouchers, setVouchers] = useState<any[]>([])
 
-  const load = useCallback(async () => { const d = await loadActivity(); if (d) setA(d); setReady(true) }, [])
+  const load = useCallback(async () => { const [d, v] = await Promise.all([loadActivity(), loadVouchers()]); if (d) setA(d); setVouchers(v.filter((x) => x.status !== 'cancelled')); setReady(true) }, [])
 
   const rows = a
     ? [...a.orders.map((row) => ({ k: 'order' as MyKind, row })), ...a.rides.map((row) => ({ k: 'ride' as MyKind, row })), ...a.rentals.map((row) => ({ k: 'rental' as MyKind, row }))]
@@ -81,6 +83,9 @@ export default function OrdersClient({ boot }: { boot: Boot }) {
       {now.map(card)}
       {past.length > 0 && <h2 className="mt-1 text-base font-bold">{t('orders_past')}</h2>}
       {past.map(card)}
+
+      {vouchers.length > 0 && <h2 className="mt-1 text-base font-bold">{t('my_vouchers')}</h2>}
+      {vouchers.map((v) => <VoucherCard key={v.code} v={v} t={t} lang={lang} link />)}
 
       <section className="mt-1 flex flex-col gap-2.5 rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]">
         <h2 className="text-base font-bold">{t('find_order')}</h2>

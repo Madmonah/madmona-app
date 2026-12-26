@@ -9,6 +9,7 @@ import { sharmAuth as db } from '@/lib/sharmAuth'
 import CommissionDue from './CommissionDue'
 import Alerts from './Alerts'
 import MenuEditor from './MenuEditor'
+import VoucherDesk from './VoucherDesk'
 
 const ST: Record<string, string> = { new: 'جديد', accepted: 'بيتجهّز', on_the_way: 'في الطريق', delivered: 'اتسلّم', rejected: 'مرفوض', cancelled: 'ملغي', returning: 'راجع مع السواق', returned: 'رجع للمحل' }
 const CARD = 'rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]'
@@ -20,7 +21,7 @@ export default function StoreClient() {
   const [email, setEmail] = useState<string | null | undefined>(undefined)
   const [stores, setStores] = useState<any[] | null>(null)
   const [sid, setSid] = useState('')
-  const [tab, setTab] = useState<'orders' | 'catalog'>('orders')
+  const [tab, setTab] = useState<'orders' | 'catalog' | 'vouchers'>('orders')
   const [orders, setOrders] = useState<any[]>([])
   const [catalog, setCatalog] = useState<any[] | null>(null)
   const [prices, setPrices] = useState<Record<string, string>>({})
@@ -183,6 +184,7 @@ export default function StoreClient() {
       <div className="flex gap-1 rounded-2xl bg-[#E9E9E2] p-1">
         <button onClick={() => setTab('orders')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'orders' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>الطلبات{newCount ? ` (${newCount} جديد)` : ''}</button>
         <button onClick={() => setTab('catalog')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'catalog' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>{hasMenu ? 'المنيو' : 'أصنافي وأسعاري'}</button>
+        {hasMenu && <button onClick={() => setTab('vouchers')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'vouchers' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>الفوتشرات</button>}
       </div>
 
       {err && <p role="alert" className="rounded-xl bg-[#FBE3E3] px-4 py-2 text-sm font-semibold text-[#8A1C1C]">{err}</p>}
@@ -202,7 +204,9 @@ export default function StoreClient() {
               <ul className="rounded-xl bg-[#F6F5F0] p-3 text-sm leading-7">
                 {o.items.map((i: any, k: number) => <li key={k} className="flex justify-between gap-3"><span>{`${pick(i.title?.brand, 'ar')} ${pick(i.title?.name, 'ar')}`.trim()} {i.title?.size} × {i.qty}</span><span className="whitespace-nowrap">{money(i.qty * i.unit_price)}</span></li>)}
               </ul>
-              <div className="flex items-center justify-between"><span className="text-sm">هتحصّل كاش</span><span className="text-xl font-bold">{money(o.items_total)}</span></div>
+              {Number(o.paid_voucher) > 0
+                ? <><div className="flex items-center justify-between text-sm"><span>قيمة الأصناف</span><span className="font-bold">{money(o.items_total)}</span></div><div className="flex items-center justify-between text-sm text-[#2B4521]"><span>مدفوع من فوتشر الزبون</span><span className="font-bold">− {money(o.paid_voucher)}</span></div><div className="flex items-center justify-between"><span className="text-sm">هتحصّل كاش</span><span className="text-xl font-bold" data-store-cash>{money(Number(o.items_total) + (o.delivery_mode === 'madmona' ? 0 : Number(o.delivery_fee)) - Number(o.paid_voucher))}</span></div></>
+                : <div className="flex items-center justify-between"><span className="text-sm">هتحصّل كاش</span><span className="text-xl font-bold">{money(o.items_total)}</span></div>}
               <div className="flex items-center justify-between text-sm"><span>نسبة مضمونة</span><span className="font-bold text-[#3F4A43]">{money(o.commission)}</span></div>
               <div className="flex items-center justify-between text-sm"><span>{o.delivery_mode === 'madmona' ? 'التوصيل: سواق مضمونة' : 'التوصيل: توصيلك'}</span><span className="font-bold text-[#3F4A43]">{money(o.delivery_fee)}</span></div>
               {o.delivery_mode === 'madmona' && o.status !== 'new' && (
@@ -226,6 +230,7 @@ export default function StoreClient() {
       )}
 
       {tab === 'catalog' && hasMenu && <MenuEditor sid={sid} />}
+      {tab === 'vouchers' && hasMenu && <VoucherDesk sid={sid} />}
 
       {tab === 'catalog' && !hasMenu && (
         <>

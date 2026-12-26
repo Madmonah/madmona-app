@@ -1,0 +1,21 @@
+{
+  "_order": ["ar", "en", "ru", "uk", "it", "de", "pl", "zh", "ja"],
+  "vouchers": ["فوتشرات", "Vouchers", "Ваучеры", "Ваучери", "Voucher", "Gutscheine", "Vouchery", "代金券", "バウチャー"],
+  "voucher_deal": ["ادفع {price} وخد رصيد {value}", "Pay {price}, get {value} credit", "Заплатите {price}, получите {value} на счёт", "Заплатіть {price}, отримайте {value} на рахунок", "Paghi {price}, ricevi {value} di credito", "{price} zahlen, {value} Guthaben erhalten", "Zapłać {price}, otrzymaj {value} środków", "支付 {price}，获得 {value} 余额", "{price} 支払いで {value} 分の残高"],
+  "voucher_buy": ["اطلب الفوتشر", "Get this voucher", "Получить ваучер", "Отримати ваучер", "Richiedi il voucher", "Gutschein anfordern", "Zamów voucher", "获取代金券", "バウチャーを申し込む"],
+  "voucher_pending": ["ادفع {price} في {place} وقول الكود ده، وهو يفعّل الفوتشر. بعدها تدفع طلباتك منه من التطبيق.", "Pay {price} at {place} and give this code; they activate the voucher. After that you pay for your orders with it in the app.", "Оплатите {price} в {place} и назовите этот код — ваучер активируют. После этого вы оплачиваете им заказы в приложении.", "Сплатіть {price} у {place} і назвіть цей код — ваучер активують. Після цього ви оплачуєте ним замовлення в застосунку.", "Paga {price} da {place} e comunica questo codice: attiveranno il voucher. Poi lo usi per pagare gli ordini nell'app.", "Zahlen Sie {price} bei {place} und nennen Sie diesen Code; der Gutschein wird aktiviert. Danach bezahlen Sie damit Ihre Bestellungen in der App.", "Zapłać {price} w {place} i podaj ten kod, a voucher zostanie aktywowany. Potem płacisz nim za zamówienia w aplikacji.", "在 {place} 支付 {price} 并出示此代码，商家将激活代金券。之后可在应用内用它支付订单。", "{place} で {price} を支払い、このコードを伝えると有効化されます。その後、アプリ内の注文をこれで支払えます。"],
+  "voucher_code": ["كود الفوتشر", "Voucher code", "Код ваучера", "Код ваучера", "Codice voucher", "Gutscheincode", "Kod vouchera", "代金券代码", "バウチャーコード"],
+  "voucher_balance": ["رصيد الفوتشر", "Voucher balance", "Баланс ваучера", "Баланс ваучера", "Saldo voucher", "Gutscheinguthaben", "Saldo vouchera", "代金券余额", "バウチャー残高"],
+  "pay_with_voucher": ["ادفع من الفوتشر", "Pay with the voucher", "Оплатить ваучером", "Оплатити ваучером", "Paga con il voucher", "Mit Gutschein bezahlen", "Zapłać voucherem", "用代金券支付", "バウチャーで支払う"],
+  "paid_by_voucher": ["مدفوع من الفوتشر", "Paid with voucher", "Оплачено ваучером", "Оплачено ваучером", "Pagato con voucher", "Mit Gutschein bezahlt", "Zapłacono voucherem", "代金券已付", "バウチャー支払い済み"],
+  "cash_due": ["الباقي كاش", "Cash to pay", "Доплата наличными", "Доплата готівкою", "Da pagare in contanti", "Bar zu zahlen", "Do zapłaty gotówką", "需付现金", "現金でのお支払い"],
+  "have_voucher": ["عندك كود فوتشر؟", "Have a voucher code?", "Есть код ваучера?", "Маєте код ваучера?", "Hai un codice voucher?", "Haben Sie einen Gutscheincode?", "Masz kod vouchera?", "有代金券代码？", "バウチャーコードをお持ちですか？"],
+  "voucher_add": ["ضيفه", "Add", "Добавить", "Додати", "Aggiungi", "Hinzufügen", "Dodaj", "添加", "追加"],
+  "voucher_bad": ["الكود ده مش فوتشر شغال هنا.", "This code is not an active voucher here.", "Этот код не является действующим ваучером здесь.", "Цей код не є чинним ваучером тут.", "Questo codice non è un voucher attivo qui.", "Dieser Code ist hier kein aktiver Gutschein.", "Ten kod nie jest tutaj aktywnym voucherem.", "此代码不是此处有效的代金券。", "このコードはここで有効なバウチャーではありません。"],
+  "vs_pending": ["مستني الدفع والتفعيل", "Waiting for payment and activation", "Ожидает оплаты и активации", "Очікує оплати й активації", "In attesa di pagamento e attivazione", "Wartet auf Zahlung und Aktivierung", "Czeka na płatność i aktywację", "等待付款并激活", "支払いと有効化を待っています"],
+  "vs_active": ["شغال", "Active", "Активен", "Активний", "Attivo", "Aktiv", "Aktywny", "可用", "有効"],
+  "vs_used": ["الرصيد خلص", "Used up", "Израсходован", "Використано", "Esaurito", "Aufgebraucht", "Wykorzystany", "已用完", "使用済み"],
+  "vs_cancelled": ["اتلغى", "Cancelled", "Отменён", "Скасовано", "Annullato", "Storniert", "Anulowany", "已取消", "キャンセル済み"],
+  "my_vouchers": ["فوتشراتي", "My vouchers", "Мои ваучеры", "Мої ваучери", "I miei voucher", "Meine Gutscheine", "Moje vouchery", "我的代金券", "マイバウチャー"],
+  "order_from_here": ["اطلب من هنا", "Order here", "Заказать здесь", "Замовити тут", "Ordina qui", "Hier bestellen", "Zamów tutaj", "在此下单", "ここで注文"]
+}
