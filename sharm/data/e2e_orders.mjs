@@ -146,12 +146,22 @@ try {
   await dlg.locator('input[autocomplete="name"]').fill('Иван Тест')
   await dlg.locator('input[autocomplete="tel"]').fill(PHONE2)
   await dlg.locator('input').nth(2).fill('Test Hotel')
-  await other.waitForTimeout(1500) // the sheet asks for the location by itself
+  await other.waitForSelector('[role="dialog"] [data-fare="tariff"]', { timeout: 15000 }).catch(() => {})
+  await other.waitForTimeout(2500) // the road distance arrives
+  const tariff = (await call(guest, 'sharm_fares')).data
+  const shownFare = parseInt(await dlg.locator('[data-fare-total]').innerText(), 10)
+  const sheetText = await dlg.innerText()
+  const kmShown = Number((sheetText.match(/× ([\d.]+) كم/) || [])[1])
+  ok('the ride price is the taxi tariff for the road distance, shown before asking', await dlg.locator('[data-fare="tariff"]').count() === 1 && kmShown > 0
+    && Math.abs(shownFare - Math.round(tariff.taxi_flag_egp + tariff.taxi_per_km_egp * kmShown)) <= 2 && sheetText.includes('تعريفة التاكسي'), `${shownFare} EGP for ${kmShown} km`)
+  ok('the customer cannot go below the tariff, but can add to it', await dlg.locator('button[aria-label="-"]').isDisabled() && (await dlg.locator('button[aria-label="+"]').click(), parseInt(await dlg.locator('[data-fare-total]').innerText(), 10) === shownFare + 5))
   await dlg.locator('button.h-14').click()
   const asked = await seen(other, '[role="dialog"] [data-ride]')
   const rid = asked ? await dlg.locator('[data-ride]').getAttribute('data-ride') : null
   ok('asking for a ride from the map shows the ride card with the destination on a map', asked && await seen(other, '[role="dialog"] [data-track="route"]') && await dlg.locator('[data-status="searching"]').count() === 1)
   await other.goto(BASE + '/orders', { waitUntil: 'networkidle' })
+  const rideRow = (await call(guest, 'sharm_ride', { p_id: rid })).data
+  ok('the ride is saved in pounds at the price shown', rideRow?.currency === 'EGP' && Number(rideRow?.offered_fare) === shownFare + 5 && Number(rideRow?.reference_fare) <= shownFare, `${rideRow?.offered_fare} ${rideRow?.currency}, straight-line tariff ${rideRow?.reference_fare}`)
   ok('the ride is in "My orders" after the sheet is closed', await seen(other, `[data-ride="${rid}"]`) && await other.locator('h2').count() >= 2)
   await call(driver, 'sharm_driver_ping', { p_driver: driverId, p_lat: 27.92, p_lng: 34.34 })
   const acc2 = await call(driver, 'sharm_driver_accept', { p_driver: driverId, p_ride: rid })

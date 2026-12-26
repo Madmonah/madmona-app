@@ -92,8 +92,7 @@ export default function GuideClient({ boot, places, fares }: { boot: Boot; place
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFE6CF] text-[#A84B06]"><CarFront size={22} aria-hidden /></span>
           <div>
             <h2 className="text-base font-bold">{t('guide_ride_t')}</h2>
-            <p className="mt-1 text-sm leading-6 text-[#3F4A43]">{t('guide_ride_b').replace('{usd}', String(fares.shop_trip_fee_usd ?? 5))}</p>
-            {fares.taxi_flag_egp > 0 && <p className="mt-1 text-xs leading-5 text-[#55605A]">{t('taxi_ref').replace('{flag}', String(fares.taxi_flag_egp)).replace('{km}', String(fares.taxi_per_km_egp))}</p>}
+            <p className="mt-1 text-sm leading-6 text-[#3F4A43]">{t('guide_ride_b').replace('{flag}', String(fares.taxi_flag_egp ?? '')).replace('{km}', String(fares.taxi_per_km_egp ?? ''))}</p>
             <Link href="/map" className="mt-2.5 flex h-11 w-fit items-center gap-2 rounded-xl bg-[#FA8125] px-4 text-sm font-bold text-[#16201A]"><MapPin size={16} aria-hidden />{t('open_map')}</Link>
           </div>
         </div>

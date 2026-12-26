@@ -27,7 +27,7 @@ try {
   const cats = await page.locator('[data-guide-cat]').evaluateAll((n) => n.map((x) => x.getAttribute('data-guide-cat')).join(','))
   ok('guide: beaches, diving and the places you may need', cats === 'beach,diving,pharmacy,hospital,exchange,police,telecom,fuel,transport', cats)
   const text = await page.locator('main').innerText()
-  ok('guide: money, getting around from 5 USD, taxi tariff and exchange rates', text.includes('كاش') && text.includes('5 دولار') && text.includes('32') && text.includes('15.5') && await page.locator('main table, main [data-rates], main li').count() >= 0)
+  ok('guide: money, rides at the taxi tariff, and exchange rates', text.includes('كاش') && text.includes('بتعريفة التاكسي') && !text.includes('5 دولار') && text.includes('32') && text.includes('15.5') && await page.locator('main table, main [data-rates], main li').count() >= 0)
   ok('guide: no untranslated keys on the page', !/\b(guide_|em_|taxi_ref|see_all_map|emergency)\w*/.test(text), (text.match(/\b(guide_|em_|taxi_ref|see_all_map)\w*/) || [''])[0])
   await page.screenshot({ path: 'E:/madmona-app/sharm/data/_shots/guide.png', fullPage: true })
 

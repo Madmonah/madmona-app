@@ -303,14 +303,14 @@ export default function MapClient({ boot, usdRate, minUsd }: { boot: Boot; usdRa
                 ))}
               </div>
               <button onClick={() => { setRideFor(sel); setSel(null) }} className="mt-3 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#FA8125] px-3 text-center text-[15px] font-bold text-[#16201A]">
-                <Car size={20} aria-hidden />{t('ride')} · {t('from_fee').replace('{n}', String(minUsd))}{fx.eq(minUsd, 'USD') ? ` (${fx.eq(minUsd, 'USD')})` : ''}
+                <Car size={20} aria-hidden />{t('ride')} · {t('by_tariff')}
               </button>
             </div>
           </div>
         )}
       </div>
       <BottomNav t={t} active="/map" />
-      {rideFor && <RideSheet boot={boot} lang={lang} t={t} place={rideFor} usdRate={usdRate} minUsd={minUsd} onClose={() => setRideFor(null)} />}
+      {rideFor && <RideSheet boot={boot} lang={lang} t={t} place={rideFor} places={places} usdRate={usdRate} minUsd={minUsd} onClose={() => setRideFor(null)} />}
     </div>
   )
 }
