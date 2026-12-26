@@ -13,14 +13,16 @@ import NotifyMe from './NotifyMe'
 import { OrderCard } from './Activity'
 import { remember } from './my'
 
-type Product = { id: string; brand?: I18n; name: I18n; size?: string; rx?: boolean; price: number; img?: string }
+type Product = { id: string; brand?: I18n; name: I18n; size?: string; rx?: boolean; price: number; img?: string; photo?: string; desc?: I18n }
 type Category = { id: string; name: I18n; products: Product[] }
 type StoreRow = { id: string; name: I18n; is_available: boolean; products: number }
 
 const INPUT = 'h-12 w-full rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none'
 const SAVED = 'sharm_customer'
+// صورة صنف من منيو مطعم أو كافيه (مرفوعة عندنا)
+const photoUrl = (path: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/listings/${path}`
 
-export default function MartClient({ boot, kind, service, fares }: { boot: Boot; kind: 'supermarket' | 'pharmacy'; service: string; fares: Record<string, number> }) {
+export default function MartClient({ boot, kind, service, fares }: { boot: Boot; kind: 'supermarket' | 'pharmacy' | 'food'; service: string; fares: Record<string, number> }) {
   const { lang, setLang, t } = useLang(boot)
   const title = pick(boot.services.find((s) => s.code === service)?.name, lang)
   const [stores, setStores] = useState<StoreRow[] | null>(null)
@@ -120,9 +122,9 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
 
       {step === 'stores' && (
         <main className="flex flex-1 flex-col gap-3 p-4">
-          <h1 className="text-xl font-bold">{t('choose_store')}</h1>
+          <h1 className="text-xl font-bold">{kind === 'food' ? t('food_pick') : t('choose_store')}</h1>
           {stores === null && <div className="h-20 animate-pulse rounded-2xl bg-white" />}
-          {stores?.length === 0 && <p className="rounded-2xl bg-white p-5 text-center text-sm leading-7 text-[#55605A]">{t('no_stores')}</p>}
+          {stores?.length === 0 && <p className="rounded-2xl bg-white p-5 text-center text-sm leading-7 text-[#55605A]">{kind === 'food' ? t('no_menus') : t('no_stores')}</p>}
           {stores?.map((s) => (
             <button key={s.id} onClick={() => openStore(s)} className="flex items-center gap-3 rounded-2xl bg-white p-4 text-start shadow-[0_1px_6px_rgba(22,32,26,.08)]">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F1F5EE] text-[#2B4521]"><Store size={24} aria-hidden /></span>
@@ -132,6 +134,12 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
               </span>
             </button>
           ))}
+          {kind === 'food' && (
+            <div className="mt-auto flex flex-col gap-2.5 pt-2">
+              <Link href="/food/tables" className="flex h-[52px] items-center justify-center rounded-2xl bg-[#2B4521] text-sm font-bold text-white">{t('book_table')}</Link>
+              <Link href="/join?kind=cafe" className="flex h-[52px] items-center justify-center rounded-2xl border border-[#2B4521] bg-white text-sm font-bold text-[#2B4521]">{t('add_yours')}</Link>
+            </div>
+          )}
         </main>
       )}
 
@@ -141,14 +149,14 @@ export default function MartClient({ boot, kind, service, fares }: { boot: Boot;
           {menu === null && <div className="h-40 animate-pulse rounded-2xl bg-white" />}
           {menu?.map((c) => (
             <section key={c.id}>
-              <h2 className="mb-2 text-sm font-bold text-[#3F4A43]">{pick(c.name, lang)}</h2>
+              <h2 className="mb-2 text-sm font-bold text-[#3F4A43]">{pick(c.name, lang) || t('menu_other')}</h2>
               <div className="divide-y divide-[#E4E7E2] rounded-2xl bg-white">
                 {c.products.map((p) => (
                   <div key={p.id} className="flex items-center gap-3 p-3">
-                    {p.img && <img src={p.img} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl bg-white object-contain" />}
+                    {(p.img || p.photo) && <img src={p.img || photoUrl(p.photo!)} alt="" loading="lazy" className={`h-16 w-16 shrink-0 rounded-xl bg-white ${p.photo ? 'object-cover' : 'object-contain'}`} />}
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold leading-5">{label(p)}</div>
-                      <div className="text-xs text-[#55605A]">{p.size}</div>
+                      <div className="text-xs leading-5 text-[#55605A]">{p.size}{pick(p.desc, lang)}</div>
                       {p.rx && <div className="text-[11px] leading-4 text-[#7A3A05]">{t('rx_note')}</div>}
                       <div className="mt-0.5 text-sm font-bold text-[#2B4521]">{money(p.price)}{fx.eq(p.price) && <span className="font-normal text-[#55605A]"> · {fx.eq(p.price)}</span>}</div>
                     </div>

@@ -8,6 +8,7 @@ import { pick } from '@/lib/sharm'
 import { sharmAuth as db } from '@/lib/sharmAuth'
 import CommissionDue from './CommissionDue'
 import Alerts from './Alerts'
+import MenuEditor from './MenuEditor'
 
 const ST: Record<string, string> = { new: 'جديد', accepted: 'بيتجهّز', on_the_way: 'في الطريق', delivered: 'اتسلّم', rejected: 'مرفوض', cancelled: 'ملغي', returning: 'راجع مع السواق', returned: 'رجع للمحل' }
 const CARD = 'rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(22,32,26,.08)]'
@@ -64,7 +65,9 @@ export default function StoreClient() {
     cats.forEach((c) => c.products.forEach((x: any) => { if (x.price != null) p[x.id] = String(x.price) }))
     setPrices(p)
   }, [sid])
-  useEffect(() => { if (sid && tab === 'catalog') loadCatalog() }, [sid, tab, loadCatalog])
+  // الكافيه والمطعم ليهم منيو خاص بيهم بدل الكتالوج الجاهز
+  const hasMenu = !!stores?.find((s) => s.id === sid)?.menu
+  useEffect(() => { if (sid && tab === 'catalog' && !hasMenu) loadCatalog() }, [sid, tab, loadCatalog, hasMenu])
 
   const store = stores?.find((s) => s.id === sid)
   const login = () => db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/store` } })
@@ -148,6 +151,7 @@ export default function StoreClient() {
       <CommissionDue id={sid} />
       <Link href="/share" className="flex h-12 items-center justify-center rounded-2xl border border-[#2B4521] bg-white text-sm font-bold text-[#2B4521]">شير واكسب: هات سواقين ومحلات وزباين وخد نصيبك</Link>
       <Alerts id={sid} count={newCount} />
+      {hasMenu && <Link href="/host" className="flex h-12 items-center justify-center rounded-2xl border border-[#2B4521] bg-white text-sm font-bold text-[#2B4521]">حجز الترابيزات والعروض</Link>}
 
       {store?.status !== 'active' ? (
         <p className="rounded-xl bg-[#FDE7D3] px-4 py-3 text-sm font-bold text-[#7A3A05]">المحل موقوف من مضمونة. كلّمنا عشان نراجع الحساب.</p>
@@ -178,7 +182,7 @@ export default function StoreClient() {
 
       <div className="flex gap-1 rounded-2xl bg-[#E9E9E2] p-1">
         <button onClick={() => setTab('orders')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'orders' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>الطلبات{newCount ? ` (${newCount} جديد)` : ''}</button>
-        <button onClick={() => setTab('catalog')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'catalog' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>أصنافي وأسعاري</button>
+        <button onClick={() => setTab('catalog')} className={`h-11 flex-1 rounded-xl text-sm font-bold ${tab === 'catalog' ? 'bg-white text-[#2B4521]' : 'text-[#3F4A43]'}`}>{hasMenu ? 'المنيو' : 'أصنافي وأسعاري'}</button>
       </div>
 
       {err && <p role="alert" className="rounded-xl bg-[#FBE3E3] px-4 py-2 text-sm font-semibold text-[#8A1C1C]">{err}</p>}
@@ -221,7 +225,9 @@ export default function StoreClient() {
         </>
       )}
 
-      {tab === 'catalog' && (
+      {tab === 'catalog' && hasMenu && <MenuEditor sid={sid} />}
+
+      {tab === 'catalog' && !hasMenu && (
         <>
           <div className="rounded-2xl bg-white px-4 py-3 text-sm leading-6">الأصناف جاهزة. اكتب سعر الصنف اللي عندك بس، وهو يظهر للزبون. امسح السعر عشان تشيله. <b>اخترت {picked} صنف.</b></div>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر على صنف أو ماركة" aria-label="بحث" className="h-12 rounded-xl border border-[#C9CFC6] bg-white px-3.5 text-[15px] outline-none" />
