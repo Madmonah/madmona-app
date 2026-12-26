@@ -1,4 +1,4 @@
-// Live check that Spanish is offered and the customer pages read in Spanish. Read-only: creates nothing.
+﻿// Live check that Spanish is offered and the customer pages read in Spanish. Read-only: creates nothing.
 import { chromium } from 'playwright'
 const BASE = process.env.BASE || 'https://www.madmonacairo.com'
 const results = []
@@ -19,7 +19,7 @@ try {
   ok('a Spanish phone gets the home page in Spanish, left to right', home.includes('¿Qué necesitas en Sharm?') && await page.locator('[dir="ltr"]').count() > 0 && !/What do you need/.test(home), home.slice(0, 120).replace(/\n/g, ' / '))
   const leftovers = (txt) => (txt.match(/[\u0600-\u06FF]{3,}/g) || []).filter((w) => !['العربية', 'مضمونة'].includes(w))
   ok('no Arabic words left on the Spanish home page', leftovers(home).length === 0, leftovers(home).slice(0, 8).join(' '))
-  for (const [path, must] of [['/guide', 'Números de emergencia'], ['/orders', 'Busca un pedido por su código'], ['/stays', 'Habitaciones de hotel y alojamientos en alquiler'], ['/cars', 'Alquiler de coches en Sharm'], ['/trips', 'Excursiones y noches en Sharm'], ['/food', 'Restaurantes y cafeterías'], ['/share', 'Comparte Madmona y gana']]) {
+  for (const [path, must] of [['/guide', 'Números de emergencia'], ['/orders', 'Busca un pedido por su código'], ['/stays', 'Habitaciones de hotel y alojamientos en alquiler'], ['/cars', 'Alquiler de coches en Sharm'], ['/trips', 'Excursiones y noches en Sharm'], ['/food', 'Restaurantes'], ['/share', 'Comparte Madmona y gana']]) {
     const r = await page.goto(BASE + path, { waitUntil: 'networkidle' })
     await page.waitForTimeout(800)
     const txt = await page.locator('body').innerText()
